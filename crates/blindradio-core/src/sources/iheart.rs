@@ -277,6 +277,17 @@ impl IHeart {
 		Ok(hits.into_iter().filter_map(to_station).collect())
 	}
 
+	/// One live station by its id, as browse lists it.
+	pub async fn station(&self, client: &reqwest::Client, id: &str) -> Result<Option<Station>> {
+		let id = utf8_percent_encode(id, NON_ALPHANUMERIC);
+		let live: Live = get_json(
+			client,
+			&self.url(&format!("/api/v2/content/liveStations?id={id}&limit=1")),
+		)
+		.await?;
+		Ok(live.hits.into_iter().find_map(to_station))
+	}
+
 	/// Recent tracks, newest first. `id` is `iheart:<n>` or the bare number.
 	pub async fn history(&self, client: &reqwest::Client, id: &str) -> Result<Vec<HistoryItem>> {
 		let id = id.strip_prefix("iheart:").unwrap_or(id);
@@ -316,6 +327,63 @@ pub fn id_from_url(url: &str) -> Option<String> {
 	}
 	let digits = u.path_segments()?.next()?.strip_prefix("zc")?;
 	(!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then(|| digits.to_owned())
+}
+
+/// Station id of a live page, `https://www.iheart.com/live/z100-1469/`.
+pub fn live_page_id(url: &reqwest::Url) -> Option<String> {
+	if !matches!(url.host_str(), Some("www.iheart.com" | "iheart.com")) {
+		return None;
+	}
+	let mut parts = url.path_segments()?.filter(|p| !p.is_empty());
+	let (Some("live"), Some(slug), None) = (parts.next(), parts.next(), parts.next()) else {
+		return None;
+	};
+	let id = slug.rsplit('-').next()?;
+	(!id.is_empty() && id.len() <= 9 && id.bytes().all(|b| b.is_ascii_digit())).then(|| id.to_owned())
+}
+
+/// A station's own site, `https://kube933.iheart.com/`. Its pages promote other stations too.
+pub fn is_station_site(url: &reqwest::Url) -> bool {
+	url.host_str().is_some_and(|host| {
+		host.strip_suffix(".iheart.com")
+			.is_some_and(|name| !name.is_empty() && !name.contains('.') && !matches!(name, "www" | "api" | "news"))
+	})
+}
+
+/// The stream a station site is set up for: `"stream":{"id":9346,"primaryPronouncement"`.
+pub fn site_stream_id(body: &str) -> Option<String> {
+	body.match_indices(r#""stream":{"id":"#).find_map(|(at, key)| {
+		let tail = &body[at + key.len()..];
+		let id = &tail[..tail.bytes().take_while(u8::is_ascii_digit).count()];
+		(!id.is_empty() && id.len() <= 9 && tail[id.len()..].starts_with(r#","primaryPronouncement""#))
+			.then(|| id.to_owned())
+	})
+}
+
+#[cfg(test)]
+mod page_tests {
+	use super::*;
+	use reqwest::Url;
+
+	#[test]
+	fn station_pages() {
+		let url = |u| Url::parse(u).unwrap();
+		assert_eq!(live_page_id(&url("https://www.iheart.com/live/kube-933-hd2-9346/")), Some("9346".into()));
+		assert_eq!(live_page_id(&url("https://iheart.com/live/z100-1469")), Some("1469".into()));
+		assert_eq!(live_page_id(&url("https://www.iheart.com/live/country/CA/")), None);
+		assert_eq!(live_page_id(&url("https://www.iheart.com.evil.example/live/z100-1469/")), None);
+		assert!(is_station_site(&url("https://kube933.iheart.com/")));
+		assert!(!is_station_site(&url("https://www.iheart.com/")));
+		assert!(!is_station_site(&url("https://a.b.iheart.com/")));
+		assert!(!is_station_site(&url("https://kube933.iheart.com.evil.example/")));
+	}
+
+	#[test]
+	fn site_stream_skips_stations_in_articles() {
+		let body = r#"{"id":"11340","kind":"station"} "stream":{"id":12,"name":"x"} "stream":{"id":9346,"primaryPronouncement":"KUBE"}"#;
+		assert_eq!(site_stream_id(body), Some("9346".into()));
+		assert_eq!(site_stream_id(r#""stream":{"id":9346}"#), None);
+	}
 }
 
 #[cfg(test)]

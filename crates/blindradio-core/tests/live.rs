@@ -283,6 +283,23 @@ async fn detects_triton_and_securenet_players() {
 
 #[tokio::test]
 #[ignore = "network"]
+async fn detects_iheart_station_sites_and_live_pages() {
+	let client = blindradio_core::net::client();
+	for (page, stream) in [
+		("https://kube933.iheart.com/", "stream.revma.ihrhls.com/zc9346"),
+		("https://z100.iheart.com/", "stream.revma.ihrhls.com/zc1469"),
+		("https://www.iheart.com/live/z100-1469/", "stream.revma.ihrhls.com/zc1469"),
+	] {
+		let found = blindradio_core::page::detect(&client, page).await.unwrap();
+		for st in &found {
+			println!("{} | {:?} | {}", st.name, st.info, st.url);
+		}
+		assert!(!found.is_empty() && found.iter().all(|st| st.url.contains(stream)), "{page}");
+	}
+}
+
+#[tokio::test]
+#[ignore = "network"]
 async fn detects_the_parsa_tv_player_frame() {
 	let page = "https://www.parsatv.com/name=Shabakeh-3#irib";
 	let found = blindradio_core::page::detect(&blindradio_core::net::client(), page).await.unwrap();

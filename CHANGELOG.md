@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.23
+
+- Detect Audio Stream on Page finds the station on iHeartRadio pages: a station site such as kube933.iheart.com or a live page such as iheart.com/live/z100-1469/ gives that station's own stream, with its name, dial and city as Browse shows them. Before, z100.iheart.com and other sites that start their player from a script found nothing, and kube933.iheart.com gave the HLS address instead of the plain stream, which carries song titles and starts sooner.
+
 ## 0.3.22
 
 - F5 (start of buffer), F6 (back) and the other time-shift jumps no longer speak the title where playback lands. On stations whose title is their own name, this read as the station's name a moment after each key, whatever Announce Actions said. Song changes heard while playing on through the buffer are still announced, as are Previous and Next Song. Pausing on a song and resuming no longer repeats its title either.

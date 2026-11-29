@@ -27,6 +27,7 @@ const MAX_SCRIPTS: usize = 7;
 /// Mounts taken from one Triton station's list.
 const MAX_TRITON_MOUNTS: usize = 8;
 const TRITON: &str = "https://playerservices.streamtheworld.com/api/";
+const IHEART: &str = "https://api.iheart.com";
 /// A page is read this far: player addresses sit in the source, not in megabytes of data.
 const MAX_BYTES: usize = 2 * 1024 * 1024;
 const FETCH_DEADLINE: Duration = Duration::from_secs(10);
@@ -622,6 +623,24 @@ fn shortlist(mut found: Vec<Candidate>, page: &Url) -> Vec<Candidate> {
 	found
 }
 
+/// An iHeart live page or station site: its player is built by script, and the site's news
+/// embeds other stations. The station's own listing names its stream. None = scan as usual.
+async fn iheart_station(client: &reqwest::Client, page: &Url) -> Option<Station> {
+	use crate::sources::iheart;
+	let id = match iheart::live_page_id(page) {
+		Some(id) => id,
+		None if iheart::is_station_site(page) => {
+			let (body, _, base) = fetch_text(client, page, None).await.ok()??;
+			iheart::site_stream_id(&body)
+				.or_else(|| addresses(&body, &base).iter().find_map(iheart::live_page_id))?
+		}
+		None => return None,
+	};
+	let mut station = iheart::IHeart::new(IHEART).station(client, &id).await.ok()??;
+	station.details.homepage = Some(page.to_string());
+	Some(station)
+}
+
 /// The streams `page` names; an address that is itself a stream is its own answer. Fails when
 /// the page cannot be read, the search breaks, or it runs past its deadline: it always answers.
 pub async fn detect(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
@@ -673,6 +692,9 @@ async fn search(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
 		};
 		let sound = Sound { codec: Some("HLS".into()), ..Sound::default() };
 		return Ok(vec![station_of(&direct, sound, None, &page)]);
+	}
+	if let Some(station) = iheart_station(client, &page).await {
+		return Ok(vec![station]);
 	}
 	if let Some(sound) = check(client, &page, rank_of(&page) == Some(Rank::Extension)).await {
 		return Ok(vec![station_of(&direct, sound, None, &page)]);

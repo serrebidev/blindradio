@@ -250,6 +250,8 @@ The feed must be available from your connection.
 It follows a station site's Listen Live links and pop-up players one step, and reads the players
 many North American stations use: Triton (`player.listenlive.co`) lists each open stream of the
 station, and SecureNet Cirrus gives its lasting stream address, not one that expires.
+iHeartRadio station sites (`kube933.iheart.com`) and live pages (`iheart.com/live/z100-1469/`)
+give that station's own stream, as Browse lists it, not the other stations their news pages feature.
 A typed address with no `http://` in front, such as `radio.example:8000`, is tried over http when
 the secure connection fails.
 The dialog shows and announces progress, the result count, or an error.
