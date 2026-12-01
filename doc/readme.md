@@ -530,7 +530,11 @@ starts and opens one named for the station and the song, and so on until you sto
 recording. Stations that never name a song simply record as one file, as usual. Pausing
 a recording carries across a song change.
 
-Listen back in the time-shift buffer and the recording still follows what you hear: a file
+A plain recording in the Original format is an archive of the station, not of the
+listening: it starts at the chunk you are hearing and then follows the station in order
+up to the live edge, so rewinding, seeking or pausing while it runs neither repeats
+audio into the file nor leaves live audio out. Song-split recordings are the exception:
+listen back in the time-shift buffer and the recording still follows what you hear: a file
 ends and the next begins where the song changes at the buffer's position, so each file
 holds a whole song taken from the buffer itself. Live, the split happens at the live edge
 as the songs come in. The exact boundary carries the station's own timing — its song

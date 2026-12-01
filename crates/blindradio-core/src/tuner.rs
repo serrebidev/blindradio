@@ -1478,9 +1478,12 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		self.playing.as_ref().map(|p| p.id.clone())
 	}
 
-	/// Original recordings follow the playhead in both buffer modes,
-	/// live too: the network's bytes run ahead of the listener by the
-	/// playback ring. Polling here keeps recording independent of
+	/// Original recordings follow the playhead in song-split mode
+	/// only: each split file holds the song as heard in the buffer.
+	/// A plain recording is an archive of the station itself, so it
+	/// follows the live edge instead — rewinding, seeking or pausing
+	/// playback must not rewrite it or leave the live audio out
+	/// (issue #4). Polling here keeps recording independent of
 	/// replay decoder read-ahead.
 	fn record_buffered(&mut self) {
 		let Some((buffer, status)) = &self.shift else {
@@ -1493,6 +1496,51 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		let Some(rec) = guard.as_mut().filter(|rec| rec.is_original()) else {
 			return;
 		};
+		if !self
+			.settings
+			.as_ref()
+			.is_some_and(|s| s.lock().recording.split_songs)
+		{
+			// Both times, both buffer modes: where the listener is
+			// (the anchor) and where the station has got to (the cap).
+			let cursor = status.cursor.load(std::sync::atomic::Ordering::Relaxed);
+			let times = if let Some(feed) = &self.ring_feed {
+				self.encoded_ring.as_ref().map(|ring| {
+					let heard = if cursor == u64::MAX {
+						let backlog = status.backlog.load(std::sync::atomic::Ordering::Relaxed);
+						feed.now_ms().saturating_sub(backlog * 1000 / u64::from(buffer.rate()))
+					} else {
+						feed.cursor_time()
+					};
+					(ring.as_ref(), heard, feed.now_ms())
+				})
+			} else {
+				let frame = if cursor == u64::MAX { status.live_frame(buffer) } else { cursor };
+				Some((
+					&buffer.encoded,
+					frame * 1000 / u64::from(buffer.rate()),
+					buffer.live_edge() * 1000 / u64::from(buffer.rate()),
+				))
+			};
+			let Some((ring, heard, live)) = times else {
+				return;
+			};
+			// Anchor once, at the start: the chunk being heard, as a
+			// recording has always started. Never again after that —
+			// a seek or a pause moves the listener, not the archive:
+			// chunks follow in station order up to the live edge, so
+			// nothing heard twice is written twice and no live audio
+			// is skipped over.
+			if self.record_after.is_none() {
+				self.record_after = ring.seq_at(heard).and_then(|seq| seq.checked_sub(1));
+			}
+			let (bytes, last) = ring.chunks_ended_after_seq(self.record_after, live);
+			if !bytes.is_empty() {
+				let _ = rec.write_bytes(&bytes);
+				self.record_after = last;
+			}
+			return;
+		}
 		// Read against the jump count: one being written is read next poll.
 		let read = status.jumps(|| {
 			let cursor = status.cursor.load(std::sync::atomic::Ordering::Relaxed);
@@ -2318,8 +2366,50 @@ mod recording_tests {
 		status.backlog.store(2000, Ordering::Relaxed);
 		tuner.poll(Instant::now(), &[]);
 		let path = tuner.stop_recording().unwrap().unwrap();
-		// Heard up to second 4: chunks 2 and 3 finished, nothing ahead.
-		assert_eq!(std::fs::read(path).unwrap(), [2, 3], "from the heard chunk, nothing ahead");
+		// Starts at the heard chunk, then follows the station in
+		// order: every finished chunk up to the live edge (the newest
+		// chunk has not ended yet, so it is not copied).
+		assert_eq!(std::fs::read(path).unwrap(), [2, 3, 4], "from the heard chunk to the live edge");
+	}
+
+	#[test]
+	fn plain_original_recording_ignores_buffer_navigation_and_playback_pause() {
+		// Issue #4: rewinding through the buffer while a plain
+		// (not song-split) Original recording ran put the rewound
+		// audio in the file and left the live audio out.
+		let dir = tempfile::tempdir().unwrap();
+		let mut settings = Settings::default();
+		settings.recording.dir = Some(dir.path().to_string_lossy().into_owned());
+		let station = test_station("test");
+		let (tx, _) = crossbeam_channel::unbounded();
+		let mut tuner = Tuner::new(NoStreams, NoSink, tx);
+		tuner.set_settings(Arc::new(Mutex::new(settings)));
+		tuner.playing = Some(station.clone());
+		tuner.attach_taps(&station);
+		let (buffer, status) = tuner.shift().unwrap();
+		let push = |byte: u8| {
+			buffer.push_encoded(&[byte]);
+			buffer.push(&vec![0.0; 2000]);
+		};
+		for byte in 0..6 {
+			push(byte);
+		}
+		status.cursor.store(0, Ordering::Relaxed);
+		tuner.start_recording(None).unwrap();
+		// The listener rewinds to the start and plays around there
+		// while the station plays on; then pauses playback.
+		status.jump(0);
+		push(6);
+		tuner.poll(Instant::now(), &[]);
+		status.paused.store(true, Ordering::Relaxed);
+		push(7);
+		tuner.poll(Instant::now(), &[]);
+		status.paused.store(false, Ordering::Relaxed);
+		push(8);
+		let path = tuner.stop_recording().unwrap().unwrap();
+		// Station order, each chunk once, nothing skipped for the
+		// rewind or the pause; the newest chunk has not ended.
+		assert_eq!(std::fs::read(path).unwrap(), [0, 1, 2, 3, 4, 5, 6, 7]);
 	}
 
 	#[test]

@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.24
+
+- Fixed a plain Original-format recording capturing the listener's buffer navigation instead of the station. Rewinding, seeking or pausing playback while a recording ran put the rewound audio into the file and left out the live audio that played meanwhile. A recording that is not splitting songs now starts at the chunk being heard and then follows the station in order up to the live edge, whatever the playhead does. Song-split recordings still follow what is heard, as before.
+
 ## 0.3.23
 
 - Detect Audio Stream on Page finds the station on iHeartRadio pages: a station site such as kube933.iheart.com or a live page such as iheart.com/live/z100-1469/ gives that station's own stream, with its name, dial and city as Browse shows them. Before, z100.iheart.com and other sites that start their player from a script found nothing, and kube933.iheart.com gave the HLS address instead of the plain stream, which carries song titles and starts sooner.
