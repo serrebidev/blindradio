@@ -67,14 +67,6 @@ impl App {
 		self.win.status_bar.set_name(bar);
 	}
 
-	/// How far playback trails the live edge; 0 at live, and 0 with no
-	/// time-shift buffer.
-	pub(super) fn behind(&self) -> f32 {
-		self.tuner
-			.shift()
-			.map_or(0.0, |(buffer, status)| status.behind_seconds(&buffer))
-	}
-
 	/// The song heard `behind` seconds short of live: the playhead's in
 	/// the buffer, the live one at the live edge.
 	pub(super) fn heard_song_at(&self, behind: f32) -> Option<String> {
@@ -122,18 +114,6 @@ impl App {
 			self.shift_song = self.song.clone();
 			self.song.clone()
 		};
-		// A split recording follows the audio it is writing, and in the
-		// buffer that audio is the playhead's song — the live title is
-		// still ahead of it, so splitting on that cut each song early
-		// and left its start in the next file. The split therefore
-		// happens here while shifted, and at the live title at the edge.
-		if shifted
-			&& let Some(song) = &song
-			&& let Some(done) = self.tuner.split_recording(song)
-			&& let Err(e) = done
-		{
-			self.say(&e.to_string());
-		}
 		let base = match &song {
 			Some(song) => format!("{name} - {song}"),
 			None => name,

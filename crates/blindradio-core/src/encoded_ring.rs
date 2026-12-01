@@ -160,8 +160,6 @@ impl EncodedRing {
 	/// Whole chunks after `seq` that have ENDED by `time_ms` — a chunk
 	/// ends where the next one begins, so the newest chunk never
 	/// qualifies. Returns the bytes and the last sequence included.
-	/// Paces an Original recording to a playhead: finished chunks are
-	/// written exactly once, in order.
 	pub fn chunks_ended_after_seq(&self, seq: Option<u64>, time_ms: u64) -> (Vec<u8>, Option<u64>) {
 		let inner = self.inner.lock();
 		let mut out = Vec::new();

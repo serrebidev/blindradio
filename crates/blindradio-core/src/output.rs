@@ -12,7 +12,6 @@ use parking_lot::Mutex;
 
 use crate::Result;
 use crate::eq::Eq;
-use crate::record::Recorder;
 use crate::error::CoreError;
 use crate::ring::PcmRing;
 use crate::settings::{ChannelMode, EqSettings};
@@ -71,10 +70,6 @@ pub enum MixerCmd {
 	ShiftSeekTo(u64),
 	/// Returns to the live edge.
 	ShiftLive,
-	/// The playing station's recorder slot: the mixer writes what the
-	/// listener hears into it, live or time-shifted, so a recording
-	/// starts where the listener is. The decoder runs ahead by the ring.
-	RecordSlot(Option<Arc<Mutex<Option<Recorder>>>>),
 	/// Playback speed in the time-shift buffer; 1 is normal. Faster
 	/// catches up and returns to normal at live; slower falls behind
 	/// live into the buffer. `keep_pitch` false is tape: pitch follows.
@@ -140,8 +135,6 @@ pub struct MixerCore {
 	/// Absolute frame the shifted playback reads next; None is live.
 	shift_cursor: Option<u64>,
 	shift_paused: bool,
-	/// Recorder slot for the as-heard tap; see RecordSlot.
-	record_slot: Option<Arc<Mutex<Option<Recorder>>>>,
 	/// Channel matrix heard now, `[ll, lr, rl, rr]`: left out = ll*L + lr*R.
 	/// Eases to `matrix_target` over a crossfade, so a mode change never clicks.
 	matrix: [f32; 4],
@@ -193,7 +186,6 @@ impl MixerCore {
 			shift: None,
 			shift_cursor: None,
 			shift_paused: false,
-			record_slot: None,
 			matrix: STEREO,
 			matrix_target: STEREO,
 			speed: 1.0,
@@ -305,9 +297,7 @@ impl MixerCore {
 					// cursor cleared here would otherwise leave the last
 					// shifted frame standing — the status line and the
 					// announcements would keep quoting a stale "behind
-					// live" while the ring plays live. And an Original
-					// recording reading the jump before the next render
-					// would anchor at the old spot.
+					// live" while the ring plays live.
 					status.jump(self.shift_cursor.unwrap_or(u64::MAX));
 				}
 			}
@@ -332,7 +322,6 @@ impl MixerCore {
 					status.jump(u64::MAX);
 				}
 			}
-			MixerCmd::RecordSlot(slot) => self.record_slot = slot,
 			MixerCmd::Speed { speed, keep_pitch } => {
 				self.speed = speed.clamp(0.25, 4.0);
 				self.keep_pitch = keep_pitch;
@@ -442,16 +431,6 @@ impl MixerCore {
 						.min(self.refill_limit_ms.max(self.base_cushion_ms));
 				}
 			}
-		}
-		// Record what the listener hears: the ring's frames live, the
-		// shifted audio while shifted (silence while paused, so the
-		// file's timeline matches the listening). An Original recorder
-		// ignores PCM. Raw station audio: before fades, EQ and volume.
-		if let Some(slot) = &self.record_slot
-			&& let Some(rec) = slot.lock().as_mut()
-		{
-			let frames = if self.shift_paused { out.len() / 2 } else { got };
-			let _ = rec.write_pcm(&self.a[..frames * 2]);
 		}
 		// Equal-power: the active ring enters as sin, from silence or across a crossfade.
 		for f in 0..got {
@@ -1047,29 +1026,6 @@ mod tests {
 		let mut out = vec![0.0; frames * 2];
 		mixer.render(&mut out);
 		out
-	}
-
-	#[test]
-	fn live_recording_takes_what_is_heard_not_the_rings_backlog() {
-		// A connect burst sits in the ring ahead of the listener. The
-		// recording holds only the frames played, never the backlog.
-		let dir = tempfile::tempdir().unwrap();
-		let settings = crate::settings::RecordSettings {
-			format: crate::settings::RecordFormat::Wav,
-			..Default::default()
-		};
-		let rec = Recorder::start(dir.path(), "Test", &settings, RATE, "mp3").unwrap();
-		let slot = Arc::new(Mutex::new(Some(rec)));
-		let mut mixer = mixer();
-		mixer.handle(MixerCmd::SetActive {
-			ring: Some(const_ring(0.25, 2000)),
-			token: 1,
-		});
-		mixer.handle(MixerCmd::RecordSlot(Some(slot.clone())));
-		render_frames(&mut mixer, 300);
-		let path = slot.lock().take().unwrap().stop().unwrap();
-		let reader = hound::WavReader::open(&path).unwrap();
-		assert_eq!(reader.duration(), 300, "played frames only");
 	}
 
 	#[test]

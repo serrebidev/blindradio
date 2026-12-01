@@ -21,7 +21,7 @@ use crate::record::Recorder;
 use crate::resample::Resampler;
 use crate::ring::PcmRing;
 use crate::station::Station;
-use crate::timeshift::{ShiftBuffer, ShiftStatus};
+use crate::timeshift::ShiftBuffer;
 
 /// Side channels on a playing station's audio, registered by station id.
 /// The stream loops re-read their entry per chunk, so attaching or removing
@@ -44,10 +44,6 @@ pub struct Taps {
 	/// the optional encoded ring: the byte pump pushes every clean
 	/// encoded chunk here.
 	pub ring: Option<Arc<RingTap>>,
-	/// The playing station's shift status. Present = a time-shift
-	/// buffer exists, so the Original recording tap yields to the
-	/// tuner's playhead-paced writer.
-	pub shift_status: Option<Arc<ShiftStatus>>,
 }
 
 /// Feeds the encoded ring from the byte pump. Chunks arrive paced by
@@ -161,6 +157,7 @@ impl Drop for StationStream {
 
 struct Shared {
 	on_event: Box<dyn Fn(StreamEvent) + Send + Sync>,
+	background: bool,
 	alive: AtomicBool,
 	played: AtomicBool,
 	/// `Reconnecting` was sent and no connection has played since.
@@ -175,12 +172,39 @@ impl Shared {
 			(self.on_event)(event);
 		}
 	}
+
+	fn record(&self, taps: &Taps, write: impl FnOnce(&mut Recorder)) {
+		let slot = if self.background { &taps.bg_record } else { &taps.record };
+		if let Some(slot) = slot
+			&& let Some(rec) = slot.lock().as_mut()
+			&& self.alive.load(Ordering::Relaxed)
+		{
+			write(rec);
+		}
+	}
 }
 
 pub fn start(
 	station: &Station,
 	ctx: &EngineCtx,
 	on_event: Box<dyn Fn(StreamEvent) + Send + Sync>,
+) -> StationStream {
+	start_stream(station, ctx, on_event, false)
+}
+
+pub(crate) fn start_background(
+	station: &Station,
+	ctx: &EngineCtx,
+	on_event: Box<dyn Fn(StreamEvent) + Send + Sync>,
+) -> StationStream {
+	start_stream(station, ctx, on_event, true)
+}
+
+fn start_stream(
+	station: &Station,
+	ctx: &EngineCtx,
+	on_event: Box<dyn Fn(StreamEvent) + Send + Sync>,
+	background: bool,
 ) -> StationStream {
 	// Room for the largest refill the Buffer settings can demand, or playback would wait forever.
 	let wanted = crate::ring::start_ms().max(crate::ring::refill_limit_ms()) as f32 / 1000.0;
@@ -189,6 +213,7 @@ pub fn start(
 	ring.seed_dip(ctx.cache.lock().dip(&station.url));
 	let shared = Arc::new(Shared {
 		on_event,
+		background,
 		alive: AtomicBool::new(true),
 		played: AtomicBool::new(false),
 		announced: AtomicBool::new(false),
@@ -711,26 +736,11 @@ async fn pump(
 		}
 		for bytes in audio.drain(..) {
 			let t = taps_for(taps, station_id);
-			// An Original-format recording taps the clean encoded bytes
-			// here only without a time-shift buffer. With one, the tuner
-			// paces the buffer's bytes to the playhead, live or shifted:
-			// these bytes run ahead of the listener by the playback ring
-			// (a connect burst puts that 15 s ahead).
-			// ponytail: no time-shift = Original records from the network edge; pace through the ring's depth if that case matters.
-			if let Some(slot) = &t.record
-				&& t.shift_status.is_none()
-				&& let Some(rec) = slot.lock().as_mut()
-			{
+			// Original takes clean bytes from the live stream.
+			shared.record(&t, |rec| {
 				let _ = rec.write_bytes(&bytes);
-			}
-			// A background recording of this station takes the same
-			// bytes from its own slot; it is never shifted.
-			if let Some(slot) = &t.bg_record
-				&& let Some(rec) = slot.lock().as_mut()
-			{
-				let _ = rec.write_bytes(&bytes);
-			}
-			if let Some(rt) = &t.ring {
+			});
+			if !shared.background && let Some(rt) = &t.ring {
 				rt.push(&bytes);
 			}
 			if !send(&tx, bytes).await {
@@ -845,7 +855,7 @@ fn decode(
 			}
 		}
 		let source = decoder.take_source_bytes();
-		if let Some(buffer) = taps_for(taps, station_id).shift {
+		if !shared.background && let Some(buffer) = taps_for(taps, station_id).shift {
 			buffer.push_encoded(&source);
 		}
 		if !has_audio {
@@ -866,23 +876,19 @@ fn decode(
 		if out.is_empty() {
 			continue;
 		}
-		ring.push(&out);
-		// Taps: time-shift and recognition buffers plus PCM recording formats.
-		// A failing tap must never stop playback, so errors are dropped.
 		let t = taps_for(taps, station_id);
-		if let Some(b) = &t.shift {
-			b.push(&out);
-		}
-		if let Some(b) = &t.capture {
-			b.push(&out);
-		}
-		// The playing station's PCM recording is not written here: the
-		// mixer writes what the listener hears. This audio runs ahead by
-		// the playback ring. A background recording has no listener.
-		if let Some(slot) = &t.bg_record
-			&& let Some(rec) = slot.lock().as_mut()
-		{
+		// Record the live decode before publishing these frames to playback.
+		shared.record(&t, |rec| {
 			let _ = rec.write_pcm(&out);
+		});
+		ring.push(&out);
+		if !shared.background {
+			if let Some(b) = &t.shift {
+				b.push(&out);
+			}
+			if let Some(b) = &t.capture {
+				b.push(&out);
+			}
 		}
 		out.clear();
 		if !produced.swap(true, Ordering::Relaxed) {

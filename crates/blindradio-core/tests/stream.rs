@@ -8,10 +8,14 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use blindradio_core::net::{ResolveCache, client};
+use blindradio_core::output::{MixerCmd, MixerCore};
 use blindradio_core::ring::PcmRing;
+use blindradio_core::settings::{RecordFormat, Settings};
 use blindradio_core::station::{Source, Station};
-use blindradio_core::stream::{EngineCtx, StationStream, StreamEvent, start};
+use blindradio_core::stream::{EngineCtx, StationStream, StreamEvent, TapMap, start, taps_for};
+use blindradio_core::tuner::{LiveFactory, Sink, Tuner};
 use common::{Route, serve};
+use parking_lot::Mutex;
 
 const OUT_RATE: u32 = 48000;
 
@@ -618,19 +622,149 @@ fn hls_vod_ends_once_without_refetching_playlist() {
 	assert_eq!(server.hits("/vod.m3u8"), 1, "open() read the playlist once");
 }
 
-fn buffered_original_recording(fixture: &str, content_type: &str, want_ext: &str) {
-	use blindradio_core::output::{MixerCmd, MixerCore};
-	use blindradio_core::settings::Settings;
-	use blindradio_core::tuner::{LiveFactory, Sink, Tuner};
-	use parking_lot::Mutex;
+struct SilentSink(Arc<Mutex<MixerCore>>);
 
-	struct SilentSink(Arc<Mutex<MixerCore>>);
-	impl Sink for SilentSink {
-		fn send(&self, cmd: MixerCmd) {
-			self.0.lock().handle(cmd);
-		}
+impl Sink for SilentSink {
+	fn send(&self, cmd: MixerCmd) {
+		self.0.lock().handle(cmd);
 	}
+}
 
+fn recording_tuner(
+	url: String,
+	settings: Settings,
+) -> (Tuner<LiveFactory, SilentSink>, Arc<Mutex<MixerCore>>, TapMap) {
+	let (tx, _) = crossbeam_channel::unbounded();
+	let output = Arc::new(Mutex::new(MixerCore::new(OUT_RATE)));
+	let ctx = ctx(Duration::from_secs(60));
+	let taps = ctx.taps.clone();
+	let mut tuner = Tuner::new(LiveFactory(ctx), SilentSink(output.clone()), tx);
+	tuner.set_settings(Arc::new(Mutex::new(settings)));
+	tuner.play(
+		&Station {
+			id: "test".into(),
+			name: "Test".into(),
+			url,
+			source: Source::Custom,
+			info: None,
+			details: Default::default(),
+		},
+		Instant::now(),
+	);
+	(tuner, output, taps)
+}
+
+fn render_until(
+	tuner: &mut Tuner<LiveFactory, SilentSink>,
+	output: &Mutex<MixerCore>,
+	buffer: &blindradio_core::timeshift::ShiftBuffer,
+	edge: u64,
+) {
+	// A bound, not a target: debug FLAC decoding can be slow on shared runners.
+	let deadline = Instant::now() + Duration::from_secs(30);
+	let mut pcm = vec![0.0; OUT_RATE as usize / 50 * 2];
+	while buffer.live_edge() < edge {
+		assert!(Instant::now() < deadline, "stream did not reach frame {edge}");
+		output.lock().render(&mut pcm);
+		tuner.poll(Instant::now(), &[]);
+		std::thread::sleep(Duration::from_millis(10));
+	}
+	tuner.poll(Instant::now(), &[]);
+}
+
+#[test]
+fn original_recording_follows_live_audio_during_scrubbing() {
+	recording_follows_live_audio(RecordFormat::Original, "mp3", false);
+}
+
+#[test]
+fn wav_recording_follows_live_audio_during_scrubbing() {
+	recording_follows_live_audio(RecordFormat::Wav, "wav", false);
+}
+
+#[test]
+fn mp3_recording_follows_live_audio_during_scrubbing() {
+	recording_follows_live_audio(RecordFormat::Mp3, "mp3", false);
+}
+
+#[test]
+fn flac_recording_follows_live_audio_during_scrubbing() {
+	recording_follows_live_audio(RecordFormat::Flac, "flac", false);
+}
+
+#[test]
+fn original_recording_follows_live_audio_during_scrubbing_with_encoded_ring() {
+	recording_follows_live_audio(RecordFormat::Original, "aac", true);
+}
+
+fn recording_follows_live_audio(format: RecordFormat, extension: &str, encoded_ring: bool) {
+	let route = if encoded_ring {
+		// Raw ADTS frames loop without inserting file headers into the stream.
+		Route::Stream {
+			path: "/live".into(),
+			content_type: "audio/aac".into(),
+			data: include_bytes!("fixtures/tone.aac").to_vec(),
+			metaint: None,
+			titles: vec![],
+			burst: 8192,
+			bytes_per_sec: 8192,
+			close_after: None,
+		}
+	} else {
+		live(None, vec![], None)
+	};
+	let server = serve(vec![route]);
+	let dir = tempfile::tempdir().unwrap();
+	let mut settings = Settings::default();
+	settings.recording.dir = Some(dir.path().to_string_lossy().into_owned());
+	settings.recording.format = format;
+	settings.timeshift.encoded_ring = encoded_ring;
+	// The capture tap advances only as the live decoder receives audio.
+	settings.recognition.enabled = true;
+	let (mut tuner, output, taps) = recording_tuner(server.url("/live"), settings);
+	let (buffer, _) = tuner.shift().unwrap();
+	render_until(&mut tuner, &output, &buffer, u64::from(OUT_RATE) * 2);
+	tuner.start_recording(None).unwrap();
+	if encoded_ring {
+		tuner.shift_seek(-1);
+	} else {
+		tuner.shift_start();
+		tuner.shift_seek(1);
+		tuner.shift_start();
+	}
+	tuner.shift_pause(true);
+	let (buffer, status) = tuner.shift().unwrap();
+	assert!(status.paused.load(Ordering::Relaxed));
+	assert!(status.cursor.load(Ordering::Relaxed) < buffer.live_edge());
+	let live = taps_for(&taps, "test").capture.unwrap();
+	let record_until = live.live_edge() + u64::from(OUT_RATE);
+	render_until(&mut tuner, &output, &live, record_until);
+	let path = tuner.stop_recording().unwrap().unwrap();
+	assert_eq!(path.extension().unwrap(), extension);
+	let audible = if extension == "wav" {
+		hound::WavReader::open(path)
+			.unwrap()
+			.samples::<i16>()
+			.filter(|sample| sample.as_ref().unwrap().unsigned_abs() > 327)
+			.count()
+	} else {
+		let mut decoder = blindradio_core::decode::Decoder::new(
+			Box::new(std::fs::File::open(path).unwrap()),
+			Some(extension),
+		)
+		.expect("recording contains audio received while playback was paused");
+		let mut audible = 0;
+		let mut pcm = Vec::new();
+		while decoder.next_stereo(&mut pcm).unwrap() {
+			audible += pcm.iter().filter(|sample| sample.abs() > 0.01).count();
+			pcm.clear();
+		}
+		audible
+	};
+	assert!(audible > OUT_RATE as usize / 2, "live tone missing from {format:?} recording");
+}
+
+fn split_original_recording(fixture: &str, content_type: &str, want_ext: &str) {
 	let server = serve(vec![Route::Stream {
 		path: "/live".into(),
 		content_type: content_type.into(),
@@ -649,61 +783,16 @@ fn buffered_original_recording(fixture: &str, content_type: &str, want_ext: &str
 	let mut settings = Settings::default();
 	settings.recording.dir = Some(dir.path().to_string_lossy().into_owned());
 	settings.recording.split_songs = true;
-	let (tx, _) = crossbeam_channel::unbounded();
-	let output = Arc::new(Mutex::new(MixerCore::new(OUT_RATE)));
-	let mut tuner = Tuner::new(
-		LiveFactory(ctx(Duration::from_secs(60))),
-		SilentSink(output.clone()),
-		tx,
-	);
-	tuner.set_settings(Arc::new(Mutex::new(settings)));
-	tuner.play(
-		&Station {
-			id: "test".into(),
-			name: "Buffered".into(),
-			url: server.url("/live"),
-			source: Source::Custom,
-			info: None,
-			details: Default::default(),
-		},
-		Instant::now(),
-	);
+	let (mut tuner, output, _) = recording_tuner(server.url("/live"), settings);
 	let (buffer, _) = tuner.shift().unwrap();
-	// A bound, not a target: a shared CI runner under load took over 5 s
-	// (debug FLAC decode, 10 ms sleeps at the timer's 15.6 ms).
-	let deadline = Instant::now() + Duration::from_secs(30);
-	while buffer.live_edge() < OUT_RATE as u64 * 3 {
-		assert!(
-			Instant::now() < deadline,
-			"stream did not fill the decoded buffer"
-		);
-		output
-			.lock()
-			.render(&mut vec![0.0; OUT_RATE as usize / 50 * 2]);
-		tuner.poll(Instant::now(), &[]);
-		std::thread::sleep(Duration::from_millis(10));
-	}
-	// The stream keeps running, but the recorder must take the old audio.
+	render_until(&mut tuner, &output, &buffer, u64::from(OUT_RATE) * 3);
 	tuner.shift_start();
-	tuner.start_recording(Some("First")).unwrap();
-	let empty = tuner.stop_recording().unwrap().unwrap();
-	if want_ext == "mp3" {
-		assert_eq!(
-			std::fs::metadata(empty).unwrap().len(),
-			0,
-			"cursor zero must not copy future source bytes"
-		);
-	}
-	tuner.start_recording(Some("First")).unwrap();
-	for _ in 0..2 {
-		output.lock().render(&mut vec![0.0; OUT_RATE as usize]);
-		tuner.poll(Instant::now(), &[]);
-	}
+	tuner.start_recording(None).unwrap();
+	let edge = buffer.live_edge() + u64::from(OUT_RATE) / 2;
+	render_until(&mut tuner, &output, &buffer, edge);
 	let first = tuner.split_recording("Second").unwrap().unwrap();
-	for _ in 0..2 {
-		output.lock().render(&mut vec![0.0; OUT_RATE as usize]);
-		tuner.poll(Instant::now(), &[]);
-	}
+	let edge = buffer.live_edge() + u64::from(OUT_RATE) / 2;
+	render_until(&mut tuner, &output, &buffer, edge);
 	let second = tuner.stop_recording().unwrap().unwrap();
 	tuner.stop();
 	for path in [first, second] {
@@ -728,16 +817,16 @@ fn buffered_original_recording(fixture: &str, content_type: &str, want_ext: &str
 }
 
 #[test]
-fn original_recording_from_decoded_buffer_has_audio_in_each_song() {
-	buffered_original_recording("tone.mp3", "audio/mpeg", "mp3");
+fn original_mp3_recording_has_audio_in_each_song() {
+	split_original_recording("tone.mp3", "audio/mpeg", "mp3");
 }
 
 #[test]
-fn buffered_original_ogg_recording_uses_valid_wav_parts() {
-	buffered_original_recording("tone.ogg", "audio/ogg", "wav");
+fn original_ogg_recording_uses_valid_wav_parts() {
+	split_original_recording("tone.ogg", "audio/ogg", "wav");
 }
 
 #[test]
-fn buffered_original_flac_recording_uses_valid_wav_parts() {
-	buffered_original_recording("tone.flac", "audio/flac", "wav");
+fn original_flac_recording_uses_valid_wav_parts() {
+	split_original_recording("tone.flac", "audio/flac", "wav");
 }

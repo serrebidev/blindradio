@@ -767,10 +767,7 @@ impl App {
 				if self.tuner.is_recording() {
 					self.finish_recording();
 				} else {
-					// The first file is named for the song being heard: the
-					// playhead's in the buffer, the live one at the edge.
-					let song = self.heard_song_at(self.behind());
-					match self.tuner.start_recording(song.as_deref()) {
+					match self.tuner.start_recording(None) {
 						Ok(_) => self.say(&s::rec_started()),
 						Err(e) => self.say(&e.to_string()),
 					}
@@ -1122,20 +1119,6 @@ impl App {
 				}
 				self.history.station_changed(&station_id);
 				self.history.title(title.as_deref(), at);
-				// Song-split recording rides the same event at the live
-				// edge: the tuner closes the finished song's file and
-				// opens the new one when the mode is on; off, this does
-				// nothing. While shifted, the recorded audio is the
-				// playhead's and the live title is still ahead of it, so
-				// this split would cut the song at the wrong place;
-				// `sync_title_song` splits there instead.
-				if let Some(song) = &title
-					&& !is_shifted(self.behind())
-					&& let Some(done) = self.tuner.split_recording(song)
-					&& let Err(e) = done
-				{
-					self.say(&e.to_string());
-				}
 			}
 			TunerEvent::Announce(song) => self.say_kind(Kind::Title, &song),
 			TunerEvent::Reconnecting { .. } => self.say_kind(Kind::Failure, &s::reconnecting()),
@@ -1154,6 +1137,7 @@ impl App {
 			}
 			// The status line's per-second tick picks the format up.
 			TunerEvent::Format { .. } => {}
+			TunerEvent::RecordingError(error) => self.say(&error),
 			// A background recording's stream died: the tuner ended
 			// it and saved the file. If it was a scheduled one, the
 			// schedule's own end path has nothing left to stop.

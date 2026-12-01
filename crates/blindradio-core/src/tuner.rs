@@ -132,6 +132,7 @@ pub enum TunerEvent {
 	RecordingFailed {
 		station_id: String,
 	},
+	RecordingError(String),
 }
 
 pub trait StreamFactory {
@@ -141,6 +142,15 @@ pub trait StreamFactory {
 		station: &Station,
 		on_event: Box<dyn Fn(StreamEvent) + Send + Sync>,
 	) -> (Arc<PcmRing>, Box<dyn Send>);
+
+	/// Starts a stream that writes to the background recording tap.
+	fn start_background(
+		&self,
+		station: &Station,
+		on_event: Box<dyn Fn(StreamEvent) + Send + Sync>,
+	) -> (Arc<PcmRing>, Box<dyn Send>) {
+		self.start(station, on_event)
+	}
 
 	fn warm_dns(&self, _stations: &[Station]) {}
 
@@ -182,6 +192,15 @@ impl StreamFactory for LiveFactory {
 		on_event: Box<dyn Fn(StreamEvent) + Send + Sync>,
 	) -> (Arc<PcmRing>, Box<dyn Send>) {
 		let stream = crate::stream::start(station, &self.0, on_event);
+		(stream.ring.clone(), Box::new(stream))
+	}
+
+	fn start_background(
+		&self,
+		station: &Station,
+		on_event: Box<dyn Fn(StreamEvent) + Send + Sync>,
+	) -> (Arc<PcmRing>, Box<dyn Send>) {
+		let stream = crate::stream::start_background(station, &self.0, on_event);
 		(stream.ring.clone(), Box::new(stream))
 	}
 
@@ -372,10 +391,6 @@ pub struct Tuner<F: StreamFactory, S: Sink> {
 	/// Song-split recording: the song the current file is recording,
 	/// so a title event for the same song does not split it again.
 	record_song: Option<String>,
-	/// Last completed encoded chunk written to Original, and the
-	/// playhead jump count (`ShiftStatus::seeks`) it was anchored at.
-	record_after: Option<u64>,
-	record_seeks: Option<u64>,
 	/// Where each title landed in the buffer: the segment bookmarks.
 	marks: Marks,
 	pending_titles: Vec<PendingTitle>,
@@ -417,8 +432,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			detached_station: None,
 			record_detached_paused: false,
 			record_song: None,
-			record_after: None,
-			record_seeks: None,
 			marks: Marks::default(),
 			pending_titles: Vec::new(),
 			song: None,
@@ -500,7 +513,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	}
 
 	pub fn poll(&mut self, now: Instant, rendered: &[(u64, Instant)]) {
-		self.record_buffered();
 		if let Some(station_id) = self.poll_bg() {
 			self.emit(TunerEvent::RecordingFailed { station_id });
 		}
@@ -519,6 +531,9 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 					self.mark_title(Some(&display));
 					if let Some(open) = self.open.iter_mut().find(|o| o.station.id == station_id) {
 						open.title = Some(display.clone());
+					}
+					if self.play_slot().is_some() {
+						self.split_live_recording(&display);
 					}
 					self.emit(TunerEvent::Title {
 						station_id: station_id.clone(),
@@ -738,9 +753,8 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		let rate = self.factory.rate();
 		let minutes = settings.timeshift_minutes_for(&station.id);
 		let ring_bytes = settings.timeshift_ring_bytes();
-		// A background recording's slot is borrowed, not owned: the
-		// playing station never replaces it (detach_taps preserved it
-		// for exactly this), so a fresh attach reuses it.
+		// Reuse the slot across station changes so a detached recording
+		// can keep writing while a different station plays.
 		if self.record_slot.is_none() {
 			self.record_slot = Some(Arc::new(Mutex::new(None)));
 		}
@@ -772,9 +786,8 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		self.sync_play_record();
 	}
 
-	/// The recorder slot playback writes to: none while the recording
-	/// runs in the background. Its own stream feeds it then, and the
-	/// playing station writing too mixed two stations into one file.
+	/// The slot for the playing station's live stream. A detached
+	/// recording takes audio from its own stream.
 	fn play_slot(&self) -> Option<Arc<Mutex<Option<Recorder>>>> {
 		if self.bg_record.is_some() || self.record_detached_paused {
 			return None;
@@ -782,15 +795,13 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		self.record_slot.clone()
 	}
 
-	/// Gives the playing station's taps and the mixer the slot they
-	/// may write to now: a recording moving into or out of the
-	/// background changes it.
+	/// Updates the live stream's recorder slot when a recording moves
+	/// into or out of the background.
 	fn sync_play_record(&mut self) {
 		let Some(id) = self.tap_station.clone() else {
 			return;
 		};
 		self.factory.set_taps(&id, self.current_taps());
-		self.sink.send(MixerCmd::RecordSlot(self.play_slot()));
 	}
 
 	/// A station's stream format once its decoder has reported it.
@@ -840,8 +851,8 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	}
 
 	/// The taps to register from the tuner's current pieces. In ring mode
-	/// the decoded shift tap stays off and the mixer's shifted frames go to
-	/// the recorder through its slot; in decoded mode the stream taps them.
+	/// the decoded shift tap stays off. The recorder uses the live stream
+	/// in either mode.
 	fn current_taps(&self) -> Taps {
 		let ring = self.ring_feed.is_some();
 		Taps {
@@ -861,12 +872,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 				.filter(|bg| self.tap_station.as_deref() == Some(bg.station_id.as_str()))
 				.map(|bg| bg.slot.clone()),
 			ring: self.ring_tap.clone(),
-			// Both modes: the stream's live taps must yield while the
-			// listener is time-shifted, because the mixer is tapping
-			// the playhead audio into the recorder instead. Without
-			// this the decoded mode recorded the live edge no matter
-			// where the listener sat in the buffer.
-			shift_status: self.shift.as_ref().map(|(_, status)| status.clone()),
 		}
 	}
 
@@ -950,15 +955,25 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		let Some(slot) = self.record_slot.clone() else {
 			return;
 		};
-		if self.bg_record.is_some() || slot.lock().is_none() {
+		if self.bg_record.is_some() {
 			return;
 		}
+		let Some(rec) = slot.lock().take() else {
+			return;
+		};
+		// A live writer can still hold the old slot after its tap is removed.
+		let slot = Arc::new(Mutex::new(Some(rec)));
+		self.record_slot = Some(slot.clone());
 		self.detached_station = Some(station.clone());
 		self.next_id += 1;
 		let serial = self.next_id;
 		let tx = self.stream_tx.clone();
 		let (titles_tx, titles_rx) = crossbeam_channel::unbounded();
-		let (ring, guard) = self.factory.start(
+		let mut entry = self.factory.taps(&station.id);
+		entry.record = None;
+		entry.bg_record = Some(slot.clone());
+		self.factory.set_taps(&station.id, entry);
+		let (ring, guard) = self.factory.start_background(
 			&station,
 			Box::new(move |event| {
 				// Title and Format go to the background drain, for
@@ -979,11 +994,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		// wait for room: an open one filled in a second and stalled
 		// the decoder, so the file went choppy and the server dropped us.
 		ring.close();
-		// Merge into any existing entry: the same station may be
-		// playing, with playback taps of its own in this map.
-		let mut entry = self.factory.taps(&station.id);
-		entry.bg_record = Some(slot.clone());
-		self.factory.set_taps(&station.id, entry);
 		self.bg_record = Some(BgRecord {
 			station_id: station.id.clone(),
 			slot,
@@ -1015,7 +1025,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		for event in events {
 			match event {
 				StreamEvent::Title(Some(song)) => {
-					let _ = self.split_recording(&song);
+					self.split_live_recording(&song);
 				}
 				StreamEvent::Title(None) => {}
 				StreamEvent::Format(format) => {
@@ -1046,7 +1056,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	/// taps are torn down for good (stop, a new output rate, app
 	/// shutdown) — station changes detach it first, in tune().
 	fn detach_taps(&mut self) {
-		self.record_buffered();
 		// Stop the recorder only when the taps being torn down are
 		// the recording's own AND no background stream feeds it. In
 		// tune() the recorder is detached first, so by the time the
@@ -1074,7 +1083,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 				entry.capture = None;
 				entry.record = None;
 				entry.ring = None;
-				entry.shift_status = None;
 				self.factory.set_taps(&id, entry);
 			} else {
 				self.factory.clear_taps(&id);
@@ -1083,7 +1091,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		if let Some(feed) = self.ring_feed.take() {
 			feed.stop();
 		}
-		self.sink.send(MixerCmd::RecordSlot(None));
 		self.ring_paused_at = None;
 		self.encoded_ring = None;
 		self.ring_tap = None;
@@ -1092,8 +1099,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		if own_taps {
 			self.record_slot = None;
 			self.record_song = None;
-			self.record_seeks = None;
-			self.record_after = None;
 		}
 		self.marks = Marks::default();
 		self.pending_titles.clear();
@@ -1287,7 +1292,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	}
 
 	fn seek_to_ms(&mut self, ms: u64) {
-		self.record_buffered();
 		if let Some(feed) = &self.ring_feed {
 			self.ring_paused_at = None;
 			let buffer = feed.prime(ms);
@@ -1369,7 +1373,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	}
 
 	pub fn shift_seek(&mut self, seconds: i32) {
-		self.record_buffered();
 		if let Some(feed) = &self.ring_feed {
 			let target = (feed.cursor_time() as i64 + seconds as i64 * 1000)
 				.max(feed.ring_start_ms() as i64) as u64;
@@ -1400,7 +1403,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 
 	/// Jumps to the oldest audio the buffer still holds.
 	pub fn shift_start(&mut self) {
-		self.record_buffered();
 		if let Some(feed) = &self.ring_feed {
 			self.ring_paused_at = None;
 			let buffer = feed.prime(feed.ring_start_ms());
@@ -1418,7 +1420,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	}
 
 	pub fn shift_live(&mut self) {
-		self.record_buffered();
 		if let Some(feed) = &self.ring_feed {
 			self.ring_paused_at = None;
 			let buffer = feed.prime_live();
@@ -1478,108 +1479,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		self.playing.as_ref().map(|p| p.id.clone())
 	}
 
-	/// Original recordings follow the playhead in song-split mode
-	/// only: each split file holds the song as heard in the buffer.
-	/// A plain recording is an archive of the station itself, so it
-	/// follows the live edge instead — rewinding, seeking or pausing
-	/// playback must not rewrite it or leave the live audio out
-	/// (issue #4). Polling here keeps recording independent of
-	/// replay decoder read-ahead.
-	fn record_buffered(&mut self) {
-		let Some((buffer, status)) = &self.shift else {
-			return;
-		};
-		let Some(slot) = self.play_slot() else {
-			return;
-		};
-		let mut guard = slot.lock();
-		let Some(rec) = guard.as_mut().filter(|rec| rec.is_original()) else {
-			return;
-		};
-		if !self
-			.settings
-			.as_ref()
-			.is_some_and(|s| s.lock().recording.split_songs)
-		{
-			// Both times, both buffer modes: where the listener is
-			// (the anchor) and where the station has got to (the cap).
-			let cursor = status.cursor.load(std::sync::atomic::Ordering::Relaxed);
-			let times = if let Some(feed) = &self.ring_feed {
-				self.encoded_ring.as_ref().map(|ring| {
-					let heard = if cursor == u64::MAX {
-						let backlog = status.backlog.load(std::sync::atomic::Ordering::Relaxed);
-						feed.now_ms().saturating_sub(backlog * 1000 / u64::from(buffer.rate()))
-					} else {
-						feed.cursor_time()
-					};
-					(ring.as_ref(), heard, feed.now_ms())
-				})
-			} else {
-				let frame = if cursor == u64::MAX { status.live_frame(buffer) } else { cursor };
-				Some((
-					&buffer.encoded,
-					frame * 1000 / u64::from(buffer.rate()),
-					buffer.live_edge() * 1000 / u64::from(buffer.rate()),
-				))
-			};
-			let Some((ring, heard, live)) = times else {
-				return;
-			};
-			// Anchor once, at the start: the chunk being heard, as a
-			// recording has always started. Never again after that —
-			// a seek or a pause moves the listener, not the archive:
-			// chunks follow in station order up to the live edge, so
-			// nothing heard twice is written twice and no live audio
-			// is skipped over.
-			if self.record_after.is_none() {
-				self.record_after = ring.seq_at(heard).and_then(|seq| seq.checked_sub(1));
-			}
-			let (bytes, last) = ring.chunks_ended_after_seq(self.record_after, live);
-			if !bytes.is_empty() {
-				let _ = rec.write_bytes(&bytes);
-				self.record_after = last;
-			}
-			return;
-		}
-		// Read against the jump count: one being written is read next poll.
-		let read = status.jumps(|| {
-			let cursor = status.cursor.load(std::sync::atomic::Ordering::Relaxed);
-			if let Some(feed) = &self.ring_feed {
-				let ring = self.encoded_ring.as_ref()?;
-				let time = if cursor == u64::MAX {
-					// Live: session time now, less what the ring holds unheard.
-					let backlog = status.backlog.load(std::sync::atomic::Ordering::Relaxed);
-					feed.now_ms().saturating_sub(backlog * 1000 / u64::from(buffer.rate()))
-				} else {
-					feed.cursor_time()
-				};
-				Some((ring.as_ref(), time))
-			} else {
-				let frame = if cursor == u64::MAX { status.live_frame(buffer) } else { cursor };
-				Some((&buffer.encoded, frame * 1000 / buffer.rate() as u64))
-			}
-		});
-		let Some((seeks, Some((ring, time)))) = read else {
-			return;
-		};
-		// Anchor at the start and after each jump only. The playhead
-		// steps back a little between mixer passes; anchoring on that
-		// rewrote the chunk just written: stutter and broken frames.
-		if self.record_seeks != Some(seeks) {
-			self.record_after = ring.seq_at(time).and_then(|seq| seq.checked_sub(1));
-			self.record_seeks = Some(seeks);
-		}
-		if status.paused.load(std::sync::atomic::Ordering::Relaxed) {
-			return;
-		}
-		// Whole finished chunks only: never copy future audio at the live edge.
-		let (bytes, last) = ring.chunks_ended_after_seq(self.record_after, time);
-		if !bytes.is_empty() {
-			let _ = rec.write_bytes(&bytes);
-			self.record_after = last;
-		}
-	}
-
 	/// Where a recording goes, its source extension, and the settings
 	/// snapshot: everything starting or splitting one needs.
 	fn recording_plan(&self) -> Option<(PathBuf, String, crate::settings::Settings)> {
@@ -1629,20 +1528,13 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	/// leaving playback wherever it is. For scheduled recordings:
 	/// they never needed the listener's station, only their own.
 	/// The recorder is built exactly as a playing-station recording
-	/// is, minus the playhead — a background recording is live-edge
-	/// only, so Original takes the stream's bytes and song splits
-	/// ride the stream's own titles.
+	/// is, using the stream's live audio and titles.
 	pub fn start_background_recording(&mut self, station: &Station) -> Result<PathBuf> {
 		if self.is_recording() {
 			return Err(CoreError::Output("Already recording".into()));
 		}
 		if self.settings.is_none() {
 			return Err(CoreError::Output("Recording is unavailable".into()));
-		}
-		// The playing station's slot, borrowed for the recorder; the
-		// detached stream is registered right after and feeds it.
-		if self.record_slot.is_none() {
-			self.record_slot = Some(Arc::new(Mutex::new(None)));
 		}
 		self.detached_station = Some(station.clone());
 		let (dir, ext, settings) = self
@@ -1656,8 +1548,8 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			&ext,
 		)?;
 		let path = rec.path().to_path_buf();
-		let slot = self.record_slot.clone().unwrap();
-		*slot.lock() = Some(rec);
+		// Existing playback taps may still hold their own empty slot.
+		self.record_slot = Some(Arc::new(Mutex::new(Some(rec))));
 		self.record_song = None;
 		self.detach_recording_for(Some(station.clone()));
 		if self.bg_record.is_none() {
@@ -1669,10 +1561,8 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	}
 
 	/// Starts recording the playing station; returns the file path.
-	/// `song` is what the listener is hearing right now — the playhead's
-	/// song in the buffer, the live one at the edge — and in song-split
-	/// mode it names the first file. `None` records under the station's
-	/// own name, as a station that names no songs does.
+	/// In song-split mode the live stream's title names the first file.
+	/// `song` supplies a title when no stream is open.
 	pub fn start_recording(&mut self, song: Option<&str>) -> Result<PathBuf> {
 		let station = self
 			.playing
@@ -1685,9 +1575,12 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		let (dir, ext, settings) = self
 			.recording_plan()
 			.ok_or_else(|| CoreError::Output("Recording is unavailable".into()))?;
-		let song = song.map(str::to_string);
+		let song = self.open
+			.iter()
+			.find(|open| open.station.id == station.id)
+			.map_or(song, |open| open.title.as_deref());
 		let (rec, record_song) = if settings.recording.split_songs {
-			match &song {
+			match song {
 				Some(song) => (
 					Recorder::start_song(
 						&dir,
@@ -1697,7 +1590,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 						self.factory.rate(),
 						&ext,
 					)?,
-					Some(song.clone()),
+					Some(song.to_owned()),
 				),
 				None => (
 					Recorder::start(
@@ -1725,37 +1618,48 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		let path = rec.path().to_path_buf();
 		*slot.lock() = Some(rec);
 		self.record_song = record_song;
-		self.record_seeks = None;
-		self.record_buffered();
 		Ok(path)
+	}
+
+	fn split_live_recording(&mut self, song: &str) {
+		if let Some(Err(error)) = self.split_recording_at_title(song) {
+			self.emit(TunerEvent::RecordingError(error.to_string()));
+		}
 	}
 
 	/// Song-split recording: a new song closes the current file and
 	/// opens one named for it. Returns the finished file's result, or
 	/// None when there is nothing to split (not recording, the mode
-	/// is off, or the song is the one already recording).
+	/// is off, or the song is already recording or comes from playback history).
 	pub fn split_recording(&mut self, song: &str) -> Option<Result<PathBuf>> {
+		if self.recording_is_background() {
+			return None;
+		}
+		let live = self.playing.as_ref().and_then(|station| {
+			self.open.iter().find(|open| open.station.id == station.id)
+		});
+		if live.is_some_and(|open| match open.title.as_deref() {
+			Some(title) => title != song,
+			None => self.heard_title().as_deref() == Some(song),
+		}) {
+			return None;
+		}
+		self.split_recording_at_title(song)
+	}
+
+	fn split_recording_at_title(&mut self, song: &str) -> Option<Result<PathBuf>> {
 		if song.is_empty() || !self.is_recording() {
 			return None;
 		}
 		if self.record_song.as_deref() == Some(song) {
 			return None;
 		}
-		self.record_buffered();
 		let (dir, ext, settings) = self.recording_plan_for(self.recording_station_id())?;
 		if !settings.recording.split_songs {
 			return None;
 		}
 		let station = self.recording_station()?;
 		let slot = self.record_slot.clone()?;
-		let paused = slot.lock().as_ref().is_some_and(|rec| rec.is_paused());
-		let old = slot.lock().take()?;
-		self.record_song = Some(song.to_string());
-		let done = old.stop();
-		if done.is_err() {
-			self.record_song = None;
-			return Some(done);
-		}
 		match Recorder::start_song(
 			&dir,
 			&station.name,
@@ -1765,23 +1669,22 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			&ext,
 		) {
 			Ok(mut rec) => {
-				rec.set_paused(paused);
-				*slot.lock() = Some(rec);
-				Some(done)
+				let old = {
+					let mut guard = slot.lock();
+					rec.set_paused(guard.as_ref()?.is_paused());
+					guard.replace(rec)?
+				};
+				self.record_song = Some(song.to_owned());
+				Some(old.stop())
 			}
-			Err(e) => {
-				self.record_song = None;
-				Some(Err(e))
-			}
+			Err(e) => Some(Err(e)),
 		}
 	}
 
 	/// Stops the recording, returning its file path. A background
 	/// recording's stream closes with it.
 	pub fn stop_recording(&mut self) -> Option<Result<PathBuf>> {
-		self.record_buffered();
 		self.record_song = None;
-		self.record_seeks = None;
 		if let Some(bg) = self.bg_record.take() {
 			// Clear only the background field: the same station may
 			// be playing, with playback taps of its own in the entry.
@@ -1800,12 +1703,9 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		}
 		self.detached_station = None;
 		self.record_detached_paused = false;
-		// Playback may write to the slot again, for the next recording.
+		let rec = self.record_slot.as_ref()?.lock().take();
+		// Restore the empty slot before the next recording starts.
 		self.sync_play_record();
-		let slot = self.record_slot.clone()?;
-		// Out of the lock: the mixer writes under it, and a stop
-		// finishes the file.
-		let rec = slot.lock().take();
 		rec.map(|rec| rec.stop())
 	}
 
@@ -1816,7 +1716,6 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	/// and an open connection left feeding nothing is waste; resuming
 	/// reopens it (a short gap, as with any reconnect).
 	pub fn set_recording_paused(&mut self, paused: bool) -> bool {
-		self.record_buffered();
 		let Some(slot) = self.record_slot.clone() else {
 			return false;
 		};
@@ -1972,6 +1871,9 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 				}
 				self.open[i].title = title.clone();
 				if playing {
+					if self.play_slot().is_some() && let Some(song) = &title {
+						self.split_live_recording(song);
+					}
 					self.receive_title(&station_id, title, now);
 				}
 			}
@@ -2002,9 +1904,9 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			StreamEvent::Format(format) => {
 				self.open[i].format = Some(format.clone());
 				if playing {
-					// A recording started before this report (a scheduled
-					// one) was named from the address: correct it now.
-					if let Some(slot) = &self.record_slot
+					// A recording started before this report was named
+					// from the address: correct it now.
+					if let Some(slot) = self.play_slot()
 						&& matches!(format.codec.as_str(), "AAC" | "MP3" | "MP2")
 						&& let Some(rec) = slot.lock().as_mut()
 					{
@@ -2182,9 +2084,11 @@ mod recording_tests {
 			}
 		};
 		feed(&taps);
+		let first_slot = taps.lock()["a"].record.clone().unwrap();
 
 		// Change stations: the recording detaches onto its own stream.
 		tuner.tune(&b, Vec::new(), false, Instant::now());
+		assert!(first_slot.lock().is_none(), "an in-flight live writer has no recorder");
 		assert!(tuner.is_recording(), "still recording after the change");
 		assert!(tuner.recording_is_background());
 		assert_eq!(tuner.recording_station_id().as_deref(), Some("a"));
@@ -2195,7 +2099,7 @@ mod recording_tests {
 			let t = taps.lock().get("b").cloned().unwrap_or_default();
 			assert!(t.record.is_none(), "b must not write into a's recording");
 			assert!(t.bg_record.is_none(), "a's background slot stays off b's taps");
-			assert!(tuner.play_slot().is_none(), "the mixer gets no slot");
+			assert!(tuner.play_slot().is_none(), "the playing stream gets no slot");
 		}
 		// Nobody plays the background stream's ring: closed, it never stalls the decoder.
 		let rings = tuner.factory.rings.lock().clone();
@@ -2339,174 +2243,50 @@ mod recording_tests {
 	}
 
 	#[test]
-	fn original_recording_at_live_starts_at_the_playhead_not_the_network_edge() {
+	fn song_recording_uses_live_titles_while_playback_is_shifted() {
 		let dir = tempfile::tempdir().unwrap();
-		let mut settings = Settings::default();
-		settings.recording.dir = Some(dir.path().to_string_lossy().into_owned());
+		let (mut tuner, _, _) = bg_tuner(dir.path());
 		let station = test_station("test");
-		let (tx, _) = crossbeam_channel::unbounded();
-		let mut tuner = Tuner::new(NoStreams, NoSink, tx);
-		tuner.set_settings(Arc::new(Mutex::new(settings)));
-		tuner.playing = Some(station.clone());
-		tuner.attach_taps(&station);
-		let (buffer, status) = tuner.shift().unwrap();
-		assert!(
-			tuner.current_taps().shift_status.is_some(),
-			"the stream's Original tap yields to the paced writer"
-		);
-		for byte in 0..6 {
-			buffer.push_encoded(&[byte]);
-			buffer.push(&vec![0.0; 2000]);
-		}
-		// Live, with a 4 s burst still unheard in the playback ring:
-		// the listener hears second 2.
-		status.backlog.store(4000, Ordering::Relaxed);
-		tuner.start_recording(None).unwrap();
-		tuner.poll(Instant::now(), &[]);
-		status.backlog.store(2000, Ordering::Relaxed);
-		tuner.poll(Instant::now(), &[]);
-		let path = tuner.stop_recording().unwrap().unwrap();
-		// Starts at the heard chunk, then follows the station in
-		// order: every finished chunk up to the live edge (the newest
-		// chunk has not ended yet, so it is not copied).
-		assert_eq!(std::fs::read(path).unwrap(), [2, 3, 4], "from the heard chunk to the live edge");
-	}
-
-	#[test]
-	fn plain_original_recording_ignores_buffer_navigation_and_playback_pause() {
-		// Issue #4: rewinding through the buffer while a plain
-		// (not song-split) Original recording ran put the rewound
-		// audio in the file and left the live audio out.
-		let dir = tempfile::tempdir().unwrap();
-		let mut settings = Settings::default();
-		settings.recording.dir = Some(dir.path().to_string_lossy().into_owned());
-		let station = test_station("test");
-		let (tx, _) = crossbeam_channel::unbounded();
-		let mut tuner = Tuner::new(NoStreams, NoSink, tx);
-		tuner.set_settings(Arc::new(Mutex::new(settings)));
-		tuner.playing = Some(station.clone());
-		tuner.attach_taps(&station);
-		let (buffer, status) = tuner.shift().unwrap();
-		let push = |byte: u8| {
-			buffer.push_encoded(&[byte]);
-			buffer.push(&vec![0.0; 2000]);
-		};
-		for byte in 0..6 {
-			push(byte);
-		}
-		status.cursor.store(0, Ordering::Relaxed);
-		tuner.start_recording(None).unwrap();
-		// The listener rewinds to the start and plays around there
-		// while the station plays on; then pauses playback.
-		status.jump(0);
-		push(6);
-		tuner.poll(Instant::now(), &[]);
-		status.paused.store(true, Ordering::Relaxed);
-		push(7);
-		tuner.poll(Instant::now(), &[]);
-		status.paused.store(false, Ordering::Relaxed);
-		push(8);
-		let path = tuner.stop_recording().unwrap().unwrap();
-		// Station order, each chunk once, nothing skipped for the
-		// rewind or the pause; the newest chunk has not ended.
-		assert_eq!(std::fs::read(path).unwrap(), [0, 1, 2, 3, 4, 5, 6, 7]);
-	}
-
-	#[test]
-	fn original_recording_never_repeats_a_chunk_when_the_playhead_jitters_back() {
-		let dir = tempfile::tempdir().unwrap();
-		let mut settings = Settings::default();
-		settings.recording.dir = Some(dir.path().to_string_lossy().into_owned());
-		let station = test_station("test");
-		let (tx, _) = crossbeam_channel::unbounded();
-		let mut tuner = Tuner::new(NoStreams, NoSink, tx);
-		tuner.set_settings(Arc::new(Mutex::new(settings)));
-		tuner.playing = Some(station.clone());
-		tuner.attach_taps(&station);
-		let (buffer, status) = tuner.shift().unwrap();
-		let push = |byte: u8| {
-			buffer.push_encoded(&[byte]);
-			buffer.push(&vec![0.0; 2000]);
-		};
-		push(0);
-		push(1);
-		status.backlog.store(500, Ordering::Relaxed);
-		tuner.start_recording(None).unwrap();
-		// The decoder pushes between mixer passes: the edge grows while
-		// the backlog the mixer last wrote is stale, so the playhead
-		// reads ahead, then falls back when the mixer catches up.
-		push(2);
-		push(3);
-		tuner.poll(Instant::now(), &[]);
-		status.backlog.store(1200, Ordering::Relaxed);
-		tuner.poll(Instant::now(), &[]);
-		status.backlog.store(400, Ordering::Relaxed);
-		tuner.poll(Instant::now(), &[]);
-		push(4);
-		tuner.poll(Instant::now(), &[]);
-		let path = tuner.stop_recording().unwrap().unwrap();
-		assert_eq!(std::fs::read(path).unwrap(), [1, 2, 3], "each chunk once, in order");
-	}
-
-	#[test]
-	fn original_recording_paces_chunks_and_split_pause_and_seek_follow_the_playhead() {
-		for encoded_mode in [false, true] {
-			let dir = tempfile::tempdir().unwrap();
-			let mut settings = Settings::default();
-			settings.recording.dir = Some(dir.path().to_string_lossy().into_owned());
+		{
+			let mut settings = tuner.settings.as_ref().unwrap().lock();
 			settings.recording.split_songs = true;
-			let station = Station {
-				id: "test".into(),
-				name: "Test".into(),
-				url: "http://test/stream.mp3".into(),
-				source: crate::station::Source::Custom,
-				info: None,
-				details: Default::default(),
-			};
-			let (tx, _) = crossbeam_channel::unbounded();
-			let mut tuner = Tuner::new(NoStreams, NoSink, tx);
-			tuner.set_settings(Arc::new(Mutex::new(settings)));
-			tuner.playing = Some(station.clone());
-			tuner.attach_taps(&station);
-			let (buffer, status) = tuner.shift().unwrap();
-			for byte in 0..6 {
-				buffer.push_encoded(&[byte]);
-				buffer.push(&vec![0.0; 2000]);
-			}
-			if encoded_mode {
-				let ring = Arc::new(crate::encoded_ring::EncodedRing::new(100));
-				for byte in 0..6 {
-					ring.push(byte as u64 * 1000, &[byte]);
-				}
-				let tap = Arc::new(crate::stream::RingTap::new(ring.clone()));
-				let feed = RingFeed::new(ring.clone(), tap, status.clone(), 1000);
-				feed.stop(); // Recording must progress even when replay decoding stops.
-				tuner.encoded_ring = Some(ring);
-				tuner.ring_feed = Some(feed);
-			}
-			status.cursor.store(0, Ordering::Relaxed);
-			tuner.start_recording(Some("First")).unwrap();
-			status.cursor.store(1000, Ordering::Relaxed);
-			let first = tuner.split_recording("Second").unwrap().unwrap();
-			assert_eq!(std::fs::read(first).unwrap(), [0]);
-			status.cursor.store(2500, Ordering::Relaxed);
-			tuner.set_recording_paused(true);
-			status.cursor.store(3500, Ordering::Relaxed);
-			tuner.set_recording_paused(false);
-			status.cursor.store(4000, Ordering::Relaxed);
-			let second = tuner.stop_recording().unwrap().unwrap();
-			assert_eq!(std::fs::read(second).unwrap(), [1, 3]);
-			// A new recording and backwards seek restart from their own cursor.
-			status.cursor.store(1000, Ordering::Relaxed);
-			tuner.start_recording(None).unwrap();
-			status.cursor.store(2000, Ordering::Relaxed);
-			tuner.poll(Instant::now(), &[]);
-			// The mixer counts the jump as it moves the cursor.
-			status.jump(0);
-			tuner.poll(Instant::now(), &[]);
-			status.cursor.store(1000, Ordering::Relaxed);
-			let third = tuner.stop_recording().unwrap().unwrap();
-			assert_eq!(std::fs::read(third).unwrap(), [1, 0]);
+			settings.station_overrides.insert(
+				station.id.clone(),
+				crate::settings::StationSettings {
+					metadata_offset_seconds: Some(10),
+					..Default::default()
+				},
+			);
 		}
+		let now = Instant::now();
+		tuner.play(&station, now);
+		let (buffer, status) = tuner.shift().unwrap();
+		tuner.mark_title(Some("Old song"));
+		buffer.push(&vec![0.0; 4000]);
+		status.jump(0);
+		let serial = tuner.open[0].serial;
+		tuner.stream_event(serial, StreamEvent::Title(Some("Live song".into())), now);
+		assert_eq!(tuner.heard_title().as_deref(), Some("Old song"));
+		let first = tuner.start_recording(Some("Old song")).unwrap();
+		assert!(first.file_name().unwrap().to_string_lossy().contains("Live song"));
+
+		tuner.set_recording_paused(true);
+		tuner.stream_event(serial, StreamEvent::Title(Some("Next song".into())), now);
+		assert!(tuner.recording_paused(), "recording pause carries across a split");
+		assert_eq!(tuner.heard_title().as_deref(), Some("Old song"));
+		assert!(tuner.split_recording("Old song").is_none());
+		assert!(std::fs::read_dir(dir.path()).unwrap().any(|entry| {
+			entry.unwrap().file_name().to_string_lossy().contains("Next song")
+		}));
+
+		let song = SongId {
+			artist: String::new(),
+			title: "Recognized song".into(),
+			album: None,
+		};
+		tuner.recog_tx.send((station.id, Some(song))).unwrap();
+		tuner.poll(now, &[]);
+		let last = tuner.stop_recording().unwrap().unwrap();
+		assert!(last.file_name().unwrap().to_string_lossy().contains("Recognized song"));
 	}
 }

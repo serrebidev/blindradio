@@ -556,13 +556,16 @@ fn write_flac_part(base: &Path, part: u32, pcm: &[i16], rate: u32) -> Result<()>
 fn write_flac(path: &Path, pcm: &[i16], rate: u32) -> Result<()> {
 	use flacenc::component::BitRepr;
 	use flacenc::error::Verify;
+	const BLOCK_SIZE: usize = 4096;
 	let samples: Vec<i32> = pcm.iter().map(|s| *s as i32).collect();
 	let source = flacenc::source::MemSource::from_samples(&samples, 2, 16, rate as usize);
 	let config = flacenc::config::Encoder::default()
 		.into_verified()
 		.map_err(|_| CoreError::Output("flac config rejected".into()))?;
-	let stream = flacenc::encode_with_fixed_block_size(&config, source, 4096)
+	let mut stream = flacenc::encode_with_fixed_block_size(&config, source, BLOCK_SIZE)
 		.map_err(|e| CoreError::Output(e.to_string()))?;
+	// The final partial block is excluded from the fixed block size in STREAMINFO.
+	stream.stream_info_mut().set_block_sizes(BLOCK_SIZE, BLOCK_SIZE).unwrap();
 	let mut sink = flacenc::bitsink::ByteSink::new();
 	stream
 		.write(&mut sink)
@@ -644,6 +647,12 @@ mod tests {
 		let path = r.stop().unwrap();
 		let bytes = std::fs::read(&path).unwrap();
 		assert_eq!(&bytes[..4], b"fLaC");
+		let mut decoder =
+			crate::decode::Decoder::new(Box::new(std::io::Cursor::new(bytes)), Some("flac"))
+				.unwrap();
+		let mut pcm = Vec::new();
+		while decoder.next_stereo(&mut pcm).unwrap() {}
+		assert_eq!(pcm.len(), 16_000);
 	}
 
 	#[test]

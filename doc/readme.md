@@ -483,8 +483,9 @@ show's name. Times on its older rows can be an hour out across a clock change.
 ## Recording
 
 Ctrl+R starts and stops a recording of the playing station; files land in the recordings
-folder, in the format Settings chooses. A recording starts at what you are hearing, never
-the audio the station has sent ahead. While a recording is in progress, the window title
+folder, in the format Settings chooses. Original, WAV, MP3 and FLAC capture the station's
+live feed while you pause, rewind or seek through the time-shift buffer. Use Pause
+Recording to leave part of the live feed out of the file. While a recording is in progress, the window title
 ends with the word Recording and Record in the Recording menu is checked. Closing the app ends a recording too, so closing (or Exit)
 asks first the same way; hiding to the tray keeps recording and never asks. Changing stations does not end a recording:
 it keeps recording in the background on its own stream while you listen to something
@@ -518,11 +519,11 @@ timing, including its Metadata Offset, so a second either side is normal, and a 
 recognized, which can be well after it began. A blank title marks nothing, so the audio
 stays with the title before it.
 
-Original stream format keeps the compressed MPEG audio or ADTS AAC bytes, including
-when recording from the buffer. The file is named for the stream's real format — .mp3,
+Original stream format keeps the compressed MPEG audio or ADTS AAC bytes.
+The file is named for the stream's real format — .mp3,
 .aac or .mp2, never guessed from the station's address — and starts at a whole frame.
-Header-dependent formats such as Ogg and FLAC use WAV
-so recordings remain playable after seeking or splitting into separate songs.
+Header-dependent formats such as Ogg and FLAC use WAV so files are playable when
+you start recording partway through the stream or split the recording by song.
 
 Recording, Record Each Song to Its Own File is a recording mode for stations that name
 their songs: while it is checked, a recording closes the current file when a new song
@@ -530,15 +531,9 @@ starts and opens one named for the station and the song, and so on until you sto
 recording. Stations that never name a song simply record as one file, as usual. Pausing
 a recording carries across a song change.
 
-A plain recording in the Original format is an archive of the station, not of the
-listening: it starts at the chunk you are hearing and then follows the station in order
-up to the live edge, so rewinding, seeking or pausing while it runs neither repeats
-audio into the file nor leaves live audio out. Song-split recordings are the exception:
-listen back in the time-shift buffer and the recording still follows what you hear: a file
-ends and the next begins where the song changes at the buffer's position, so each file
-holds a whole song taken from the buffer itself. Live, the split happens at the live edge
-as the songs come in. The exact boundary carries the station's own timing — its song
-information arrives when the station sends it — so a second either side is normal.
+Song splits use the live station titles while you listen back in the time-shift buffer.
+The boundary depends on when the station sends its song information, so a second either
+side is normal.
 
 Recording, Scheduled Recordings sets recordings up ahead of time: a station, a start time,
 a duration in minutes, and Once, Daily or Weekly. Daily and Weekly keep their clock time when daylight saving changes. Add, Edit and Delete manage the list;

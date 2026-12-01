@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.25
+
+- Original, WAV, MP3 and FLAC recordings capture the live station feed while you pause, rewind or seek through the time-shift buffer. Song-split files follow the live station titles.
+
 ## 0.3.24
 
 - Fixed a plain Original-format recording capturing the listener's buffer navigation instead of the station. Rewinding, seeking or pausing playback while a recording ran put the rewound audio into the file and left out the live audio that played meanwhile. A recording that is not splitting songs now starts at the chunk being heard and then follows the station in order up to the live edge, whatever the playhead does. Song-split recordings still follow what is heard, as before.

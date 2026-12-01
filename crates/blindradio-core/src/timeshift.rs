@@ -139,10 +139,7 @@ pub struct ShiftStatus {
 	/// edge is short of the truth and the backlog cannot be taken off it.
 	pub catching_up: AtomicBool,
 	/// Counts playhead jumps (seek, attach, back to live): odd while one
-	/// is being written, see `jump`. The live playhead also steps back a
-	/// little between mixer passes (the edge grows on each decoder push,
-	/// the backlog only per pass). Original recording re-anchors on a
-	/// jump, never on that noise.
+	/// is being written, see `jump`.
 	pub seeks: AtomicU64,
 }
 
