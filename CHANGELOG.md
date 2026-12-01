@@ -8,6 +8,7 @@ taken from this file by the release workflow.
 ## 0.3.25
 
 - Original, WAV, MP3 and FLAC recordings capture the live station feed while you pause, rewind or seek through the time-shift buffer. Song-split files follow the live station titles.
+- Song-split recordings split on songs found by song recognition again. A station that sends no titles of its own now gets one file per recognized song instead of one file for the whole recording.
 
 ## 0.3.24
 

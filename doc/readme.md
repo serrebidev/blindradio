@@ -532,6 +532,8 @@ recording. Stations that never name a song simply record as one file, as usual. 
 a recording carries across a song change.
 
 Song splits use the live station titles while you listen back in the time-shift buffer.
+Songs found by song recognition split the recording the same way, so with recognition
+on, a station that names none of its songs still records one file per recognized song.
 The boundary depends on when the station sends its song information, so a second either
 side is normal.
 

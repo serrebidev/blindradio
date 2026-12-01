@@ -2289,4 +2289,47 @@ mod recording_tests {
 		let last = tuner.stop_recording().unwrap().unwrap();
 		assert!(last.file_name().unwrap().to_string_lossy().contains("Recognized song"));
 	}
+
+	#[test]
+	fn audd_titles_split_a_song_recording_without_stream_metadata() {
+		audd_titles_split(crate::settings::RecordFormat::Wav);
+		audd_titles_split(crate::settings::RecordFormat::Original);
+	}
+
+	fn audd_titles_split(format: crate::settings::RecordFormat) {
+		let dir = tempfile::tempdir().unwrap();
+		let (mut tuner, _, _) = bg_tuner(dir.path());
+		let station = test_station("test");
+		{
+			let mut settings = tuner.settings.as_ref().unwrap().lock();
+			settings.recording.split_songs = true;
+			settings.recording.format = format;
+		}
+		let now = Instant::now();
+		tuner.play(&station, now);
+		// No stream title ever arrives: recognition is the only title source.
+		tuner.start_recording(None).unwrap();
+		for title in ["First song", "Second song"] {
+			let song = SongId {
+				artist: String::new(),
+				title: title.into(),
+				album: None,
+			};
+			tuner.recog_tx.send((station.id.clone(), Some(song))).unwrap();
+			tuner.poll(now, &[]);
+		}
+		let last = tuner.stop_recording().unwrap().unwrap();
+		assert!(
+			last.file_name().unwrap().to_string_lossy().contains("Second song"),
+			"last file is the second recognized song: {last:?}"
+		);
+		assert!(
+			std::fs::read_dir(dir.path()).unwrap().any(|entry| entry
+				.unwrap()
+				.file_name()
+				.to_string_lossy()
+				.contains("First song")),
+			"a finished file for the first recognized song exists"
+		);
+	}
 }
