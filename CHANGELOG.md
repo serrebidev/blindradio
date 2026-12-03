@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.26
+
+- The Linux tarball now starts on Debian 13, Fedora 45 and newer distributions. It linked JPEG and TIFF libraries under names only Ubuntu uses, so it did not start there; BlindRadio decodes neither, so they are gone. The AppImage no longer needs to carry them either.
+
 ## 0.3.25
 
 - Original, WAV, MP3 and FLAC recordings capture the live station feed while you pause, rewind or seek through the time-shift buffer. Song-split files follow the live station titles.

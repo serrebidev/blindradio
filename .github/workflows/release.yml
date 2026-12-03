@@ -378,12 +378,52 @@ jobs:
         run: rm -f target
 
 
+  # The Linux tarball on the distributions it promises: the binary's
+  # libraries resolve, and the app starts and keeps running under Xvfb.
+  linux-smoke:
+    name: Linux smoke (${{ matrix.image }})
+    needs: linux
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [debian:13, fedora:45]
+    steps:
+      - name: Install a desktop runtime
+        run: |
+          if command -v apt-get >/dev/null; then
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              libgtk-3-0t64 libnotify4 libgl1 libegl1 libasound2t64 libxtst6 libsm6 xvfb xauth
+          else
+            dnf -y install gtk3 libnotify mesa-libGL mesa-libEGL alsa-lib libXtst libSM \
+              xorg-x11-server-Xvfb xorg-x11-xauth util-linux
+          fi
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: BlindRadio-linux
+      - name: The binary's libraries resolve
+        run: |
+          mkdir pkg
+          tar -xzf BlindRadio.tar.gz -C pkg
+          if ldd pkg/blindradio | grep 'not found'; then exit 1; fi
+      - name: The app starts
+        run: |
+          set +e
+          HOME="$(mktemp -d)" timeout 20 xvfb-run -a ./pkg/blindradio
+          code=$?
+          if [ "$code" -ne 124 ]; then
+            echo "blindradio exited with $code instead of still running" >&2
+            exit 1
+          fi
+
   publish:
     name: Verify and publish
     permissions:
       actions: read
       contents: read
-    needs: [gate, bump, windows, linux, macos]
+    needs: [gate, bump, windows, linux, linux-smoke, macos]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:

@@ -17,7 +17,7 @@ minisign = "0.10.0"
 # turns off stay off in the CMake cache: the app stops linking (wxd_PrintData_* unresolved).
 # The feature list mirrors the app's exactly, including default-features = false (wx-asserts
 # off — see the app manifest).
-wxdragon = { version = "*", optional = true, default-features = false, features = ["wx-printing", "wx-tiff", "wx-jpeg", "wx-tango-icons", "wx-extra-image-formats", "wx-regex", "appindicator"] }
+wxdragon = { version = "*", optional = true, default-features = false, features = ["wx-printing", "wx-tango-icons", "wx-extra-image-formats", "wx-regex", "appindicator"] }
 
 [dev-dependencies]
 # The check the updater itself makes on a download.

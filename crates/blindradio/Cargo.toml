@@ -18,9 +18,11 @@ blindradio-core = { path = "../blindradio-core" }
 # even in release builds (the class removed in
 # Accessible-IPTV-Client-Rust v0.4.19). Release wx builds
 # compile those checks out, as wxPython ships. Every other
-# default is re-enabled explicitly, so the ONLY build change
-# is the asserts.
-wxdragon = { version = "*", default-features = false, features = ["wx-printing", "wx-tiff", "wx-jpeg", "wx-tango-icons", "wx-extra-image-formats", "wx-regex", "appindicator"] }
+# default is re-enabled explicitly except wx-tiff and wx-jpeg:
+# the app decodes neither through wx, and on Linux they link
+# the build machine's libtiff and libjpeg, whose sonames
+# differ between Debian, Fedora and Ubuntu.
+wxdragon = { version = "*", default-features = false, features = ["wx-printing", "wx-tango-icons", "wx-extra-image-formats", "wx-regex", "appindicator"] }
 # Git main needs an unreleased wxDragon Event API; use the latest published pair.
 wx-utils = { version = "*", features = ["shortcuts", "global-hotkeys"] }
 crossbeam-channel = "*"
