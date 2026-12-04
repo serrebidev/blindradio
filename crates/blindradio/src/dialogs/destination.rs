@@ -3,6 +3,9 @@
 use blindradio_core::library::{Folder, Library, StationDest};
 use wx_utils::{add_ok_cancel_footer, build_ok_cancel_buttons};
 use wxdragon::prelude::*;
+// GTK screen readers cannot read wxTreeCtrl; see a11y_tree.
+#[cfg(target_os = "linux")]
+use crate::a11y_tree::{TreeCtrl, TreeItemId};
 
 use crate::strings as s;
 

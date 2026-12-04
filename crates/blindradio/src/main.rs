@@ -1,6 +1,8 @@
 // Debug builds keep a console, so the stderr log is visible.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(target_os = "linux")]
+mod a11y_tree;
 mod action;
 mod app;
 mod bridge;

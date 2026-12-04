@@ -946,12 +946,36 @@ fn bind(view: &Rc<View>, app: &Rc<RefCell<App>>, dialog: Dialog, token: &WindowT
 	});
 
 	// Right, a click on the button: children load here.
+	#[cfg(target_os = "linux")]
+	let pending = {
+		let pending = Rc::new(RefCell::new(Vec::new()));
+		let (queued, v, a, tok) = (pending.clone(), view.clone(), app.clone(), token.clone());
+		dialog.bind_internal(EventType::IDLE, move |e: Event| {
+			for i in queued.take() {
+				if tok.is_open() && v.item(i).is_some_and(|item| v.tree.is_expanded(&item)) {
+					v.open(&a, &tok, i);
+				}
+			}
+			e.skip(true);
+		});
+		pending
+	};
+	#[cfg(not(target_os = "linux"))]
 	let (v, a, tok) = (view.clone(), app.clone(), token.clone());
+	#[cfg(target_os = "linux")]
+	let v = view.clone();
 	tree.on_item_expanding(move |e| {
 		if v.quiet.get() {
 			return;
 		}
 		if let Some(i) = e.get_item().and_then(|item| v.index(&item)) {
+			#[cfg(target_os = "linux")]
+			{
+				// GTK still holds tree iterators during this event. Sync after expansion.
+				pending.borrow_mut().push(i);
+				wxdragon::wake_up_idle();
+			}
+			#[cfg(not(target_os = "linux"))]
 			v.open(&a, &tok, i);
 		}
 	});

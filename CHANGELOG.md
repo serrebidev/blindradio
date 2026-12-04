@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.27
+
+- Linux screen readers now announce station and folder rows in the dial and station dialogs. Use Left and Right to collapse and expand folders, and type a letter to jump to the next matching row. Browse loads directory contents when you expand them.
+
 ## 0.3.26
 
 - The Linux tarball now starts on Debian 13, Fedora 45 and newer distributions. It linked JPEG and TIFF libraries under names only Ubuntu uses, so it did not start there; BlindRadio decodes neither, so they are gone. The AppImage no longer needs to carry them either.
