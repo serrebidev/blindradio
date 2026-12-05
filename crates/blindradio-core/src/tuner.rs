@@ -298,6 +298,7 @@ struct Pending {
 	station_id: String,
 	since: Instant,
 	warm: bool,
+	title: Option<(Option<String>, SystemTime)>,
 }
 
 struct PendingTitle {
@@ -563,8 +564,11 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 					warm: p.warm,
 				});
 				self.emit(TunerEvent::Playing {
-					station_id: p.station_id,
+					station_id: p.station_id.clone(),
 				});
+				if let Some((title, at)) = p.title {
+					self.publish_title(&p.station_id, title, at, now);
+				}
 			}
 		}
 
@@ -643,14 +647,12 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 					// one still filling waits like a cold start.
 					ring.trim_to_ms(crate::ring::start_ms());
 					self.activate(target, ring, now, true);
-					self.receive_title(&target.id, title.clone(), now);
+					self.receive_title(&target.id, title, now);
 					if reconnecting {
 						self.emit(TunerEvent::Reconnecting {
 							station_id: target.id.clone(),
 						});
 					}
-					// Just focused, so this only holds the title for Settle.
-					self.settle.title(title, now);
 				}
 				None => {
 					// Starting the playing station over means a new buffer. A recording
@@ -728,6 +730,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			station_id: station.id.clone(),
 			since,
 			warm,
+			title: None,
 		});
 		self.attach_taps(station);
 	}
@@ -1246,10 +1249,19 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			}
 			self.song = title.clone().map(|t| (t, event_instant));
 		}
+		// The network can deliver a title while the mixer is still filling its start buffer.
+		if let Some(pending) = &mut self.pending {
+			pending.title = Some((title, event_at));
+		} else {
+			self.publish_title(station_id, title, event_at, now);
+		}
+	}
+
+	fn publish_title(&mut self, station_id: &str, title: Option<String>, at: SystemTime, now: Instant) {
 		self.emit(TunerEvent::Title {
 			station_id: station_id.to_owned(),
 			title: title.clone(),
-			at: event_at,
+			at,
 		});
 		if let Some(title) = self.settle.title(title, now) {
 			self.emit(TunerEvent::Announce(title));
@@ -1258,6 +1270,9 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 
 	/// The title of the audio at the playhead.
 	pub fn heard_title(&self) -> Option<String> {
+		if self.pending.is_some() {
+			return None;
+		}
 		let (_, _, playhead) = self.timeline()?;
 		self.marks.title_at(playhead).map(str::to_string)
 	}
@@ -1881,6 +1896,9 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 				// A failed stream is dead: drop it so the next focus on it reconnects.
 				let open = self.open.remove(i);
 				if playing {
+					if let Some(pending) = &mut self.pending {
+						pending.title = None;
+					}
 					self.emit(TunerEvent::Failed {
 						station_id,
 						name: open.station.name,
@@ -2260,6 +2278,8 @@ mod recording_tests {
 		}
 		let now = Instant::now();
 		tuner.play(&station, now);
+		let token = tuner.pending.as_ref().unwrap().token;
+		tuner.poll(now, &[(token, now)]);
 		let (buffer, status) = tuner.shift().unwrap();
 		tuner.mark_title(Some("Old song"));
 		buffer.push(&vec![0.0; 4000]);

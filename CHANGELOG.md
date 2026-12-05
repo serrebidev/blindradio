@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.28
+
+- Titles sent by stations wait for audio to start before they appear or are spoken.
+
 ## 0.3.27
 
 - Linux screen readers now announce station and folder rows in the dial and station dialogs. Use Left and Right to collapse and expand folders, and type a letter to jump to the next matching row. Browse loads directory contents when you expand them.

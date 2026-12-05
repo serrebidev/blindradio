@@ -194,6 +194,7 @@ MP2, AC-3 or E-AC-3, with surround mixed down to stereo. HLS can be in TS or fra
 encrypted with AES-128. DRM, such as SAMPLE-AES or FairPlay, answers `Unsupported format`.
 
 Opus and Vorbis streams, which send song titles in their own tags, show them like any other.
+When you tune in, BlindRadio shows and announces stream titles once audio starts.
 
 ## Buffers
 

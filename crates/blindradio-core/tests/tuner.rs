@@ -600,14 +600,19 @@ fn events_from_warm_stations_not_forwarded() {
 	assert_eq!(f.fake.active(), 2, "the failed warm stream is closed");
 	// The playing station's events pass through.
 	f.fake.emit(4, StreamEvent::Title(Some("P".into())));
-	f.tuner.poll(f.t0 + ms(30), &[]);
+	let (_, token) = f.sink.last_active();
+	let ready = f.t0 + ms(30);
+	f.tuner.poll(ready, &[(token, ready)]);
 	let got = f.drain_events();
 	assert!(
 		got.iter().any(|e| matches!(e, TunerEvent::Title { station_id, title, .. } if station_id == "s4" && title.as_deref() == Some("P"))),
 		"{got:?}"
 	);
-	// Swapping to the warm neighbour emits its kept title at once.
+	// Swapping to the warm neighbour emits its kept title when it sounds.
 	f.tuner.focus(&list, 5, f.t0 + ms(1000));
+	let (_, token) = f.sink.last_active();
+	let ready = f.t0 + ms(1010);
+	f.tuner.poll(ready, &[(token, ready)]);
 	let got = f.drain_events();
 	assert!(
 		got.iter().any(|e| matches!(e, TunerEvent::Title { station_id, title, .. } if station_id == "s5" && title.as_deref() == Some("W"))),
@@ -646,7 +651,9 @@ fn title_announced_after_focus_rests() {
 	let list = stations(7);
 	f.tuner.focus(&list, 4, f.t0);
 	f.fake.emit(4, StreamEvent::Title(Some("Song A".into())));
-	f.tuner.poll(f.t0 + ms(10), &[]);
+	let (_, token) = f.sink.last_active();
+	let ready = f.t0 + ms(20);
+	f.tuner.poll(ready, &[(token, ready)]);
 	let got = f.drain_events();
 	assert!(got.iter().any(|e| matches!(e, TunerEvent::Title { station_id, title, .. } if station_id == "s4" && title.as_deref() == Some("Song A"))));
 	assert!(!got.iter().any(|e| matches!(e, TunerEvent::Announce(_))));
@@ -667,6 +674,31 @@ fn title_announced_after_focus_rests() {
 }
 
 #[test]
+fn startup_title_waits_for_the_current_stations_first_audio() {
+	let mut f = fixture();
+	let list = stations(7);
+	f.tuner.play(&list[4], f.t0);
+	let (_, token) = f.sink.last_active();
+	f.fake.emit(4, StreamEvent::Title(Some("Opening".into())));
+	f.fake.emit(4, StreamEvent::FirstAudio);
+	f.tuner.poll(f.t0 + ms(2000), &[(token + 1, f.t0 + ms(2000))]);
+	assert!(!f.drain_events().iter().any(|event| {
+		matches!(event, TunerEvent::Title { .. } | TunerEvent::Announce(_))
+	}));
+
+	f.fake.emit(4, StreamEvent::Title(Some("News".into())));
+	let ready = f.t0 + ms(10000);
+	f.tuner.poll(ready, &[(token, ready)]);
+	let events = f.drain_events();
+	assert!(matches!(&events[..], [
+		TunerEvent::Latency { .. },
+		TunerEvent::Playing { .. },
+		TunerEvent::Title { title: Some(title), .. },
+		TunerEvent::Announce(announcement),
+	] if title == "News" && announcement == "News"), "{events:?}");
+}
+
+#[test]
 fn station_metadata_offset_delays_title_display_without_timeshift() {
 	let mut f = fixture();
 	let list = stations(7);
@@ -680,7 +712,9 @@ fn station_metadata_offset_delays_title_display_without_timeshift() {
 	f.tuner.set_settings(Arc::new(Mutex::new(settings)));
 	f.tuner.play(&list[4], f.t0);
 	f.fake.emit(4, StreamEvent::Title(Some("News".into())));
-	f.tuner.poll(f.t0 + ms(10), &[]);
+	let (_, token) = f.sink.last_active();
+	let ready = f.t0 + ms(10);
+	f.tuner.poll(ready, &[(token, ready)]);
 	assert!(!f.drain_events().iter().any(|e| matches!(e, TunerEvent::Title { .. })));
 	f.tuner.poll(f.t0 + ms(1010), &[]);
 	assert!(f.drain_events().iter().any(|e| matches!(e, TunerEvent::Title { title: Some(title), .. } if title == "News")));

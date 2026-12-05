@@ -29,24 +29,26 @@ static RT: LazyLock<tokio::runtime::Runtime> = LazyLock::new(|| {
 		.unwrap()
 });
 
+type ActiveRing = (Arc<PcmRing>, u64);
+
 /// Stands in for the audio device: the ring must drain, or the decoder waits
 /// on it, the stream stops being read and no more titles arrive.
 #[derive(Clone, Default)]
-struct DrainSink(Arc<Mutex<Option<Arc<PcmRing>>>>);
+struct DrainSink(Arc<Mutex<Option<ActiveRing>>>);
 
 impl Sink for DrainSink {
 	fn send(&self, cmd: MixerCmd) {
-		if let MixerCmd::SetActive { ring, .. } = cmd {
-			*self.0.lock() = ring;
+		if let MixerCmd::SetActive { ring, token } = cmd {
+			*self.0.lock() = ring.map(|ring| (ring, token));
 		}
 	}
 }
 
 impl DrainSink {
-	fn drain(&self) {
-		if let Some(ring) = &*self.0.lock() {
-			ring.pop_into(&mut vec![0.0; RATE as usize / 5]);
-		}
+	fn drain(&self, now: Instant) -> Option<(u64, Instant)> {
+		let active = self.0.lock();
+		let (ring, token) = active.as_ref()?;
+		(ring.pop_into(&mut vec![0.0; RATE as usize / 5]) > 0).then_some((*token, now))
 	}
 }
 
@@ -91,8 +93,8 @@ fn icy_titles_become_segments_that_write_their_own_audio() {
 	tuner.play(&station, Instant::now());
 	let end = Instant::now() + Duration::from_secs(20);
 	while tuner.segments().len() < 4 && Instant::now() < end {
-		tuner.poll(Instant::now(), &[]);
-		sink.drain();
+		let now = Instant::now();
+		tuner.poll(now, sink.drain(now).as_slice());
 		std::thread::sleep(Duration::from_millis(20));
 	}
 
