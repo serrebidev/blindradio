@@ -17,6 +17,7 @@ pub mod page;
 pub mod playlist;
 pub mod recognize;
 pub mod record;
+pub mod replacement;
 pub mod resample;
 pub mod scrobble;
 mod secret;

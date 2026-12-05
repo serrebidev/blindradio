@@ -11,6 +11,7 @@ pub enum PlaylistKind {
 	Pls,
 	M3u,
 	Hls,
+	Xspf,
 }
 
 fn lines(body: &str) -> impl Iterator<Item = &str> {
@@ -53,6 +54,19 @@ fn extinf(rest: &str) -> (Option<String>, Option<String>) {
 }
 
 pub fn sniff(body: &str) -> Option<PlaylistKind> {
+	if body.trim_start_matches('\u{feff}').trim_start().starts_with('<') {
+		let mut xml = quick_xml::Reader::from_str(body);
+		loop {
+			use quick_xml::events::Event;
+			match xml.read_event() {
+				Ok(Event::Start(e) | Event::Empty(e)) => {
+					return (e.local_name().as_ref() == "playlist").then_some(PlaylistKind::Xspf);
+				}
+				Ok(Event::Decl(_) | Event::Comment(_) | Event::PI(_) | Event::Text(_)) => {}
+				_ => return None,
+			}
+		}
+	}
 	let mut m3u = false;
 	for l in lines(body) {
 		if l.eq_ignore_ascii_case("[playlist]") {
@@ -100,6 +114,59 @@ pub fn parse_pls(body: &str) -> Vec<PlaylistEntry> {
 
 pub fn parse_m3u(body: &str) -> Vec<PlaylistEntry> {
 	parse_m3u_counted(body).0
+}
+
+/// XSPF track locations can be relative when the playlist arrived over HTTP.
+pub fn parse_xspf(body: &str) -> Vec<PlaylistEntry> {
+	use serde::Deserialize;
+	#[derive(Deserialize)]
+	struct Playlist {
+		#[serde(rename = "trackList")]
+		track_list: TrackList,
+	}
+	#[derive(Deserialize)]
+	struct TrackList {
+		#[serde(default, rename = "track")]
+		tracks: Vec<Track>,
+	}
+	#[derive(Deserialize)]
+	struct Track {
+		#[serde(default, rename = "location")]
+		locations: Vec<String>,
+		title: Option<String>,
+	}
+	if sniff(body) != Some(PlaylistKind::Xspf) {
+		return Vec::new();
+	}
+	let Ok(playlist) = quick_xml::de::from_str::<Playlist>(body) else {
+		return Vec::new();
+	};
+	playlist.track_list.tracks.into_iter().flat_map(|track| {
+		let title = track.title.as_deref().and_then(crate::station::known);
+		track.locations.into_iter()
+			.filter_map(move |location| Some(PlaylistEntry {
+				url: crate::station::known(&location)?,
+				title: title.clone(),
+				group: None,
+			}))
+	}).collect()
+}
+
+pub fn parse_xspf_counted(body: &str) -> (Vec<PlaylistEntry>, usize) {
+	let mut all = parse_xspf(body);
+	let total = all.len();
+	all.retain(|entry| is_url(&entry.url));
+	let skipped = total - all.len();
+	(all, skipped)
+}
+
+pub(crate) fn xspf_location(base: &reqwest::Url, location: &str) -> Option<reqwest::Url> {
+	let url = base.join(location).ok()?;
+	(matches!(url.scheme(), "http" | "https")
+		&& url.username().is_empty()
+		&& url.password().is_none()
+		&& (!crate::page::is_local(&url) || crate::page::is_local(base)))
+		.then_some(url)
 }
 
 /// Entries plus how many non-URL entries (local files) were skipped.
@@ -163,6 +230,19 @@ mod tests {
 		);
 		assert_eq!(sniff("https://a.example/stream"), Some(PlaylistKind::M3u));
 		assert_eq!(sniff("<html></html>"), None);
+	}
+
+	#[test]
+	fn xspf_import_counts_non_web_locations() {
+		let body = r#"<playlist xmlns="http://xspf.org/ns/0/"><trackList>
+			<track><title>A &amp; B</title><location>file:///home/me/sound.mp3</location>
+			<location>https://a.example/live?one=1&amp;two=2</location></track>
+			</trackList></playlist>"#;
+		let (entries, skipped) = parse_xspf_counted(body);
+		assert_eq!(skipped, 1);
+		assert_eq!(entries.len(), 1);
+		assert_eq!(entries[0].url, "https://a.example/live?one=1&two=2");
+		assert_eq!(entries[0].title.as_deref(), Some("A & B"));
 	}
 
 	#[test]

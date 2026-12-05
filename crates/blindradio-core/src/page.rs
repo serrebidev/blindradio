@@ -14,9 +14,12 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use tokio::time::timeout;
 
-use crate::net::{Opened, http_err, open};
+use crate::net::{http_err, open};
 use crate::station::{Details, Source, Station, known};
 use crate::{CoreError, Result};
+
+mod probe;
+mod server;
 
 /// Frames, players and scripts read for one page, the page included.
 const MAX_FETCHES: usize = 16;
@@ -40,8 +43,8 @@ const ALL_CHECKS_DEADLINE: Duration = Duration::from_secs(30);
 /// download limit; nobody waits that long on a silent dialog.
 const DETECT_DEADLINE: Duration = Duration::from_secs(90);
 
-const AUDIO_EXTENSIONS: [&str; 13] = [
-	"mp3", "aac", "aacp", "m4a", "ogg", "oga", "opus", "flac", "m3u", "m3u8", "pls", "mp2", "ts",
+const AUDIO_EXTENSIONS: [&str; 14] = [
+	"mp3", "aac", "aacp", "m4a", "ogg", "oga", "opus", "flac", "m3u", "m3u8", "pls", "mp2", "ts", "xspf",
 ];
 const PAGE_EXTENSIONS: [&str; 19] = [
 	"html", "htm", "js", "mjs", "css", "png", "jpg", "jpeg", "gif", "svg", "webp", "ico", "woff",
@@ -70,6 +73,7 @@ struct Candidate {
 	rank: Rank,
 	/// The link's own text, when a link named it.
 	label: Option<String>,
+	bitrate_kbps: Option<u32>,
 }
 
 #[derive(Debug, Default)]
@@ -101,9 +105,7 @@ fn page_url(text: &str) -> Result<Url> {
 		.ok_or_else(|| CoreError::Http("Not a web address".into()))
 }
 
-/// Loopback and private addresses: a public page has no business making this PC call them.
-/// Names that resolve to such an address are not caught; no secret comes back from them
-/// either, only whether they play.
+/// Loopback and private literals. Public-only fetches also check names when they resolve.
 pub(crate) fn is_local(url: &Url) -> bool {
 	let Some(host) = url.host_str() else {
 		return true;
@@ -111,18 +113,27 @@ pub(crate) fn is_local(url: &Url) -> bool {
 	if host.eq_ignore_ascii_case("localhost") || host.ends_with(".local") {
 		return true;
 	}
-	match host.trim_matches(['[', ']']).parse::<IpAddr>() {
-		Ok(IpAddr::V4(ip)) => {
-			ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified()
+	host.trim_matches(['[', ']']).parse::<IpAddr>().is_ok_and(is_local_ip)
+}
+
+pub(crate) fn is_local_ip(ip: IpAddr) -> bool {
+	match ip {
+		IpAddr::V4(ip) => {
+			let [a, b, ..] = ip.octets();
+			ip.is_loopback() || ip.is_private() || ip.is_link_local()
+				|| a == 0 || a >= 224 || a == 100 && (64..=127).contains(&b)
 		}
-		Ok(IpAddr::V6(ip)) => {
+		IpAddr::V6(ip) => {
+			if let Some(ip) = ip.to_ipv4_mapped() {
+				return is_local_ip(IpAddr::V4(ip));
+			}
 			let first = ip.segments()[0];
 			ip.is_loopback()
 				|| ip.is_unspecified()
+				|| ip.is_multicast()
 				|| first & 0xfe00 == 0xfc00
 				|| first & 0xffc0 == 0xfe80
 		}
-		Err(_) => false,
 	}
 }
 
@@ -196,21 +207,46 @@ fn addresses(text: &str, base: &Url) -> Vec<Url> {
 fn scan(body: &str, base: &Url, is_html: bool) -> Scan {
 	let mut found = Scan::default();
 	if !is_html {
+		if crate::playlist::sniff(body) == Some(crate::playlist::PlaylistKind::Xspf) {
+			found.candidates = crate::playlist::parse_xspf(body).into_iter()
+				.filter_map(|entry| Some(Candidate {
+					url: crate::playlist::xspf_location(base, &entry.url)?,
+					rank: Rank::Provider,
+					label: entry.title,
+					bitrate_kbps: None,
+				}))
+				.collect();
+			return found;
+		}
+		if let Some(mounts) = server::json(body, base) {
+			found.candidates = mounts;
+			return found;
+		}
 		// Triton's list names nothing else worth opening, only its schema address.
 		let streams = triton_streams(body, base);
 		if !streams.is_empty() {
 			found.candidates = streams.into_iter()
-				.map(|url| Candidate { url, rank: Rank::Provider, label: None })
+				.map(|url| Candidate { url, rank: Rank::Provider, label: None, bitrate_kbps: None })
 				.collect();
 			return found;
 		}
 	}
+	let mut playlists = Vec::new();
 	let mut add = |url: Url, rank: Rank, label: Option<String>| {
-		found.candidates.push(Candidate { url, rank, label });
+		if xspf_address(&url) {
+			playlists.push(url);
+		} else {
+			found.candidates.push(Candidate { url, rank, label, bitrate_kbps: None });
+		}
 	};
 	let mut document_base = None;
 	if is_html {
 		let html = Html::parse_document(body);
+		let mounts = server::html(&html, base);
+		if !mounts.is_empty() {
+			found.candidates = mounts;
+			return found;
+		}
 		document_base = html.select(&selector("base[href]"))
 			.next()
 			.and_then(|element| element.attr("href"))
@@ -300,7 +336,12 @@ fn scan(body: &str, base: &Url, is_html: bool) -> Scan {
 			add(url, rank, None);
 		}
 	}
+	found.frames.extend(playlists);
 	found
+}
+
+fn xspf_address(url: &Url) -> bool {
+	url.path().to_ascii_lowercase().ends_with(".xspf")
 }
 
 /// One site: the same host, or one is the other's subdomain (`www.` and `listen.` of one name).
@@ -469,8 +510,15 @@ fn triton_streams(body: &str, page: &Url) -> Vec<Url> {
 		.collect()
 }
 
+struct TextPage {
+	body: String,
+	is_html: bool,
+	base: Url,
+	listing: Option<Url>,
+}
+
 /// The body when it is text a page or script is made of.
-async fn fetch_text(client: &reqwest::Client, url: &Url, parent: Option<&Url>) -> Result<Option<(String, bool, Url)>> {
+async fn fetch_text(client: &reqwest::Client, url: &Url, parent: Option<&Url>) -> Result<Option<TextPage>> {
 	let agent = concat!("Mozilla/5.0 (compatible; BlindRadio/", env!("CARGO_PKG_VERSION"), ")");
 	let mut get = client.get(url.clone()).header("User-Agent", agent);
 	if let Some(parent) = parent.filter(|parent| parent.origin() == url.origin()) {
@@ -496,10 +544,11 @@ async fn fetch_text(client: &reqwest::Client, url: &Url, parent: Option<&Url>) -
 		.unwrap_or_default()
 		.to_ascii_lowercase();
 	let is_html = kind.contains("html");
-	if !(kind.is_empty() || is_html || kind.starts_with("text/") || kind.contains("script") || kind.contains("json") || kind.contains("xml")) {
+	if !(kind.is_empty() || is_html || kind.starts_with("text/") || kind.contains("script") || kind.contains("json") || kind.contains("xml") || xspf_address(response.url())) {
 		return Ok(None);
 	}
 	let base = response.url().clone();
+	let listing = server::advertised(&base, response.headers());
 	let mut body = Vec::new();
 	let deadline = tokio::time::Instant::now() + FETCH_DEADLINE;
 	while body.len() < MAX_BYTES {
@@ -508,7 +557,9 @@ async fn fetch_text(client: &reqwest::Client, url: &Url, parent: Option<&Url>) -
 			_ => break,
 		}
 	}
-	Ok(Some((String::from_utf8_lossy(&body).into_owned(), is_html, base)))
+	let body = String::from_utf8_lossy(&body).into_owned();
+	let listing = listing.or_else(|| is_html.then(|| server::linked(&body, &base)).flatten());
+	Ok(Some(TextPage { body, is_html, base, listing }))
 }
 
 /// What a checked address turned out to be.
@@ -519,52 +570,22 @@ struct Sound {
 	bitrate_kbps: Option<u32>,
 }
 
-fn codec_of(content_type: &str) -> Option<&'static str> {
-	Some(match content_type {
-		"audio/mpeg" | "audio/mp3" => "MP3",
-		"audio/aac" | "audio/aacp" | "audio/x-aac" => "AAC",
-		"audio/ogg" | "application/ogg" => "Ogg",
-		"audio/opus" => "Opus",
-		"audio/flac" | "audio/x-flac" => "FLAC",
-		"video/mp2t" => "MPEG-TS",
-		_ => return None,
-	})
+async fn check(client: &reqwest::Client, url: &Url, public_only: bool) -> Option<Sound> {
+	timeout(CHECK_DEADLINE, async {
+		let opened = if public_only {
+			crate::net::open_discovered(url.as_str()).await
+		} else {
+			open(client, url.as_str()).await
+		}.ok()?;
+		probe::opened(client, opened, is_local(url)).await
+	}).await.ok()?
 }
 
-/// Opens the address as a station would. `sure` trusts an unlabeled body: a word in the
-/// address alone must not turn a download into a stream.
-async fn check(client: &reqwest::Client, url: &Url, sure: bool) -> Option<Sound> {
-	let opened = timeout(CHECK_DEADLINE, open(client, url.as_str()))
-		.await
-		.ok()?
-		.ok()?;
-	let response = match opened {
-		Opened::Hls { .. } => {
-			return Some(Sound {
-				codec: Some("HLS".into()),
-				..Sound::default()
-			});
-		}
-		Opened::Audio { response, .. } => response,
-	};
-	let headers = response.headers();
-	let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok()).and_then(known);
-	let kind = header("content-type")
-		.and_then(|v| v.split(';').next().map(|t| t.trim().to_ascii_lowercase()))
-		.unwrap_or_default();
-	let icy = headers.keys().any(|k| k.as_str().starts_with("icy-"));
-	let plays = icy
-		|| kind.starts_with("audio/")
-		|| kind == "application/ogg"
-		|| kind == "video/mp2t"
-		|| (sure && (kind.is_empty() || kind == "application/octet-stream"));
-	plays.then(|| Sound {
-		name: header("icy-name").filter(|n| !n.eq_ignore_ascii_case("no name")),
-		codec: codec_of(&kind).map(str::to_owned),
-		bitrate_kbps: header("icy-br")
-			.and_then(|v| v.split(',').next()?.trim().parse().ok())
-			.filter(|&b| b > 0),
-	})
+pub(crate) async fn verifies(client: &reqwest::Client, url: &str) -> bool {
+	match Url::parse(url).ok().filter(is_web) {
+		Some(url) => check(client, &url, true).await.is_some(),
+		None => false,
+	}
 }
 
 fn station_of(found: &Candidate, sound: Sound, title: Option<&str>, page: &Url) -> Station {
@@ -578,7 +599,8 @@ fn station_of(found: &Candidate, sound: Sound, title: Option<&str>, page: &Url) 
 		.or_else(|| title.map(str::to_owned))
 		.or_else(|| page.host_str().map(str::to_owned))
 		.unwrap_or_else(|| found.url.to_string());
-	let rate = sound.bitrate_kbps.map(|k| format!("{k} kbps"));
+	let bitrate_kbps = sound.bitrate_kbps.or(found.bitrate_kbps);
+	let rate = bitrate_kbps.map(|k| format!("{k} kbps"));
 	let info = [sound.codec.clone(), rate]
 		.into_iter()
 		.flatten()
@@ -592,7 +614,7 @@ fn station_of(found: &Candidate, sound: Sound, title: Option<&str>, page: &Url) 
 		info: known(&info),
 		details: Details {
 			codec: sound.codec,
-			bitrate_kbps: sound.bitrate_kbps,
+			bitrate_kbps,
 			homepage: Some(page.to_string()),
 			..Details::default()
 		},
@@ -613,7 +635,7 @@ fn tell_apart(stations: &mut [Station]) {
 
 /// Best guesses first, each address once; `http` and `https` of one address count once.
 fn shortlist(mut found: Vec<Candidate>, page: &Url) -> Vec<Candidate> {
-	found.sort_by_key(|c| c.rank);
+	found.sort_by_key(|c| (c.rank, c.bitrate_kbps.is_none()));
 	let mut seen = HashSet::new();
 	found.retain(|c| {
 		let plain = c.url.as_str().split_once("://").map_or("", |(_, rest)| rest);
@@ -630,7 +652,7 @@ async fn iheart_station(client: &reqwest::Client, page: &Url) -> Option<Station>
 	let id = match iheart::live_page_id(page) {
 		Some(id) => id,
 		None if iheart::is_station_site(page) => {
-			let (body, _, base) = fetch_text(client, page, None).await.ok()??;
+			let TextPage { body, base, .. } = fetch_text(client, page, None).await.ok()??;
 			iheart::site_stream_id(&body)
 				.or_else(|| addresses(&body, &base).iter().find_map(iheart::live_page_id))?
 		}
@@ -654,14 +676,12 @@ async fn guarded<T: Send + 'static>(
 	deadline: Duration,
 	search: impl Future<Output = Result<T>> + Send + 'static,
 ) -> Result<T> {
-	let mut task = tokio::spawn(search);
-	match timeout(deadline, &mut task).await {
-		Ok(Ok(result)) => result,
-		Ok(Err(_)) => Err(CoreError::Http("Detection failed".into())),
-		Err(_) => {
-			task.abort();
-			Err(CoreError::Http("Timed out".into()))
-		}
+	let mut task = JoinSet::new();
+	task.spawn(search);
+	match timeout(deadline, task.join_next()).await {
+		Ok(Some(Ok(result))) => result,
+		Ok(_) => Err(CoreError::Http("Detection failed".into())),
+		Err(_) => Err(CoreError::Http("Timed out".into())),
 	}
 }
 
@@ -683,35 +703,36 @@ async fn search(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
 		url: page.clone(),
 		rank: Rank::Extension,
 		label: None,
+		bitrate_kbps: None,
 	};
 	if crate::station_page::is_football360(page.as_str()) {
-		let opened = timeout(CHECK_DEADLINE, open(client, page.as_str()))
-			.await.map_err(|_| CoreError::Http("Timed out".into()))??;
-		let Opened::Hls { .. } = opened else {
-			return Err(crate::net::not_a_stream());
-		};
-		let sound = Sound { codec: Some("HLS".into()), ..Sound::default() };
+		let sound = check(client, &page, false).await
+			.filter(|sound| sound.codec.as_deref() == Some("HLS"))
+			.ok_or_else(crate::net::not_a_stream)?;
 		return Ok(vec![station_of(&direct, sound, None, &page)]);
 	}
 	if let Some(station) = iheart_station(client, &page).await {
-		return Ok(vec![station]);
+		return Ok(if verifies(client, &station.url).await { vec![station] } else { Vec::new() });
 	}
-	if let Some(sound) = check(client, &page, rank_of(&page) == Some(Rank::Extension)).await {
+	if !xspf_address(&page) && let Some(sound) = check(client, &page, false).await {
 		return Ok(vec![station_of(&direct, sound, None, &page)]);
 	}
 	let mut title = None;
 	let mut found = Vec::new();
 	let mut queue = VecDeque::from([(page.clone(), None)]);
 	let mut read = HashSet::new();
+	let public_only = !is_local(&page);
+	let nested_client = if public_only { crate::net::public_client() } else { client.clone() };
 	while let Some((url, parent)) = queue.pop_front() {
 		let first = parent.is_none();
 		if read.len() >= MAX_FETCHES || !read.insert(url.clone()) {
 			continue;
 		}
-		if !first && !is_local(&page) && is_local(&url) {
+		if !first && public_only && is_local(&url) {
 			continue;
 		}
-		let text = match fetch_text(client, &url, parent.as_ref()).await {
+		let text_client = if first { client } else { &nested_client };
+		let text = match fetch_text(text_client, &url, parent.as_ref()).await {
 			Ok(text) => text,
 			// A typed `host:8000` with no scheme is often a stream server that speaks only http.
 			Err(e) if first && typed_bare => {
@@ -722,7 +743,7 @@ async fn search(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
 			Err(e) if first => return Err(e),
 			Err(_) => continue,
 		};
-		let Some((body, is_html, base)) = text else {
+		let Some(TextPage { body, is_html, base, listing }) = text else {
 			continue;
 		};
 		let scanned = scan(&body, &base, is_html);
@@ -737,6 +758,9 @@ async fn search(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
 			queue.push_front((frame, Some(base.clone())));
 		}
 		queue.extend(scanned.scripts.into_iter().map(|s| (s, Some(base.clone()))));
+		if let Some(listing) = listing {
+			queue.push_front((listing, Some(base)));
+		}
 	}
 
 	let candidates = Arc::new(shortlist(found, &page));
@@ -747,7 +771,7 @@ async fn search(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
 		checks.spawn(async move {
 			let _permit = permits.acquire().await.ok()?;
 			let found = &candidates[i];
-			let sound = check(&client, &found.url, found.rank < Rank::Word).await?;
+			let sound = check(&client, &found.url, public_only).await?;
 			Some((i, sound))
 		});
 	}
@@ -803,6 +827,20 @@ mod tests {
 				.unwrap(),
 			7
 		);
+	}
+
+	#[tokio::test]
+	async fn cancelling_a_search_drops_its_worker() {
+		let (start, started) = tokio::sync::oneshot::channel();
+		let (on_drop, dropped) = tokio::sync::oneshot::channel::<()>();
+		let task = tokio::spawn(guarded(Duration::from_secs(10), async {
+			let _on_drop = on_drop;
+			let _ = start.send(());
+			std::future::pending::<Result<()>>().await
+		}));
+		started.await.unwrap();
+		task.abort();
+		assert!(timeout(Duration::from_secs(1), dropped).await.unwrap().is_err());
 	}
 
 	fn urls(scan: &Scan) -> Vec<(String, Rank)> {
@@ -980,6 +1018,7 @@ mod tests {
 			url: Url::parse(u).unwrap(),
 			rank: Rank::Extension,
 			label: None,
+			bitrate_kbps: None,
 		};
 		let list = || {
 			vec![

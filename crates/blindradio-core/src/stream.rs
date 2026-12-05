@@ -469,7 +469,7 @@ async fn open_ts(
 	})
 }
 
-fn ext_hint(content_type: &str) -> Option<&'static str> {
+pub(crate) fn ext_hint(content_type: &str) -> Option<&'static str> {
 	let ct = content_type.split(';').next()?.trim();
 	Some(match ct {
 		"audio/mpeg" | "audio/mp3" => "mp3",
@@ -904,7 +904,7 @@ fn decode(
 
 /// ICY de-interleaver: after every `metaint` audio bytes comes a length byte (x16) and that
 /// much metadata.
-struct Icy {
+pub(crate) struct Icy {
 	metaint: usize,
 	state: IcyState,
 	meta: Vec<u8>,
@@ -917,7 +917,7 @@ enum IcyState {
 }
 
 impl Icy {
-	fn new(metaint: usize) -> Icy {
+	pub(crate) fn new(metaint: usize) -> Icy {
 		Icy {
 			metaint,
 			state: IcyState::Audio(metaint),
@@ -925,7 +925,7 @@ impl Icy {
 		}
 	}
 
-	fn feed(&mut self, mut chunk: Bytes, audio: &mut Vec<Bytes>, titles: &mut Vec<Option<String>>) {
+	pub(crate) fn feed(&mut self, mut chunk: Bytes, audio: &mut Vec<Bytes>, titles: &mut Vec<Option<String>>) {
 		while !chunk.is_empty() {
 			match self.state {
 				IcyState::Audio(left) => {

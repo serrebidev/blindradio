@@ -1089,7 +1089,7 @@ pub fn import(app: &Rc<RefCell<App>>, as_collection: bool) {
 	let parent = app.borrow().win.frame;
 	let file = FileDialog::builder(&parent)
 		.with_message(&s::import_title())
-		.with_wildcard(&s::playlists_filter())
+		.with_wildcard(&s::import_playlists_filter())
 		.with_style(FileDialogStyle::Open | FileDialogStyle::FileMustExist)
 		.build();
 	if file.show_modal() != ID_OK {

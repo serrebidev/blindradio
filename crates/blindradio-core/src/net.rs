@@ -1,4 +1,4 @@
-use crate::playlist::{PlaylistKind, parse_m3u, parse_pls, sniff};
+use crate::playlist::{PlaylistKind, parse_m3u, parse_pls, parse_xspf, sniff, xspf_location};
 use crate::{CoreError, Result, store};
 use std::collections::HashMap;
 use std::future::Future;
@@ -19,15 +19,17 @@ const HEAD_BYTES: usize = 1024;
 /// Head start each playlist entry gets before the next one is tried alongside it.
 const ENTRY_STAGGER: Duration = Duration::from_millis(500);
 
-static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(false).expect("http client"));
+static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(false, false).expect("http client"));
 /// Same client on the OS (Linux, Android: OpenSSL) TLS stack, for servers rustls refuses.
-static LEGACY: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(true).expect("http client"));
+static LEGACY: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(true, false).expect("http client"));
+static PUBLIC: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(false, true).expect("http client"));
+static PUBLIC_LEGACY: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(true, true).expect("http client"));
 
 /// Builds the shared client. The bundled Mozilla roots ride along with the system
 /// store: on a machine with no CA certificates installed at all, the platform
 /// verifier refuses to build ("No CA certificates were loaded from the system")
 /// and the app used to panic before any window opened.
-fn build_client(legacy: bool) -> reqwest::Result<reqwest::Client> {
+fn build_client(legacy: bool, public_only: bool) -> reqwest::Result<reqwest::Client> {
 	let roots = || {
 		webpki_root_certs::TLS_SERVER_ROOT_CERTS
 			.iter()
@@ -35,6 +37,19 @@ fn build_client(legacy: bool) -> reqwest::Result<reqwest::Client> {
 	};
 	let builder = || {
 		let b = reqwest::Client::builder();
+		let b = if public_only {
+			b.no_proxy()
+				.dns_resolver(std::sync::Arc::new(PublicDns))
+				.redirect(reqwest::redirect::Policy::custom(|attempt| {
+					if attempt.previous().len() >= 10 || crate::page::is_local(attempt.url()) {
+						attempt.error("Discovery redirect refused")
+					} else {
+						attempt.follow()
+					}
+				}))
+		} else {
+			b.redirect(reqwest::redirect::Policy::limited(10))
+		};
 		(if legacy { b.tls_backend_native() } else { b })
 			// Per-request headers from `user_agent_for` override this; it covers any stray request.
 			.user_agent(concat!("BlindRadio/", env!("CARGO_PKG_VERSION")))
@@ -42,13 +57,33 @@ fn build_client(legacy: bool) -> reqwest::Result<reqwest::Client> {
 			// handshake (AZPM's, measured), and a stream that connects slowly
 			// still plays for hours. Patient players connect where 4 s failed.
 			.connect_timeout(Duration::from_secs(10))
-			.redirect(reqwest::redirect::Policy::limited(10))
 	};
 	match builder().tls_certs_merge(roots()).build() {
 		Ok(client) => Ok(client),
 		// If the merged store still will not build, the bundled roots alone are enough.
 		Err(_) => builder().tls_certs_only(roots()).build(),
 	}
+}
+
+struct PublicDns;
+
+impl reqwest::dns::Resolve for PublicDns {
+	fn resolve(&self, name: reqwest::dns::Name) -> reqwest::dns::Resolving {
+		Box::pin(async move {
+			let addresses: Vec<_> = tokio::net::lookup_host((name.as_str(), 0)).await?
+				.filter(|address| !crate::page::is_local_ip(address.ip()))
+				.collect();
+			if addresses.is_empty() {
+				return Err(std::io::Error::other("Discovery requires a public address").into());
+			}
+			Ok(Box::new(addresses.into_iter()) as reqwest::dns::Addrs)
+		})
+	}
+}
+
+/// For resources fetched because a public scan advertised them, including redirects and DNS.
+pub(crate) fn public_client() -> reqwest::Client {
+	PUBLIC.clone()
 }
 
 /// SomaFM stream hosts (`ice<digits>.somafm.com`) drop any user agent containing "blindradio"
@@ -137,6 +172,7 @@ fn is_playlist_type(ct: &str) -> bool {
 			| "audio/mpegurl"
 			| "application/vnd.apple.mpegurl"
 			| "application/x-mpegurl"
+			| "application/xspf+xml"
 	)
 }
 
@@ -167,13 +203,18 @@ async fn read_head(response: &mut reqwest::Response) -> Result<Vec<u8>> {
 /// Opens `url`, following redirects and playlists. Audio comes back still open
 /// so the caller keeps streaming on the same connection.
 pub async fn open(client: &reqwest::Client, url: &str) -> Result<Opened> {
-	open_at(client, url.to_owned(), 0).await
+	open_at(client, url.to_owned(), 0, false).await
+}
+
+pub(crate) async fn open_discovered(url: &str) -> Result<Opened> {
+	open_at(&PUBLIC, url.to_owned(), 0, true).await
 }
 
 fn open_at<'a>(
 	client: &'a reqwest::Client,
 	url: String,
 	depth: u8,
+	public_only: bool,
 ) -> Pin<Box<dyn Future<Output = Result<Opened>> + Send + 'a>> {
 	Box::pin(async move {
 		let url = clean_url(&url);
@@ -181,9 +222,17 @@ fn open_at<'a>(
 		if depth >= MAX_DEPTH {
 			return Err(not_a_stream());
 		}
+		if public_only && !reqwest::Url::parse(&url).is_ok_and(|u| {
+			matches!(u.scheme(), "http" | "https") && !crate::page::is_local(&u)
+		}) {
+			return Err(not_a_stream());
+		}
 		if crate::live::is_page(&url) {
+			if public_only {
+				return Err(not_a_stream());
+			}
 			let live = crate::live::lookup(client, &url).await?;
-			return open_at(client, live.stream, depth + 1).await;
+			return open_at(client, live.stream, depth + 1, public_only).await;
 		}
 		if reqwest::Url::parse(&url).is_ok_and(|u| crate::station_page::is_aparat_lookup(&u)) {
 			let response = fetch(client, &url).await.map_err(http_err)?;
@@ -201,7 +250,7 @@ fn open_at<'a>(
 			}
 			let body = std::str::from_utf8(&body).map_err(|_| not_a_stream())?;
 			let hls = crate::station_page::aparat_hls(body).ok_or_else(not_a_stream)?;
-			return open_at(client, hls, depth + 1).await;
+			return open_at(client, hls, depth + 1, public_only).await;
 		}
 		let url = crate::station_page::tune_url(&url).unwrap_or(url);
 		let mut response = match fetch(client, &url).await {
@@ -210,7 +259,8 @@ fn open_at<'a>(
 			// rustls never speaks; VLC's GnuTLS and the OS stacks still do. Not on a timeout:
 			// a handshake that hangs (AZPM) would hang here too, and its HTTP twin plays.
 			Err(e) if e.is_connect() && !e.is_timeout() && url.starts_with("https://") => {
-				match fetch(&LEGACY, &url).await {
+				let legacy = if public_only { &*PUBLIC_LEGACY } else { &*LEGACY };
+				match fetch(legacy, &url).await {
 					Ok(response) => response,
 					Err(_) => match http_twin(&url) {
 						Some(twin) => fetch(client, &twin).await.map_err(http_err)?,
@@ -245,7 +295,8 @@ fn open_at<'a>(
 			})
 			.unwrap_or_default();
 
-		let explicit_playlist = is_playlist_type(&ct);
+		let explicit_playlist = is_playlist_type(&ct)
+			|| ct.ends_with("xml") && response.url().path().to_ascii_lowercase().ends_with(".xspf");
 		if !explicit_playlist && is_audio(&ct, response.headers()) {
 			return Ok(Opened::Audio {
 				response,
@@ -253,7 +304,7 @@ fn open_at<'a>(
 				head: bytes::Bytes::new(),
 			});
 		}
-		if is_never_media(&ct) {
+		if !explicit_playlist && is_never_media(&ct) {
 			return Err(not_a_stream());
 		}
 
@@ -293,7 +344,7 @@ fn open_at<'a>(
 		if (ct.contains("html") || text.trim_start().starts_with('<'))
 			&& let Some(urls) = crate::station_page::streams(&final_url, &text)
 		{
-			return open_first(client, urls, depth + 1).await;
+			return open_first(client, urls, depth + 1, public_only).await;
 		}
 		let entries = match sniff(&text) {
 			Some(PlaylistKind::Hls) => {
@@ -304,12 +355,14 @@ fn open_at<'a>(
 			}
 			Some(PlaylistKind::Pls) => parse_pls(&text),
 			Some(PlaylistKind::M3u) => parse_m3u(&text),
+			Some(PlaylistKind::Xspf) => xspf_entries(response.url(), &text),
 			None => return Err(not_a_stream()),
 		};
 		open_first(
 			client,
 			entries.into_iter().map(|e| e.url).collect(),
 			depth + 1,
+			public_only,
 		)
 		.await
 	})
@@ -318,14 +371,14 @@ fn open_at<'a>(
 /// Opens playlist entries in order, starting the next one `ENTRY_STAGGER` after the last if
 /// nothing has answered yet, so a dead first entry does not spend the whole start budget.
 /// The first entry to open wins; dropping the set cancels the rest.
-async fn open_first(client: &reqwest::Client, urls: Vec<String>, depth: u8) -> Result<Opened> {
+async fn open_first(client: &reqwest::Client, urls: Vec<String>, depth: u8, public_only: bool) -> Result<Opened> {
 	let mut urls = urls.into_iter();
 	let mut running = tokio::task::JoinSet::new();
 	let mut last = not_a_stream();
 	loop {
 		if let Some(url) = urls.next() {
 			let client = client.clone();
-			running.spawn(async move { open_at(&client, url, depth).await });
+			running.spawn(async move { open_at(&client, url, depth, public_only).await });
 		}
 		let finished = if urls.len() > 0 {
 			match tokio::time::timeout(ENTRY_STAGGER, running.join_next()).await {
@@ -414,9 +467,10 @@ fn name_at<'a>(
 		}
 		let text = String::from_utf8_lossy(&body).into_owned();
 		let kind = sniff(&text);
-		if matches!(kind, Some(PlaylistKind::Pls | PlaylistKind::M3u)) {
+		if matches!(kind, Some(PlaylistKind::Pls | PlaylistKind::M3u | PlaylistKind::Xspf)) {
 			let entries = match kind {
 				Some(PlaylistKind::Pls) => parse_pls(&text),
+				Some(PlaylistKind::Xspf) => xspf_entries(response.url(), &text),
 				_ => parse_m3u(&text),
 			};
 			let first = entries.first().ok_or_else(not_a_stream)?;
@@ -440,6 +494,13 @@ fn name_at<'a>(
 		}
 		Ok(name_from_url(&final_url))
 	})
+}
+
+fn xspf_entries(base: &reqwest::Url, text: &str) -> Vec<crate::playlist::PlaylistEntry> {
+	parse_xspf(text).into_iter().filter_map(|mut entry| {
+		entry.url = xspf_location(base, &entry.url)?.into();
+		Some(entry)
+	}).collect()
 }
 
 /// UTF-8, else Latin-1, as old servers send their names.
@@ -666,8 +727,8 @@ mod tests {
 			std::env::set_var("SSL_CERT_FILE", "/nonexistent/ca.pem");
 			std::env::set_var("SSL_CERT_DIR", "/nonexistent");
 		}
-		let built = super::build_client(false);
-		let legacy = super::build_client(true);
+		let built = super::build_client(false, false);
+		let legacy = super::build_client(true, false);
 		unsafe {
 			std::env::remove_var("SSL_CERT_FILE");
 			std::env::remove_var("SSL_CERT_DIR");

@@ -740,6 +740,9 @@ pub fn slider_suffix() -> String {
 pub fn playlists_filter() -> String {
 	patois::t("Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls)|*.m3u;*.m3u8;*.m3u_plus;*.pls")
 }
+pub fn import_playlists_filter() -> String {
+	patois::t("Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf)|*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf")
+}
 
 // Add Custom Station.
 pub fn add_custom_title() -> String {
@@ -1009,6 +1012,30 @@ pub fn page_url() -> String {
 }
 pub fn detect_button() -> String {
 	patois::t("&Detect")
+}
+pub fn refresh_results() -> String {
+	patois::t("&Refresh Results")
+}
+pub fn find_replacement() -> String {
+	patois::t("Find &Replacement Stream…")
+}
+pub fn replacement_title() -> String {
+	patois::t("Find Replacement Stream")
+}
+pub fn replacement_preview() -> String {
+	patois::t("&Preview Stream")
+}
+pub fn replacement_use() -> String {
+	patois::t("&Use This Stream")
+}
+pub fn replacement_question() -> String {
+	patois::t("Replace the saved stream for {station} with {replacement}?")
+}
+pub fn replacement_missing() -> String {
+	patois::t("No replacement streams found")
+}
+pub fn replacement_stale() -> String {
+	patois::t("The saved station has changed. Search again.")
 }
 pub fn streams_found() -> String {
 	patois::t("&Streams")

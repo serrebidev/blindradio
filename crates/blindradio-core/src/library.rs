@@ -872,37 +872,48 @@ impl Library {
 	}
 
 	pub fn update_station(&mut self, id: &str, name: &str, url: &str, info: Option<&str>) -> bool {
+		self.change_station(id, |station| {
+			station.name = name.to_string();
+			station.url = url.to_string();
+			station.info = info.map(str::to_string);
+			true
+		})
+	}
+
+	/// Change the matching copies of a station only if they still use the address being repaired.
+	pub fn replace_station_url(&mut self, id: &str, expected_url: &str, replacement_url: &str) -> bool {
+		if expected_url == replacement_url {
+			return false;
+		}
+		self.change_station(id, |station| {
+			if station.url != expected_url {
+				return false;
+			}
+			station.url = replacement_url.to_string();
+			true
+		})
+	}
+
+	fn change_station(&mut self, id: &str, mut change: impl FnMut(&mut Station) -> bool) -> bool {
 		fn walk(
 			stations: &mut [Station],
 			folders: &mut [Folder],
 			id: &str,
-			name: &str,
-			url: &str,
-			info: Option<&str>,
+			change: &mut impl FnMut(&mut Station) -> bool,
 		) -> bool {
 			let mut hit = false;
 			for s in stations.iter_mut().filter(|s| s.id == id) {
-				s.name = name.to_string();
-				s.url = url.to_string();
-				s.info = info.map(str::to_string);
-				hit = true;
+				hit |= change(s);
 			}
 			for f in folders {
-				hit |= walk(&mut f.stations, &mut f.folders, id, name, url, info);
+				hit |= walk(&mut f.stations, &mut f.folders, id, change);
 			}
 			hit
 		}
-		let mut hit = walk(
-			&mut self.favorites,
-			&mut self.fav_folders,
-			id,
-			name,
-			url,
-			info,
-		);
-		hit |= walk(&mut self.recent, &mut [], id, name, url, info);
+		let mut hit = walk(&mut self.favorites, &mut self.fav_folders, id, &mut change);
+		hit |= walk(&mut self.recent, &mut [], id, &mut change);
 		for c in &mut self.collections {
-			hit |= walk(&mut c.stations, &mut c.folders, id, name, url, info);
+			hit |= walk(&mut c.stations, &mut c.folders, id, &mut change);
 		}
 		hit
 	}

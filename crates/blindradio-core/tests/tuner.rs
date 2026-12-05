@@ -280,6 +280,18 @@ fn focus_plays_target_and_warms_neighbours() {
 }
 
 #[test]
+fn focussing_a_repaired_station_opens_its_new_address() {
+	let mut f = fixture();
+	let mut list = stations(2);
+	f.tuner.focus(&list, 0, f.t0);
+	let old_ring = f.fake.ring(1);
+	list[1].url = "https://new.example/live".into();
+	f.tuner.focus(&list, 1, f.t0 + ms(1000));
+	assert_eq!(f.fake.start_count(1), 2, "warm connection used the old address");
+	assert!(!Arc::ptr_eq(&old_ring, &f.sink.last_active().0));
+}
+
+#[test]
 fn moving_to_warm_neighbour_swaps_without_new_connect_for_it() {
 	let mut f = fixture();
 	let list = stations(11);

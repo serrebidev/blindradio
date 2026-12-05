@@ -39,6 +39,7 @@ fn sources(mut routes: Vec<Route>) -> (TestServer, Sources) {
 		iprd: s.base.clone(),
 		radionet: s.base.clone(),
 		live365: s.base.clone(),
+		locus: s.base.clone(),
 		orb: s.base.clone(),
 		directory: s.base.clone(),
 		recommended: s.base.clone(),
@@ -67,6 +68,34 @@ fn folder(id: &str, name: &str) -> Node {
 		id: id.into(),
 		name: name.into(),
 	}
+}
+
+#[tokio::test]
+async fn locus_sonus_browse_and_search_use_the_same_public_catalogue() {
+	let (server, sources) = sources(vec![json(
+		"/soundmap/list/active/json/name",
+		r#"[
+			{"id":"10","name":"Harbor — hydrophone","url":"https://feeds.example/harbor.ogg","ext":"ogg","city":"Vancouver","country":"Canada"},
+			{"id":"11","name":"Duplicate","url":"https://feeds.example/harbor.ogg","ext":"ogg"},
+			{"id":"12","name":"Local address","url":"http://127.0.0.1/live.mp3","ext":"mp3"},
+			{"id":"13","name":"Unsupported","url":"https://feeds.example/video.webm","ext":"webm"},
+			{"id":"14","name":"Invalid","url":"https://user:password@feeds.example/live.mp3","ext":"mp3"}
+		]"#,
+	)]);
+	assert!(Sources::directories().contains(&folder("locus", "Locus Sonus")));
+	let rows = sources.children("locus", Sort::default()).await.unwrap();
+	let [Node::Station(station)] = rows.as_slice() else {
+		panic!("expected one public audio stream: {rows:?}");
+	};
+	assert_eq!(station.id, "locus:10");
+	assert_eq!(station.details.codec.as_deref(), Some("Ogg"));
+	assert_eq!(station.details.country.as_deref(), Some("Canada"));
+	assert_eq!(station.details.homepage.as_deref(), Some("https://locusonus.org/soundmap/"));
+	assert_eq!(sources.search(&q("Harbor")).await, vec![station.clone()]);
+	assert_eq!(server.hits("/soundmap/list/active/json/name"), 1);
+	sources.set_disabled(["locus".into()].into());
+	assert!(sources.children("locus", Sort::default()).await.unwrap().is_empty());
+	assert!(sources.search(&q("Harbor")).await.is_empty());
 }
 
 #[tokio::test]

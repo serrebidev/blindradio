@@ -44,6 +44,7 @@ pub mod iheart;
 pub mod internet_radio;
 pub mod iprd;
 pub mod live365;
+mod locus;
 pub mod moondust;
 pub mod networks;
 pub mod orb;
@@ -310,6 +311,7 @@ pub struct Endpoints {
 	pub iprd: String,
 	pub radionet: String,
 	pub live365: String,
+	pub locus: String,
 	pub orb: String,
 	pub directory: String,
 	pub moondust: String,
@@ -327,7 +329,7 @@ pub struct Endpoints {
 impl Default for Endpoints {
 	fn default() -> Self {
 		Endpoints {
-			radio_browser: "https://de1.api.radio-browser.info".into(),
+			radio_browser: radio_browser::PRIMARY.into(),
 			tunein: "https://opml.radiotime.com".into(),
 			iheart: "https://api.iheart.com".into(),
 			somafm: "https://somafm.com".into(),
@@ -337,6 +339,7 @@ impl Default for Endpoints {
 			iprd: "https://iprd-org.github.io/iprd".into(),
 			radionet: "https://prod.radio-api.net".into(),
 			live365: "https://live365.com".into(),
+			locus: "https://locusonus.org".into(),
 			orb: "https://onlineradiobox.com".into(),
 			directory: "https://git.serrebiradio.com/api/v1/repos/serrebi/BlindRadio-directory".into(),
 			moondust: "https://raw.githubusercontent.com/12moon-open/moondust/main".into(),
@@ -372,6 +375,7 @@ pub struct Sources {
 	iprd: iprd::Iprd,
 	radionet: radionet::RadioNet,
 	live365: live365::Live365,
+	locus: locus::Locus,
 	orb: orb::Orb,
 	played: played::Played,
 	directory: directory::Directory,
@@ -481,6 +485,7 @@ impl Sources {
 			iprd: iprd::Iprd::new(endpoints.iprd),
 			radionet: radionet::RadioNet::new(endpoints.radionet),
 			live365: live365::Live365::new(endpoints.live365),
+			locus: locus::Locus::new(endpoints.locus),
 			directory: directory::Directory::new(endpoints.directory),
 			moondust: moondust::Moondust::new(endpoints.moondust),
 			rstreams: rstreams::Rstreams::new(endpoints.rstreams),
@@ -535,6 +540,7 @@ impl Sources {
 			("iprd", "IPRD"),
 			("radionet", "Radio.net"),
 			("live365", "Live365"),
+			(locus::ROOT, "Locus Sonus"),
 			("orb", "Online Radio Box"),
 			("brdir", "BlindRadio Directory"),
 			("recommended", "Recommended Radio Streams"),
@@ -567,6 +573,7 @@ impl Sources {
 			"iprd" => self.iprd.children(&self.client, id, sort).await,
 			"radionet" => self.radionet.children(&self.client, id).await,
 			"live365" => self.live365.children(&self.client, id, sort).await,
+			locus::ROOT => self.locus.children(&self.client, id, sort).await,
 			"orb" => self.orb.children(&self.client, id).await,
 			"brdir" => self.directory.children(&self.client, id).await,
 			"recommended" => self.recommended.children(&self.client, id).await,
@@ -662,7 +669,7 @@ impl Sources {
 				.unwrap_or_default()
 		}
 		let name_given = !q.name.trim().is_empty();
-		let (rb, tunein, iheart, icecast, shoutcast, internet_radio, iprd, radionet, live365, orb, moondust, rstreams) = tokio::join!(
+		let (rb, tunein, iheart, icecast, shoutcast, internet_radio, iprd, radionet, live365, orb, moondust, rstreams, locus) = tokio::join!(
 			async {
 				if self.on("rb") {
 					bounded(self.rb.search(&self.client, q)).await
@@ -747,6 +754,13 @@ impl Sources {
 					vec![]
 				}
 			},
+			async {
+				if name_given && self.on(locus::ROOT) {
+					bounded(self.locus.search(&self.client, q)).await
+				} else {
+					vec![]
+				}
+			},
 		);
 		let mut seen = HashSet::new();
 		rb.into_iter()
@@ -761,6 +775,7 @@ impl Sources {
 			.chain(orb)
 			.chain(moondust)
 			.chain(rstreams)
+			.chain(locus)
 			.chain(networks::search(q).into_iter().filter(|s| {
 				s.id.split(':')
 					.nth(1)
@@ -784,6 +799,11 @@ impl Sources {
 			countries: countries.unwrap_or_default(),
 			languages: languages.unwrap_or_default(),
 		}
+	}
+
+	pub(crate) async fn radio_browser_station(&self, id: &str) -> Option<Station> {
+		let uuid = id.strip_prefix("rb:").filter(|uuid| !uuid.is_empty() && self.on("rb"))?;
+		self.rb.station(&self.client, uuid).await.ok().flatten()
 	}
 
 	/// Counts a play with the directory that wants it: only Radio Browser does.

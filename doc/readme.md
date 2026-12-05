@@ -74,7 +74,9 @@ BlacknWhita. Numbers are not spelled out: radio 1 does not find Radio One.
 Ctrl+G opens Browse: Directories, Networks, Collections and Custom Stations. Directories
 holds the BlindRadio Directory, Radio Browser, TuneIn, iHeartRadio, Icecast, SHOUTcast,
 Internet-Radio, IPRD, Recommended Radio Streams,
-Radio.net, Live365, Moondust and Online Radio Box. Moondust is the open station dataset from
+Radio.net, Live365, Moondust, Online Radio Box and the Locus Sonus Soundmap.
+The Soundmap carries live environmental audio. Credit [Locus Sonus Vitae](https://locusonus.org/)
+if you reuse its sounds. Moondust is the open station dataset from
 12moon commons (CC0), read live from its GitHub repo and filed by country; its streams are
 published unchecked, so a silent one may be dead at the source. The BlindRadio Directory is the community's own submitted stations,
 kept as playlist files in the BlindRadio-directory repository on Forgejo at git.serrebiradio.com: each file is a
@@ -178,7 +180,7 @@ On the main window, Alt+1 to Alt+0 play favorites one to ten.
 Ctrl+I imports a playlist into Custom Stations as a folder named after the file; Ctrl+Shift+I
 imports it as a collection named after the file. The playlist's groups become subfolders —
 a group written as a path (News / World) becomes subfolders inside subfolders — and
-its order is kept. M3U, M3U8, M3U Plus and PLS files are read. Local files and addresses that
+its order is kept. M3U, M3U8, M3U Plus, PLS and XSPF files are read. Local files and addresses that
 are not HTTP are counted as skipped.
 
 A whole folder of playlists imports at once. File > Import Folder of Playlists picks a folder
@@ -253,10 +255,12 @@ many North American stations use: Triton (`player.listenlive.co`) lists each ope
 station, and SecureNet Cirrus gives its lasting stream address, not one that expires.
 iHeartRadio station sites (`kube933.iheart.com`) and live pages (`iheart.com/live/z100-1469/`)
 give that station's own stream, as Browse lists it, not the other stations their news pages feature.
-A typed address with no `http://` in front, such as `radio.example:8000`, is tried over http when
-the secure connection fails.
+A typed address with no `http://` in front, such as `radio.example:8000`, is tried over HTTP when
+the secure connection fails. Enter an Icecast or SHOUTcast server address to list the streams
+it publishes.
 The dialog shows and announces progress, the result count, or an error.
-It checks candidate addresses and lists the ones that work; the
+It checks for playable audio at candidate addresses. Refresh repeats the scan while keeping
+the last results visible and returning to the selected stream when it is still available. The
 first one plays, as in Search. Enter plays, and the Applications key offers the usual station menu,
 so a stream can be favorited, filed in a collection or copied with Copy Stream URL. If what you
 paste is already a stream, it is listed alone. BlindRadio reads the page without running it, so a
@@ -663,6 +667,12 @@ it changes. Recognition can also be switched per station in Edit Station.
 
 `Connection lost. Reconnecting.` is always spoken, then `Reconnected`, or `Failed: <station>`.
 Announce Connection Status only governs playing, buffering and stopped messages.
+
+On a saved station, open its context menu and choose Find Replacement Stream. BlindRadio checks
+the saved Radio Browser entry if it has one, the station homepage, and enabled directories as
+needed. Preview a result
+and choose Use This Stream to confirm the change. Saved copies with the old address keep their
+names and folders. Future scheduled recordings for that station use the new address.
 
 ## Updates
 

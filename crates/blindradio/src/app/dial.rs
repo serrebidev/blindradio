@@ -139,6 +139,31 @@ impl App {
 		self.library.update_station(id, name, url, info)
 	}
 
+	/// Commit the repaired URL before updating any in-memory copies.
+	pub fn replace_station_url(&mut self, old: &Station, url: &str) -> blindradio_core::Result<bool> {
+		let mut library = self.library.clone();
+		if !library.replace_station_url(&old.id, &old.url, url) {
+			return Ok(false);
+		}
+		library.save(&self.data)?;
+		self.library = library;
+		if let Some(playing) = self.tuner.playing().filter(|s| s.id == old.id && s.url == old.url) {
+			// The current connection and its recording keep their original stream until stopped.
+			self.remembered = Some(playing.clone());
+		}
+		let copies = self.played.iter_mut()
+			.chain(self.remembered.as_mut())
+			.chain(self.selected.as_mut());
+		for copy in copies.filter(|copy| copy.id == old.id && copy.url == old.url) {
+			copy.url = url.to_owned();
+		}
+		if self.settings.replace_station_url(&old.id, &old.url, url) {
+			self.save_settings_soon();
+		}
+		self.refresh_dial();
+		Ok(true)
+	}
+
 	/// Return to the playing row without restarting it or changing playback history.
 	pub fn move_to_playing_station(&mut self) {
 		if self.dialog_open {

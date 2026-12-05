@@ -52,6 +52,24 @@ fn edit_replaces_the_info_of_every_copy() {
 }
 
 #[test]
+fn replacing_a_station_address_preserves_each_saved_copy_and_rejects_stale_edits() {
+	let mut library = Library::default();
+	let old = st("city-fm");
+	let collection = library.create_collection("Radio");
+	let alternate = Station { name: "My City FM".into(), info: Some("Local".into()), ..old.clone() };
+	library.toggle_in_collection(&collection, &alternate);
+	library.toggle_favorite(&old);
+	library.add_recent(&old);
+	let new_url = "https://radio.example/live";
+	assert!(library.replace_station_url(&old.id, &old.url, new_url));
+	assert!(!library.replace_station_url(&old.id, &old.url, "https://stale.example/live"));
+	assert_eq!(library.favorites[0], Station { url: new_url.into(), ..old.clone() });
+	assert_eq!(library.recent[0], Station { url: new_url.into(), ..old });
+	let saved = library.collections.iter().find(|c| c.id == collection).unwrap();
+	assert_eq!(saved.stations[0], Station { url: new_url.into(), ..alternate });
+}
+
+#[test]
 fn favorites_toggle_order_and_move() {
 	let mut l = Library::default();
 	assert!(l.toggle_favorite(&st("a")));

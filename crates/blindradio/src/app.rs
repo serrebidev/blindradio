@@ -1067,7 +1067,7 @@ impl App {
 			timer.stop();
 		}
 		// Dial tuning does not save it on every focus move.
-		let last = self.tuner.playing().or(self.remembered.as_ref()).cloned();
+		let last = self.resume_station().or(self.remembered.as_ref()).cloned();
 		if last.is_some() && last != self.settings.last_station {
 			self.settings.last_station = last;
 			self.save_settings();
@@ -1282,14 +1282,20 @@ impl App {
 		}
 	}
 
+	/// If the saved URL was repaired during playback, a later play uses that address.
+	fn resume_station(&self) -> Option<&Station> {
+		let playing = self.tuner.playing()?;
+		Some(self.remembered.as_ref().filter(|s| s.id == playing.id).unwrap_or(playing))
+	}
+
 	fn stop(&mut self, announce: bool) {
 		// Stopping playback ends a recording of the playing station;
 		// a detached background recording is not playback's to end.
 		if !self.tuner.recording_is_background() {
 			self.finish_recording();
 		}
-		if let Some(playing) = self.tuner.playing() {
-			self.remembered = Some(playing.clone());
+		if let Some(station) = self.resume_station() {
+			self.remembered = Some(station.clone());
 		}
 		self.tuner.stop();
 		self.song = None;

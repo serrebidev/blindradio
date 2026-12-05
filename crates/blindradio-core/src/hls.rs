@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use aes::Aes128;
@@ -32,17 +33,51 @@ pub async fn run_hls(
 	tx: Sender<Bytes>,
 	on_title: Box<dyn Fn(Option<String>) + Send + Sync>,
 ) -> Result<()> {
+	run(client, playlist_url, first, tx, on_title, None).await
+}
+
+pub(crate) async fn probe(
+	client: reqwest::Client,
+	playlist_url: String,
+	playlist: String,
+	tx: Sender<Bytes>,
+	allow_local: bool,
+) -> Result<()> {
+	let client = if allow_local { client } else { crate::net::public_client() };
+	let budget = ProbeBudget { remaining: AtomicUsize::new(8 * 1024 * 1024), allow_local };
+	run(client, playlist_url, Some(playlist), tx, Box::new(|_| {}), Some(budget)).await
+}
+
+struct ProbeBudget {
+	remaining: AtomicUsize,
+	allow_local: bool,
+}
+
+struct Fetch {
+	client: reqwest::Client,
+	budget: Option<ProbeBudget>,
+}
+
+async fn run(
+	client: reqwest::Client,
+	playlist_url: String,
+	first: Option<String>,
+	tx: Sender<Bytes>,
+	on_title: Box<dyn Fn(Option<String>) + Send + Sync>,
+	budget: Option<ProbeBudget>,
+) -> Result<()> {
+	let fetch = Fetch { client, budget };
 	let url = Url::parse(&playlist_url).map_err(|_| not_a_stream())?;
 	let (mut base, playlist) = match first {
 		Some(body) => (url.clone(), parse(body.as_bytes())?),
-		None => fetch_playlist(&client, &url, FIRST_FETCH).await?,
+		None => fetch_playlist(&fetch, &url, FIRST_FETCH).await?,
 	};
 	let (url, playlist) = match playlist {
 		Playlist::MasterPlaylist(m) => {
 			let variant = pick_variant(&m.variants).ok_or_else(unsupported)?;
 			let uri = audio_rendition(&m.alternatives, variant).unwrap_or(&variant.uri);
 			let url = base.join(uri).map_err(|_| not_a_stream())?;
-			let (b, p) = fetch_playlist(&client, &url, FIRST_FETCH).await?;
+			let (b, p) = fetch_playlist(&fetch, &url, FIRST_FETCH).await?;
 			base = b;
 			(url, p)
 		}
@@ -75,7 +110,7 @@ pub async fn run_hls(
 			// fMP4: the segments mean nothing to the decoder without their init segment.
 			let url = base.join(&map.uri).map_err(|_| not_a_stream())?;
 			let range = map.byterange.map(|r| (r.offset.unwrap_or(0), r.length));
-			let (_, init) = get(&client, &url, range, limit).await?;
+			let (_, init) = fetch.get(&url, range, limit).await?;
 			if !send(&tx, init).await {
 				return Ok(());
 			}
@@ -94,7 +129,7 @@ pub async fn run_hls(
 			fresh = true;
 			let decrypt = match &segment.key {
 				Some(k) => {
-					let Some(bytes) = key_for(&client, &base, k, &mut key_bytes, limit).await
+					let Some(bytes) = key_for(&fetch, &base, k, &mut key_bytes, limit).await
 					else {
 						continue;
 					};
@@ -103,7 +138,7 @@ pub async fn run_hls(
 				None => None,
 			};
 			let Some((audio, id3)) =
-				fetch_segment(&client, &base, &segment.uri, range, decrypt, limit).await
+				fetch_segment(&fetch, &base, &segment.uri, range, decrypt, limit).await
 			else {
 				continue;
 			};
@@ -134,7 +169,7 @@ pub async fn run_hls(
 		// to half a target earlier, which is what makes starting nearer the live edge safe.
 		let wait = if fresh { target } else { target / 2 };
 		sleep_until((loaded + wait).into()).await;
-		let reloaded = fetch_playlist(&client, &url, limit).await;
+		let reloaded = fetch_playlist(&fetch, &url, limit).await;
 		loaded = Instant::now();
 		match reloaded {
 			Ok((b, p)) => {
@@ -174,7 +209,7 @@ pub(crate) fn hint(audio: &[u8]) -> &'static str {
 
 /// The key a segment needs, fetched once per key URI.
 async fn key_for(
-	client: &reqwest::Client,
+	fetch: &Fetch,
 	base: &Url,
 	key: &Key,
 	held: &mut Option<(Url, [u8; 16])>,
@@ -186,7 +221,7 @@ async fn key_for(
 	{
 		return Some(*bytes);
 	}
-	let (_, body) = get(client, &url, None, limit).await.ok()?;
+	let (_, body) = fetch.get(&url, None, limit).await.ok()?;
 	let bytes: [u8; 16] = body.as_ref().try_into().ok()?;
 	*held = Some((url, bytes));
 	Some(bytes)
@@ -287,11 +322,11 @@ fn media(playlist: Playlist) -> Result<MediaPlaylist> {
 
 /// Returns the URL after redirects, which relative URIs resolve against, and the parsed playlist.
 async fn fetch_playlist(
-	client: &reqwest::Client,
+	fetch: &Fetch,
 	url: &Url,
 	limit: Duration,
 ) -> Result<(Url, Playlist)> {
-	let (base, body) = get(client, url, None, limit).await?;
+	let (base, body) = fetch.get(url, None, limit).await?;
 	Ok((base, parse(&body)?))
 }
 
@@ -303,7 +338,7 @@ fn parse(body: &[u8]) -> Result<Playlist> {
 
 /// Tries a segment twice; `None` skips it. Returns its audio and any ID3 title it carries.
 async fn fetch_segment(
-	client: &reqwest::Client,
+	fetch: &Fetch,
 	base: &Url,
 	uri: &str,
 	range: Option<(u64, u64)>,
@@ -312,7 +347,7 @@ async fn fetch_segment(
 ) -> Option<(Bytes, Option<String>)> {
 	let url = base.join(uri).ok()?;
 	for _ in 0..2 {
-		if let Ok((_, body)) = get(client, &url, range, limit).await {
+		if let Ok((_, body)) = fetch.get(&url, range, limit).await {
 			let body = match decrypt {
 				Some((key, iv)) => decrypt_segment(&body, &key, iv)?.into(),
 				None => body,
@@ -324,33 +359,58 @@ async fn fetch_segment(
 	None
 }
 
-/// `range` is a byte range's start and length, for segments cut from one file.
-async fn get(
-	client: &reqwest::Client,
-	url: &Url,
-	range: Option<(u64, u64)>,
-	limit: Duration,
-) -> Result<(Url, Bytes)> {
-	let fetch = async {
-		let mut request = client
-			.get(url.clone())
-			.header("User-Agent", user_agent_for(url.as_str()))
-			.header("Accept-Encoding", "identity");
-		if let Some((start, length)) = range {
-			let last = start + length.max(1) - 1;
-			request = request.header("Range", format!("bytes={start}-{last}"));
-		}
-		let response = request.send().await.map_err(http_err)?;
-		let status = response.status().as_u16();
-		if status >= 400 {
-			return Err(CoreError::Http(format!("HTTP {status}")));
-		}
-		let base = response.url().clone();
-		Ok((base, response.bytes().await.map_err(http_err)?))
-	};
-	timeout(limit, fetch)
-		.await
-		.unwrap_or_else(|_| Err(CoreError::Http("No data".into())))
+impl Fetch {
+	/// `range` is a byte range's start and length, for segments cut from one file.
+	async fn get(
+		&self,
+		url: &Url,
+		range: Option<(u64, u64)>,
+		limit: Duration,
+	) -> Result<(Url, Bytes)> {
+		let fetch = async {
+			if let Some(budget) = &self.budget
+				&& (budget.remaining.load(Ordering::Relaxed) == 0
+					|| !budget.allow_local && crate::page::is_local(url))
+			{
+				return Err(not_a_stream());
+			}
+			let mut request = self.client
+				.get(url.clone())
+				.header("User-Agent", user_agent_for(url.as_str()))
+				.header("Accept-Encoding", "identity");
+			if let Some((start, length)) = range {
+				let last = start + length.max(1) - 1;
+				request = request.header("Range", format!("bytes={start}-{last}"));
+			}
+			let mut response = request.send().await.map_err(http_err)?;
+			let status = response.status().as_u16();
+			if status >= 400 {
+				return Err(CoreError::Http(format!("HTTP {status}")));
+			}
+			let base = response.url().clone();
+			if let Some(budget) = &self.budget {
+				if !budget.allow_local && crate::page::is_local(&base) {
+					return Err(not_a_stream());
+				}
+				let mut body = Vec::new();
+				while let Some(chunk) = response.chunk().await.map_err(http_err)? {
+					let remaining = budget.remaining.load(Ordering::Relaxed);
+					if chunk.len() > remaining {
+						budget.remaining.store(0, Ordering::Relaxed);
+						return Err(not_a_stream());
+					}
+					budget.remaining.store(remaining - chunk.len(), Ordering::Relaxed);
+					body.extend_from_slice(&chunk);
+				}
+				Ok((base, body.into()))
+			} else {
+				Ok((base, response.bytes().await.map_err(http_err)?))
+			}
+		};
+		timeout(limit, fetch)
+			.await
+			.unwrap_or_else(|_| Err(CoreError::Http("No data".into())))
+	}
 }
 
 /// TS is demuxed; raw ADTS or MP3 only loses a leading ID3 tag (packed audio carries one).

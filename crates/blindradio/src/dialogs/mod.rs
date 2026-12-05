@@ -13,6 +13,7 @@ pub mod hotkeys;
 pub mod keys;
 pub mod page_streams;
 pub mod recent;
+pub mod replacement;
 pub mod schedules;
 pub mod search;
 pub mod station_info;

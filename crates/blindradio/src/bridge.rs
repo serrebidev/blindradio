@@ -27,13 +27,14 @@ impl WindowToken {
 }
 
 type Done<C> = Box<dyn FnOnce(&mut C, Box<dyn Any + Send>)>;
+type Waiting<C> = (WindowToken, Done<C>, tokio::task::AbortHandle);
 
 /// `C` is the `App`; generic so the delivery rules are testable without one.
 pub struct Bridge<C> {
 	rt: Handle,
 	tx: Sender<(u64, Box<dyn Any + Send>)>,
 	rx: Receiver<(u64, Box<dyn Any + Send>)>,
-	waiting: RefCell<HashMap<u64, (WindowToken, Done<C>)>>,
+	waiting: RefCell<HashMap<u64, Waiting<C>>>,
 	next: Cell<u64>,
 }
 
@@ -55,18 +56,25 @@ impl<C> Bridge<C> {
 		owner: WindowToken,
 		fut: impl Future<Output = T> + Send + 'static,
 		done: impl FnOnce(&mut C, T) + 'static,
-	) {
+	) -> u64 {
 		let id = self.next.get();
 		self.next.set(id + 1);
 		let done: Done<C> = Box::new(move |c, any| match any.downcast::<T>() {
 			Ok(t) => done(c, *t),
 			Err(_) => debug_assert!(false, "bridge result of the wrong type"),
 		});
-		self.waiting.borrow_mut().insert(id, (owner, done));
 		let tx = self.tx.clone();
-		drop(self.rt.spawn(async move {
+		let task = self.rt.spawn(async move {
 			let _ = tx.send((id, Box::new(fut.await) as Box<dyn Any + Send>));
-		}));
+		});
+		self.waiting.borrow_mut().insert(id, (owner, done, task.abort_handle()));
+		id
+	}
+
+	pub fn cancel(&self, id: u64) {
+		if let Some((_, _, task)) = self.waiting.borrow_mut().remove(&id) {
+			task.abort();
+		}
 	}
 
 	/// The callbacks of every result that arrived for a window still open; the caller runs them.
@@ -76,7 +84,7 @@ impl<C> Bridge<C> {
 		self.rx
 			.try_iter()
 			.filter_map(|(id, value)| {
-				let (owner, done) = waiting.remove(&id)?;
+				let (owner, done, _) = waiting.remove(&id)?;
 				owner.is_open().then_some(move |c: &mut C| {
 					if owner.is_open() {
 						done(c, value);
@@ -128,6 +136,20 @@ mod tests {
 		}
 		assert!(bridge.idle(), "both results arrived");
 		assert_eq!(got, ["x"], "only the open window's result is delivered");
+	}
+
+	#[test]
+	fn cancellation_drops_the_waiting_callback_and_stops_the_task() {
+		let rt = tokio::runtime::Runtime::new().unwrap();
+		let bridge: Bridge<()> = Bridge::new(rt.handle().clone());
+		let (sender, receiver) = tokio::sync::oneshot::channel::<()>();
+		let id = bridge.spawn(WindowToken::new(), async move {
+			let _sender = sender;
+			std::future::pending::<()>().await;
+		}, |_, ()| panic!("cancelled callback ran"));
+		bridge.cancel(id);
+		assert!(bridge.idle());
+		assert!(rt.block_on(async { tokio::time::timeout(Duration::from_secs(1), receiver).await }).unwrap().is_err());
 	}
 
 	#[test]

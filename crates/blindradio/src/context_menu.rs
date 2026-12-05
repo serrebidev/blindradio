@@ -44,6 +44,7 @@ pub enum Item {
 	/// A folder filed from a directory: read it again.
 	UpdateFolder,
 	EditStation,
+	FindReplacement,
 	StationInfo,
 	Export,
 	/// Every collection but Custom Stations: id, name, holds the station.
@@ -90,6 +91,7 @@ pub enum Choice {
 	PasteFolderInside,
 	UpdateFolder,
 	EditStation,
+	FindReplacement,
 	StationInfo,
 	Export,
 	/// Into or out of the collection with this id.
@@ -143,6 +145,7 @@ pub fn items_for(
 				if has_clip {
 					items.insert(7, Item::PasteStation);
 				}
+				items.insert(4, Item::FindReplacement);
 			}
 			push_folder_menus(lib, &mut items);
 			// Imported stations get `custom:` ids too, so only Custom Stations membership counts.
@@ -319,6 +322,14 @@ pub fn popup(app: &Rc<RefCell<App>>, window: &dyn WxWidget, items: &[Item]) -> O
 				menu.append(
 					add(Choice::EditStation),
 					&s::edit_station_item(),
+					"",
+					ItemKind::Normal,
+				);
+			}
+			Item::FindReplacement => {
+				menu.append(
+					add(Choice::FindReplacement),
+					&s::find_replacement(),
 					"",
 					ItemKind::Normal,
 				);
@@ -637,6 +648,10 @@ pub fn apply(app: &Rc<RefCell<App>>, parent: &dyn WxWidget, station: &Station, c
 		Choice::CutStation => return app.borrow_mut().copy_station(station, true),
 		Choice::PasteStation => return app.borrow_mut().paste_near(station),
 		Choice::EditStation => Action::EditStation,
+		Choice::FindReplacement => {
+			find_replacement(app, parent, station);
+			return;
+		}
 		Choice::StationInfo => Action::StationInfo,
 		Choice::Toggle(id) => return app.borrow_mut().toggle_in_collection(&id, station),
 		Choice::NewCollection => {
@@ -681,6 +696,15 @@ pub fn apply(app: &Rc<RefCell<App>>, parent: &dyn WxWidget, station: &Station, c
 	};
 	app.borrow_mut().selected = Some(station.clone());
 	dispatch(app, action);
+}
+
+/// A successful repair gives the owning list the new URL for its local snapshot.
+pub fn find_replacement(app: &Rc<RefCell<App>>, parent: &dyn WxWidget, station: &Station) -> Option<String> {
+	let (next, repaired) = crate::dialogs::replacement::show(app, parent, station);
+	if let Some(next) = next {
+		dispatch(app, next);
+	}
+	repaired
 }
 
 #[cfg(test)]
@@ -741,6 +765,7 @@ mod tests {
 				Item::Favorite(true),
 				Item::CopyUrl,
 				Item::EditStation,
+				Item::FindReplacement,
 				Item::StationInfo,
 				Item::CopyStation,
 				Item::CutStation,
@@ -759,6 +784,7 @@ mod tests {
 				Item::Favorite(true),
 				Item::CopyUrl,
 				Item::EditStation,
+				Item::FindReplacement,
 				Item::StationInfo,
 				Item::CopyStation,
 				Item::CutStation,
@@ -798,6 +824,7 @@ mod tests {
 				Item::Favorite(false),
 				Item::CopyUrl,
 				Item::EditStation,
+				Item::FindReplacement,
 				Item::StationInfo,
 				Item::CopyStation,
 				Item::CutStation,

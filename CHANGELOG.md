@@ -5,6 +5,13 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.29
+
+- Find Replacement Stream looks for alternatives to a saved station’s address. Preview a result and confirm to update the saved address while keeping the station in its folders.
+- Detect Audio Stream on Page verifies audio, lists Icecast and SHOUTcast server streams by name, and can refresh results while keeping your place.
+- Open and import XSPF playlists.
+- Browse live soundscapes from Locus Sonus. Radio Browser tries another mirror when its first mirror fails.
+
 ## 0.3.28
 
 - Titles sent by stations wait for audio to start before they appear or are spoken.

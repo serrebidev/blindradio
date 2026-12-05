@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: blindradio 0.3.4\n"
+"Project-Id-Version: blindradio 0.3.28\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 06:53-0700\n"
+"POT-Creation-Date: 2026-12-05 08:13-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,21 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid "Switch to grouped view to move stations"
+msgstr ""
+
+msgid "Choose a playlist first"
+msgstr ""
+
+msgid "Flat playlist view"
+msgstr ""
+
+msgid "Grouped playlist view"
+msgstr ""
+
+msgid "Toggle Flat Playlist &View"
+msgstr ""
 
 msgid "Failed: "
 msgstr ""
@@ -702,6 +717,9 @@ msgstr ""
 msgid "Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls)|*.m3u;*.m3u8;*.m3u_plus;*.pls"
 msgstr ""
 
+msgid "Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf)|*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf"
+msgstr ""
+
 msgid "Add Custom Station"
 msgstr ""
 
@@ -717,8 +735,6 @@ msgstr ""
 msgid "Added "
 msgstr ""
 
-#. TRANSLATORS: OK button in the Set Shortcut dialog that accepts the captured key combination.
-#. TRANSLATORS: OK button that saves the customized shortcuts in the Keyboard Shortcuts dialog.
 #. TRANSLATORS: OK button in the Set Shortcut dialog that accepts the captured key combination.
 #. TRANSLATORS: OK button that saves the customized shortcuts in the Keyboard Shortcuts dialog.
 msgid "OK"
@@ -933,6 +949,30 @@ msgid "Page &URL"
 msgstr ""
 
 msgid "&Detect"
+msgstr ""
+
+msgid "&Refresh Results"
+msgstr ""
+
+msgid "Find &Replacement Stream…"
+msgstr ""
+
+msgid "Find Replacement Stream"
+msgstr ""
+
+msgid "&Preview Stream"
+msgstr ""
+
+msgid "&Use This Stream"
+msgstr ""
+
+msgid "Replace the saved stream for {station} with {replacement}?"
+msgstr ""
+
+msgid "No replacement streams found"
+msgstr ""
+
+msgid "The saved station has changed. Search again."
 msgstr ""
 
 msgid "&Streams"
@@ -1310,6 +1350,9 @@ msgstr ""
 msgid "Current version is not a valid semver."
 msgstr ""
 
+msgid "No release has a valid semver tag."
+msgstr ""
+
 msgid "Latest release tag is not a valid semver."
 msgstr ""
 
@@ -1627,4 +1670,13 @@ msgstr ""
 
 #. TRANSLATORS: A shortcut in the Customize Keyboard Shortcuts list whose key is not on the keyboard layout in use, so it cannot be pressed. The {} placeholder is replaced with the shortcut, for example "Ctrl+;".
 msgid "{} (not on this keyboard layout)"
+msgstr ""
+
+msgid "&Show/Hide"
+msgstr ""
+
+msgid "Show or hide the window"
+msgstr ""
+
+msgid "Close the app"
 msgstr ""

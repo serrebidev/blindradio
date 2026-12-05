@@ -503,6 +503,18 @@ impl Settings {
 		s
 	}
 
+	/// Update saved playback and recording targets after an explicit station repair.
+	pub fn replace_station_url(&mut self, id: &str, expected_url: &str, replacement_url: &str) -> bool {
+		let mut changed = false;
+		for station in self.last_station.iter_mut().chain(self.schedules.iter_mut().map(|s| &mut s.station)) {
+			if station.id == id && station.url == expected_url && station.url != replacement_url {
+				station.url = replacement_url.to_string();
+				changed = true;
+			}
+		}
+		changed
+	}
+
 	/// The station's own channel mode, else the global one.
 	pub fn channels_for(&self, station_id: &str) -> ChannelMode {
 		self.station_overrides
@@ -582,6 +594,25 @@ impl Settings {
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	#[test]
+	fn confirmed_repair_updates_resume_and_matching_schedules() {
+		let mut schedule = ScheduledRecording::default();
+		schedule.station.id = "city".into();
+		schedule.station.url = "https://old.example/live".into();
+		let mut another = schedule.clone();
+		another.station.url = "https://other.example/live".into();
+		let mut settings = Settings {
+			last_station: Some(schedule.station.clone()),
+			schedules: vec![schedule, another.clone()],
+			..Settings::default()
+		};
+		let new_url = "https://new.example/live";
+		assert!(settings.replace_station_url("city", "https://old.example/live", new_url));
+		assert_eq!(settings.schedules[0].station.url, new_url);
+		assert_eq!(settings.schedules[1], another);
+		assert_eq!(settings.last_station.unwrap().url, new_url);
+	}
 
 	#[test]
 	fn boost_volume_survives_load_and_stays_capped() {

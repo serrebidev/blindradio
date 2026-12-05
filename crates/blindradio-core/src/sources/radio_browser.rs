@@ -1,13 +1,14 @@
 //! Radio Browser (radio-browser.info): browse by genre and country, search, and the filter lists.
 
 use super::{Node, SearchQuery, Sort};
-use crate::Result;
+use crate::{CoreError, Result};
 use crate::net::get_json;
 use crate::station::{Source, Station, known};
 use percent_encoding::{NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
 use reqwest::Url;
 use serde::Deserialize;
 use std::collections::HashSet;
+use std::time::Duration;
 
 const PAGE: usize = 100;
 /// Most pages fetched for one state request when exact-match filtering empties them.
@@ -15,9 +16,14 @@ const STATE_PAGES: usize = 5;
 /// Countries with at least this many stations are browsed by state.
 const BIG_COUNTRY: u32 = 1000;
 const LIST_TOP: &str = "limit=200&order=stationcount&reverse=true&hidebroken=true";
+pub(super) const PRIMARY: &str = "https://de1.api.radio-browser.info";
+const POOL: &str = "https://all.api.radio-browser.info";
+const FIRST_TRY: Duration = Duration::from_secs(3);
+const FALLBACK_LIMIT: Duration = Duration::from_secs(5);
 
 pub struct RadioBrowser {
 	base: String,
+	fallback: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -196,12 +202,14 @@ fn page_nodes(
 
 impl RadioBrowser {
 	pub fn new(base: impl Into<String>) -> RadioBrowser {
-		RadioBrowser { base: base.into() }
+		let base = base.into();
+		let fallback = (base.trim_end_matches('/') == PRIMARY).then(|| POOL.into());
+		RadioBrowser { base, fallback }
 	}
 
 	/// `{base}/json/<segments>` with each segment percent-encoded, then the raw query.
-	fn url(&self, segments: &[&str], query: &str) -> String {
-		let mut url = format!("{}/json", self.base.trim_end_matches('/'));
+	fn url(base: &str, segments: &[&str], query: &str) -> String {
+		let mut url = format!("{}/json", base.trim_end_matches('/'));
 		for s in segments {
 			url.push('/');
 			url.push_str(&utf8_percent_encode(s, NON_ALPHANUMERIC).to_string());
@@ -217,14 +225,54 @@ impl RadioBrowser {
 		url
 	}
 
+	async fn read<T: serde::de::DeserializeOwned>(
+		&self,
+		client: &reqwest::Client,
+		segments: &[&str],
+		query: &str,
+	) -> Result<T> {
+		let primary = Self::url(&self.base, segments, query);
+		let Some(fallback) = &self.fallback else {
+			return get_json(client, &primary).await;
+		};
+		let backup_address = Self::url(fallback, segments, query);
+		let retry = || async {
+			tokio::time::timeout(FALLBACK_LIMIT, get_json(client, &backup_address))
+				.await
+				.unwrap_or_else(|_| Err(CoreError::Http("Timed out".into())))
+		};
+		// Give the pool time within Search's deadline while a slow mirror can still answer.
+		let first = get_json(client, &primary);
+		tokio::pin!(first);
+		match tokio::time::timeout(FIRST_TRY, &mut first).await {
+			Ok(Ok(value)) => Ok(value),
+			Ok(Err(error)) => retry().await.or(Err(error)),
+			Err(_) => {
+				let second = retry();
+				tokio::pin!(second);
+				tokio::select! {
+					result = &mut first => match result {
+						Ok(value) => Ok(value),
+						Err(error) => second.await.or(Err(error)),
+					},
+					result = &mut second => match result {
+						Ok(value) => Ok(value),
+						Err(_) => first.await,
+					},
+				}
+			}
+		}
+	}
+
 	/// Counts a play, which Radio Browser asks of every client: its popularity sort rests on this.
 	pub async fn report_play(&self, client: &reqwest::Client, uuid: &str) -> Result<()> {
-		get_json::<serde::de::IgnoredAny>(client, &self.url(&["url", uuid], "")).await?;
+		get_json::<serde::de::IgnoredAny>(client, &Self::url(&self.base, &["url", uuid], ""))
+			.await?;
 		Ok(())
 	}
 
 	async fn list(&self, client: &reqwest::Client, kind: &str, query: &str) -> Result<Vec<Named>> {
-		get_json(client, &self.url(&[kind], query)).await
+		self.read(client, &[kind], query).await
 	}
 
 	async fn stations(
@@ -245,7 +293,7 @@ impl RadioBrowser {
 			}
 		}
 		query.push_str(&format!("&limit={PAGE}&offset={offset}"));
-		get_json(client, &self.url(segments, &query)).await
+		self.read(client, segments, &query).await
 	}
 
 	pub async fn children(
@@ -419,9 +467,10 @@ impl RadioBrowser {
 				.await?;
 			return Ok(page_nodes(raw, head, offset, |_| true));
 		}
-		let states: Vec<Named> = get_json(
+		let states: Vec<Named> = self.read(
 			client,
-			&self.url(&["states", &country.name], "order=name&hidebroken=true"),
+			&["states", &country.name],
+			"order=name&hidebroken=true",
 		)
 		.await?;
 		let mut seen = HashSet::new();
@@ -457,9 +506,13 @@ impl RadioBrowser {
 			query.push('&');
 		}
 		query.push_str(&format!("limit={PAGE}&hidebroken=true"));
-		let raw: Vec<RbStation> =
-			get_json(client, &self.url(&["stations", "search"], &query)).await?;
+		let raw: Vec<RbStation> = self.read(client, &["stations", "search"], &query).await?;
 		Ok(raw.into_iter().filter_map(to_station).collect())
+	}
+
+	pub(super) async fn station(&self, client: &reqwest::Client, uuid: &str) -> Result<Option<Station>> {
+		let raw: Vec<RbStation> = self.read(client, &["stations", "byuuid", uuid], "").await?;
+		Ok(raw.into_iter().filter(|row| row.stationuuid == uuid).find_map(to_station))
 	}
 
 	async fn names(&self, client: &reqwest::Client, kind: &str) -> Result<Vec<String>> {
@@ -488,6 +541,10 @@ impl RadioBrowser {
 }
 
 #[cfg(test)]
+#[path = "../../tests/common/mod.rs"]
+mod test_server;
+
+#[cfg(test)]
 mod tests {
 	use super::*;
 
@@ -503,5 +560,43 @@ mod tests {
 	fn offset_split() {
 		assert_eq!(split_offset("rb/genre/a@100"), ("rb/genre/a", 100));
 		assert_eq!(split_offset("rb/genre/a"), ("rb/genre/a", 0));
+	}
+
+	#[tokio::test]
+	async fn reads_retry_on_the_next_mirror() {
+		use test_server::{Route, serve};
+
+		let first = serve(vec![]);
+		let second = serve(vec![
+			Route::Static {
+				path: "/json/tags".into(),
+				content_type: "application/json".into(),
+				body: br#"[{"name":"Jazz"}]"#.to_vec(),
+			},
+			Route::Static {
+				path: "/json/stations/search".into(),
+				content_type: "application/json".into(),
+				body: b"[]".to_vec(),
+			},
+			Route::Static {
+				path: "/json/stations/byuuid/u1".into(),
+				content_type: "application/json".into(),
+				body: br#"[{"stationuuid":"u2","url":"https://wrong.example/"},
+					{"stationuuid":"u1","url":"https://right.example/"}]"#.to_vec(),
+			},
+		]);
+		let rb = RadioBrowser {
+			base: first.base.clone(),
+			fallback: Some(second.base.clone()),
+		};
+		let client = crate::net::client();
+		assert_eq!(rb.genres(&client).await.unwrap(), ["Jazz"]);
+		assert!(rb.search(&client, &SearchQuery::default()).await.unwrap().is_empty());
+		let repair = rb.station(&client, "u1").await.unwrap().unwrap();
+		assert_eq!(repair.url, "https://right.example/");
+		for path in ["/json/tags", "/json/stations/search", "/json/stations/byuuid/u1"] {
+			assert_eq!(first.hits(path), 1);
+			assert_eq!(second.hits(path), 1);
+		}
 	}
 }

@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use crate::library::{CUSTOM, Folder, Library};
-use crate::playlist::{PlaylistKind, parse_m3u_counted, parse_pls_counted, sniff};
+use crate::playlist::{PlaylistKind, parse_m3u_counted, parse_pls_counted, parse_xspf_counted, sniff};
 use crate::station::{Source, Station};
 use crate::{CoreError, Result, net};
 
@@ -55,6 +55,7 @@ pub fn import_playlist(
 		.map(str::to_ascii_lowercase);
 	let kind = match ext.as_deref() {
 		Some("pls") => PlaylistKind::Pls,
+		Some("xspf") => PlaylistKind::Xspf,
 		Some("m3u" | "m3u8" | "m3u_plus") => PlaylistKind::M3u,
 		_ => match sniff(&body) {
 			Some(PlaylistKind::Hls) | None => {
@@ -98,7 +99,7 @@ impl Root<'_> {
 	}
 }
 
-/// `kind_hint` None sniffs the body; anything but PLS is read as M3U. A URL already in the
+/// `kind_hint` None sniffs the body. A URL already in the
 /// target collection counts as had. New stations are `custom:` stations.
 ///
 /// Groups become folders. An M3U `group-title` names the group its entry belongs to;
@@ -141,6 +142,7 @@ impl PlaylistFile {
 		let (stem, ext) = file_name.rsplit_once('.')?;
 		let kind = match ext.to_ascii_lowercase().as_str() {
 			"pls" => PlaylistKind::Pls,
+			"xspf" => PlaylistKind::Xspf,
 			"m3u" | "m3u8" | "m3u_plus" => PlaylistKind::M3u,
 			_ => return None,
 		};
@@ -240,6 +242,7 @@ pub fn import_playlists(
 	for file in files {
 		let (entries, skipped) = match file.kind.or_else(|| sniff(&file.body)) {
 			Some(PlaylistKind::Pls) => parse_pls_counted(&file.body),
+			Some(PlaylistKind::Xspf) => parse_xspf_counted(&file.body),
 			_ => parse_m3u_counted(&file.body),
 		};
 		report.skipped += skipped;

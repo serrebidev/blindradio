@@ -625,7 +625,8 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	}
 
 	fn tune(&mut self, target: &Station, warm: Vec<Station>, repeat: bool, now: Instant) {
-		if self.playing.as_ref().is_some_and(|p| p.id != target.id) {
+		let matches_target = |station: &Station| station.id == target.id && station.url == target.url;
+		if self.playing.as_ref().is_some_and(|p| !matches_target(p)) {
 			self.pending_titles.clear();
 			// A recording in progress does not end here: it detaches
 			// onto its own stream and keeps recording in the
@@ -636,10 +637,10 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		self.settle.focused(now);
 		self.deferred = None;
 		let mut cold = None;
-		let already =
-			self.playing.as_ref().is_some_and(|p| p.id == target.id) && self.is_open(&target.id);
+		let active = self.open.iter().find(|o| matches_target(&o.station));
+		let already = self.playing.as_ref().is_some_and(matches_target) && active.is_some();
 		if !already {
-			match self.open.iter().find(|o| o.station.id == target.id) {
+			match active {
 				Some(o) => {
 					let (ring, title, reconnecting) =
 						(o.ring.clone(), o.title.clone(), o.reconnecting);
@@ -671,8 +672,13 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			}
 		}
 		self.playing = Some(target.clone());
-		self.open
-			.retain(|o| o.station.id == target.id || warm.iter().any(|w| w.id == o.station.id));
+		self.open.retain(|o| {
+			if o.station.id == target.id {
+				matches_target(&o.station)
+			} else {
+				warm.iter().any(|w| w.id == o.station.id && w.url == o.station.url)
+			}
+		});
 		if repeat {
 			self.deferred = Some(Deferred { cold, warm });
 		} else {

@@ -455,6 +455,7 @@ impl View {
 				let mut items = vec![
 					Item::Play,
 					Item::CopyUrl,
+					Item::FindReplacement,
 					Item::StationInfo,
 					Item::CopyStation,
 					Item::CutStation,
@@ -490,7 +491,7 @@ impl View {
 						self.refresh(app, None);
 					}
 					Some(Choice::Delete) => self.remove(app, row),
-					Some(choice @ (Choice::CopyUrl | Choice::StationInfo)) => {
+					Some(choice @ (Choice::CopyUrl | Choice::StationInfo | Choice::FindReplacement)) => {
 						context_menu::apply(app, &self.tree, &station, choice)
 					}
 					_ => {}

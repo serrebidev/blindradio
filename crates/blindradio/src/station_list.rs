@@ -231,9 +231,19 @@ impl StationList {
 					a.borrow().station_clip.is_some(),
 				);
 				match (items, focused) {
-					(Ok(items), Some((_, st))) => {
-						if let Some(choice) = context_menu::popup(&a, &me.list, &items) {
-							context_menu::apply(&a, &me.list, &st, choice);
+					(Ok(items), Some((index, st))) => {
+						match context_menu::popup(&a, &me.list, &items) {
+							Some(context_menu::Choice::FindReplacement) => {
+								if let Some(url) = context_menu::find_replacement(&a, &me.list, &st) {
+									let mut rows = me.stations().to_vec();
+									for row in rows.iter_mut().filter(|row| row.id == st.id && row.url == st.url) {
+										row.url.clone_from(&url);
+									}
+									me.set_stations(rows, index);
+								}
+							}
+							Some(choice) => context_menu::apply(&a, &me.list, &st, choice),
+							None => {}
 						}
 					}
 					(Err(text), _) => a.borrow_mut().say(&text),
