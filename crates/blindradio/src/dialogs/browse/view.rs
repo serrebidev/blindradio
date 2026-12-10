@@ -946,7 +946,7 @@ fn bind(view: &Rc<View>, app: &Rc<RefCell<App>>, dialog: Dialog, token: &WindowT
 	});
 
 	// Right, a click on the button: children load here.
-	#[cfg(target_os = "linux")]
+	#[cfg(any(target_os = "linux", target_os = "macos"))]
 	let pending = {
 		let pending = Rc::new(RefCell::new(Vec::new()));
 		let (queued, v, a, tok) = (pending.clone(), view.clone(), app.clone(), token.clone());
@@ -960,22 +960,22 @@ fn bind(view: &Rc<View>, app: &Rc<RefCell<App>>, dialog: Dialog, token: &WindowT
 		});
 		pending
 	};
-	#[cfg(not(target_os = "linux"))]
+	#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 	let (v, a, tok) = (view.clone(), app.clone(), token.clone());
-	#[cfg(target_os = "linux")]
+	#[cfg(any(target_os = "linux", target_os = "macos"))]
 	let v = view.clone();
 	tree.on_item_expanding(move |e| {
 		if v.quiet.get() {
 			return;
 		}
 		if let Some(i) = e.get_item().and_then(|item| v.index(&item)) {
-			#[cfg(target_os = "linux")]
+			#[cfg(any(target_os = "linux", target_os = "macos"))]
 			{
-				// GTK still holds tree iterators during this event. Sync after expansion.
+				// The data view still holds its rows during this event. Sync after expansion.
 				pending.borrow_mut().push(i);
 				wxdragon::wake_up_idle();
 			}
-			#[cfg(not(target_os = "linux"))]
+			#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 			v.open(&a, &tok, i);
 		}
 	});

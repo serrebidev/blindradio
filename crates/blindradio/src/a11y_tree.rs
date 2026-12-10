@@ -1,9 +1,12 @@
-//! The tree control on Linux, where screen readers cannot read wxTreeCtrl.
+//! The tree control on Linux and macOS, where screen readers cannot read
+//! wxTreeCtrl.
 //!
-//! wxGTK draws wxTreeCtrl itself, so Orca and Linda see an empty panel and
-//! arrowing through it says nothing. This keeps the wxTreeCtrl calls the app
-//! makes but sits on wxDataViewTreeCtrl, which is GTK's own tree view and is
-//! read like any other GTK tree. Windows and macOS keep the native wxTreeCtrl.
+//! wxGTK and wxOSX both draw wxTreeCtrl themselves, so Orca, Linda and
+//! VoiceOver see an empty panel and arrowing through it says nothing
+//! (macOS: issue #21, Browse silent with quick nav off). This keeps the
+//! wxTreeCtrl calls the app makes but sits on wxDataViewTreeCtrl, which is
+//! GTK's own tree view on Linux and a native outline view on macOS, read
+//! like any other tree there. Windows keeps the native wxTreeCtrl.
 //!
 //! Differences it papers over:
 //! - Every node is a container: one without children reads as a plain item,
@@ -11,10 +14,11 @@
 //! - The hidden root is the data view's invisible root (`TreeItemId(0)`).
 //! - Item data lives here, keyed by the control and the item.
 //! - Programmatic `select_item` reports the selection change, as wxTreeCtrl
-//!   does on Windows; GTK's tree view reports only the user's moves.
+//!   does on Windows; the data view may report only the user's moves.
 //! - Left and Right collapse, expand and move between parent and child, and a
 //!   typed letter jumps to the next item starting with it, as in a Windows
-//!   tree; GTK's tree view uses Shift+arrows and a search box instead.
+//!   tree; GTK's tree view uses Shift+arrows and a search box instead, and
+//!   the macOS outline view leaves the letter jump out.
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
@@ -93,9 +97,12 @@ thread_local! {
 	static TREES: RefCell<HashMap<usize, Rc<Inner>>> = RefCell::new(HashMap::new());
 }
 
+#[cfg(target_os = "linux")]
 const GDK_KEY_UP: u32 = 0xff52;
+#[cfg(target_os = "linux")]
 const GDK_KEY_DOWN: u32 = 0xff54;
 
+#[cfg(target_os = "linux")]
 #[link(name = "gtk-3")]
 unsafe extern "C" {
 	fn gtk_bin_get_child(bin: *mut c_void) -> *mut c_void;
@@ -145,10 +152,13 @@ impl<'a> TreeCtrlBuilder<'a> {
 		};
 		// The shim's own type-ahead replaces GTK's search box, which takes
 		// focus into a popup the screen reader reads as a stray edit field.
-		let view = tree.view();
-		if !view.is_null() {
-			// SAFETY: a live GtkTreeView.
-			unsafe { gtk_tree_view_set_enable_search(view, 0) };
+		#[cfg(target_os = "linux")]
+		{
+			let view = tree.view();
+			if !view.is_null() {
+				// SAFETY: a live GtkTreeView.
+				unsafe { gtk_tree_view_set_enable_search(view, 0) };
+			}
 		}
 		tree.bind_own_events();
 		tree
@@ -186,6 +196,7 @@ impl TreeCtrl {
 
 	/// The GtkTreeView: a wxGTK data view's widget is a scrolled window
 	/// holding it.
+	#[cfg(target_os = "linux")]
 	fn view(&self) -> *mut c_void {
 		let widget = self.get_handle();
 		if widget.is_null() {
@@ -523,6 +534,7 @@ impl TreeCtrl {
 	/// binding, once per row on the way. Screen readers hear a cursor move
 	/// only when a key binding makes it, and the binding starts from the row
 	/// GTK last moved to itself: wx's SetCurrentItem is silent and ignored.
+	#[cfg(target_os = "linux")]
 	fn go_to(&self, id: usize) {
 		let mut rows = Vec::new();
 		self.visible(0, &mut rows);
@@ -549,6 +561,20 @@ impl TreeCtrl {
 			unsafe { gtk_bindings_activate(view, key, 0) };
 		}
 		inner.moving.set(false);
+		self.report_selection(id);
+	}
+
+	/// Moves the cursor and selection to `id`. Unlike GTK, the macOS
+	/// outline view takes the control's own current-item and selection
+	/// calls and VoiceOver follows the selected row, so no key binding
+	/// has to be replayed row by row.
+	#[cfg(target_os = "macos")]
+	fn go_to(&self, id: usize) {
+		let item = dv(id);
+		// SAFETY: the control is a wxDataViewCtrl and the item one of its own.
+		unsafe { ffi::wxd_DataViewCtrl_SetCurrentItem(self.handle_ptr(), *item) };
+		self.ctrl.select(&item);
+		self.ctrl.ensure_visible(&item);
 		self.report_selection(id);
 	}
 

@@ -12,8 +12,8 @@ use blindradio_core::station::Station;
 use wx_utils::{confirm, prompt_text};
 use wxdragon::event::{Event, EventType, WxEvtHandler};
 use wxdragon::prelude::*;
-// GTK screen readers cannot read wxTreeCtrl; see a11y_tree.
-#[cfg(target_os = "linux")]
+// GTK and VoiceOver cannot read wxTreeCtrl; see a11y_tree.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::a11y_tree::{TreeCtrl, TreeItemId};
 
 use crate::action::Action;
