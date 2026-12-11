@@ -2,6 +2,16 @@
 
 use super::*;
 
+/// The rows `have` (in tree order) are out of the model's order `want`.
+/// Rows only in `want` are new and get inserted in place.
+fn out_of_order(have: &[usize], want: &[usize]) -> bool {
+	let kept: HashSet<usize> = have.iter().copied().collect();
+	!have
+		.iter()
+		.copied()
+		.eq(want.iter().copied().filter(|c| kept.contains(c)))
+}
+
 /// The wx tree over the model. Every change the program makes runs `quiet`; handlers return
 /// at once then, before borrowing the app or the model.
 struct View {
@@ -71,15 +81,17 @@ impl View {
 			// the old order until the dialog reopened (the folder
 			// move only looked right because a folder's key carries
 			// its index, so the names swapped instead). When the
-			// tree's order differs from the model's, rebuild the
-			// level in the model's order; folders the model holds
-			// open are expanded again below.
+			// rows kept are out of the model's order, rebuild the
+			// level in it; folders the model holds open are expanded
+			// again below. New rows alone never rebuild: that deleted
+			// the row a caller held and the rows under open folders
+			// (issue #21).
 			let have: Vec<usize> = self
 				.wx_children(&wx_parent)
 				.iter()
 				.filter_map(|item| self.index(item))
 				.collect();
-			if have.as_slice() != want {
+			if out_of_order(&have, want) {
 				for item in self.wx_children(&wx_parent) {
 					if let Some(i) = self.index(&item) {
 						self.forget(&m, i);
@@ -277,13 +289,17 @@ impl View {
 				dialog.end_modal(ID_OK);
 			}
 		} else if folder {
-			let Some(item) = self.item(i) else { return };
 			if expanded {
 				self.model.borrow_mut().close(i);
-				self.quietly(|| self.tree.collapse(&item));
+				if let Some(item) = self.item(i) {
+					self.quietly(|| self.tree.collapse(&item));
+				}
 			} else {
+				// Looked up after `open`: its syncs may rebuild the row.
 				self.open(app, token, i);
-				self.quietly(|| self.tree.expand(&item));
+				if let Some(item) = self.item(i) {
+					self.quietly(|| self.tree.expand(&item));
+				}
 			}
 		} else {
 			let fetch = self.model.borrow_mut().more(i);
@@ -1077,4 +1093,30 @@ fn bind(view: &Rc<View>, app: &Rc<RefCell<App>>, dialog: Dialog, token: &WindowT
 		e.skip(false);
 		v.context_menu(&a, &tok);
 	});
+}
+
+#[cfg(test)]
+mod tests {
+	use super::out_of_order;
+
+	#[test]
+	fn new_rows_keep_the_level() {
+		// A folder's Loading row became its first child, the rest arrive.
+		assert!(!out_of_order(&[7], &[7, 8, 9]));
+		// Load More became the first row of its page, after the old rows.
+		assert!(!out_of_order(&[1, 2, 7], &[1, 2, 7, 8, 9]));
+		// A level opened for the first time, and one that did not change.
+		assert!(!out_of_order(&[], &[1, 2]));
+		assert!(!out_of_order(&[1, 2, 3], &[1, 2, 3]));
+		// A collection back between kept rows.
+		assert!(!out_of_order(&[1, 3], &[1, 2, 3]));
+	}
+
+	#[test]
+	fn a_reorder_rebuilds() {
+		assert!(out_of_order(&[2, 1], &[1, 2]));
+		assert!(out_of_order(&[1, 3, 2], &[1, 2, 3, 4]));
+		// What the old insert-before made of [1, 2, 3].
+		assert!(out_of_order(&[3, 2, 1], &[1, 2, 3]));
+	}
 }

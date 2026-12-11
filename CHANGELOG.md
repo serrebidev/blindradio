@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.32
+
+- Browse on macOS and Linux shows what is inside Directories and the other folders again. Expanding a folder showed an empty row, or nothing, and pressing Enter on a folder could crash BlindRadio. Folders load when you open them with Right or Enter, keep their contents when more rows arrive, and list rows in the same order as on Windows.
+
 ## 0.3.31
 
 - Playback speed changes by 0.01x per press of Alt+Up or Alt+Down, so you can set speeds such as 1.01x or 0.99x.

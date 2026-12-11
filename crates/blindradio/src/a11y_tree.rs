@@ -13,6 +13,13 @@
 //!   and a node can gain children later, which a data view leaf cannot.
 //! - The hidden root is the data view's invisible root (`TreeItemId(0)`).
 //! - Item data lives here, keyed by the control and the item.
+//! - An item id is the data view node's address. The shim keeps the set of
+//!   live nodes and ignores calls on any other id: a caller holding an id
+//!   past its row's deletion must not reach freed memory (issue #21 crash,
+//!   Expand on a rebuilt Browse row).
+//! - wxDataViewTreeStore::InsertContainer puts the new row before
+//!   `previous`, though its documentation says after; `insert_item` keeps
+//!   the wxTreeCtrl meaning, after.
 //! - Programmatic `select_item` reports the selection change, as wxTreeCtrl
 //!   does on Windows; the data view may report only the user's moves.
 //! - Left and Right collapse, expand and move between parent and child, and a
@@ -22,7 +29,7 @@
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::c_void;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -84,6 +91,8 @@ type Handler = Rc<dyn Fn(TreeEvent)>;
 #[derive(Default)]
 struct Inner {
 	data: RefCell<HashMap<usize, Data>>,
+	/// Every node the shim made and has not deleted.
+	live: RefCell<HashSet<usize>>,
 	/// Parent -> the empty child that gives it an expander until real
 	/// children arrive (`set_item_has_children`).
 	placeholders: RefCell<HashMap<usize, usize>>,
@@ -114,14 +123,12 @@ fn id_of(item: &DataViewItem) -> usize {
 	item.get_id::<c_void>().map_or(0, |p| p as usize)
 }
 
-fn dv(id: usize) -> DataViewItem {
-	if id == 0 {
-		DataViewItem::default()
-	} else {
-		// SAFETY: ids come from items of this control; the data view takes
-		// them back as the same item.
-		unsafe { DataViewItem::from_id_ptr(id as *const c_void) }
-	}
+/// Where a row goes to land right after `previous` among `siblings`:
+/// before the next sibling, or at the end (`Some(None)`). `None` when
+/// `previous` is not among them.
+fn slot_after(siblings: &[usize], previous: usize) -> Option<Option<usize>> {
+	let at = siblings.iter().position(|s| *s == previous)?;
+	Some(siblings.get(at + 1).copied())
 }
 
 pub struct TreeCtrlBuilder<'a> {
@@ -211,6 +218,38 @@ impl TreeCtrl {
 		TREES.with(|trees| trees.borrow_mut().entry(key).or_default().clone())
 	}
 
+	/// The data view item for `id`: the root for 0, `None` once its row
+	/// was deleted.
+	fn item(&self, id: usize) -> Option<DataViewItem> {
+		if id == 0 {
+			return Some(DataViewItem::default());
+		}
+		if !self.inner().live.borrow().contains(&id) {
+			return None;
+		}
+		// SAFETY: a node of this control that has not been deleted.
+		Some(unsafe { DataViewItem::from_id_ptr(id as *const c_void) })
+	}
+
+	/// A live row, never the root.
+	fn row(&self, id: usize) -> Option<DataViewItem> {
+		if id == 0 {
+			return None;
+		}
+		self.item(id)
+	}
+
+	/// Records a row the data view just made under `parent`.
+	fn added(&self, parent: usize, item: DataViewItem) -> Option<TreeItemId> {
+		let id = id_of(&item);
+		if id == 0 {
+			return None;
+		}
+		self.inner().live.borrow_mut().insert(id);
+		self.drop_placeholder(parent);
+		Some(TreeItemId(id))
+	}
+
 	fn bind_own_events(&self) {
 		let key = self.handle_ptr() as usize;
 		let me = *self;
@@ -254,12 +293,10 @@ impl TreeCtrl {
 		_image: Option<i32>,
 		_selected: Option<i32>,
 	) -> Option<TreeItemId> {
-		let item = self.ctrl.append_container(&dv(parent.0), text, -1, -1);
-		let id = id_of(&item);
-		if id != 0 {
-			self.drop_placeholder(parent.0);
-		}
-		(id != 0).then_some(TreeItemId(id))
+		let item = self
+			.ctrl
+			.append_container(&self.item(parent.0)?, text, -1, -1);
+		self.added(parent.0, item)
 	}
 
 	pub fn prepend_item(
@@ -269,14 +306,13 @@ impl TreeCtrl {
 		_image: Option<i32>,
 		_selected: Option<i32>,
 	) -> Option<TreeItemId> {
-		let item = self.ctrl.prepend_container(&dv(parent.0), text, -1, -1);
-		let id = id_of(&item);
-		if id != 0 {
-			self.drop_placeholder(parent.0);
-		}
-		(id != 0).then_some(TreeItemId(id))
+		let item = self
+			.ctrl
+			.prepend_container(&self.item(parent.0)?, text, -1, -1);
+		self.added(parent.0, item)
 	}
 
+	/// Inserts after `previous`, as wxTreeCtrl does.
 	pub fn insert_item(
 		&self,
 		parent: &TreeItemId,
@@ -285,38 +321,45 @@ impl TreeCtrl {
 		_image: Option<i32>,
 		_selected: Option<i32>,
 	) -> Option<TreeItemId> {
-		let item = self
-			.ctrl
-			.insert_container(&dv(parent.0), &dv(previous.0), text, -1, -1);
-		let id = id_of(&item);
-		if id != 0 {
-			self.drop_placeholder(parent.0);
-		}
-		(id != 0).then_some(TreeItemId(id))
+		let at = self.item(parent.0)?;
+		let item = match slot_after(&self.raw_children(parent.0), previous.0)? {
+			Some(next) => self
+				.ctrl
+				.insert_container(&at, &self.item(next)?, text, -1, -1),
+			None => self.ctrl.append_container(&at, text, -1, -1),
+		};
+		self.added(parent.0, item)
 	}
 
 	pub fn delete(&self, item: &TreeItemId) {
 		if item.0 == 0 {
 			return self.delete_all_items();
 		}
+		let Some(node) = self.item(item.0) else {
+			return;
+		};
 		self.forget(item.0);
-		self.ctrl.delete_item(&dv(item.0));
+		self.ctrl.delete_item(&node);
 	}
 
 	pub fn delete_children(&self, item: &TreeItemId) {
 		if item.0 == 0 {
 			return self.delete_all_items();
 		}
+		let Some(node) = self.item(item.0) else {
+			return;
+		};
 		for child in self.raw_children(item.0) {
 			self.forget(child);
 		}
 		self.inner().placeholders.borrow_mut().remove(&item.0);
-		self.ctrl.delete_children(&dv(item.0));
+		self.ctrl.delete_children(&node);
 	}
 
 	pub fn delete_all_items(&self) {
 		let inner = self.inner();
 		inner.data.borrow_mut().clear();
+		inner.live.borrow_mut().clear();
 		inner.placeholders.borrow_mut().clear();
 		inner.last_selection.set(0);
 		self.ctrl.delete_all_items();
@@ -329,6 +372,7 @@ impl TreeCtrl {
 		}
 		let inner = self.inner();
 		inner.data.borrow_mut().remove(&id);
+		inner.live.borrow_mut().remove(&id);
 		inner.placeholders.borrow_mut().remove(&id);
 		if inner.last_selection.get() == id {
 			inner.last_selection.set(0);
@@ -336,12 +380,13 @@ impl TreeCtrl {
 	}
 
 	pub fn get_item_text(&self, item: &TreeItemId) -> Option<String> {
-		(item.0 != 0).then(|| self.ctrl.get_item_text(&dv(item.0)))
+		let node = self.row(item.0)?;
+		Some(self.ctrl.get_item_text(&node))
 	}
 
 	pub fn set_item_text(&self, item: &TreeItemId, text: &str) {
-		if item.0 != 0 {
-			self.ctrl.set_item_text(&dv(item.0), text);
+		if let Some(node) = self.row(item.0) {
+			self.ctrl.set_item_text(&node, text);
 		}
 	}
 
@@ -354,10 +399,12 @@ impl TreeCtrl {
 		item: &TreeItemId,
 		data: T,
 	) -> u64 {
-		self.inner()
-			.data
-			.borrow_mut()
-			.insert(item.0, Arc::new(data));
+		if self.item(item.0).is_some() {
+			self.inner()
+				.data
+				.borrow_mut()
+				.insert(item.0, Arc::new(data));
+		}
 		item.0 as u64
 	}
 
@@ -365,7 +412,9 @@ impl TreeCtrl {
 
 	/// Children including a placeholder.
 	fn raw_children(&self, id: usize) -> Vec<usize> {
-		let parent = dv(id);
+		let Some(parent) = self.item(id) else {
+			return Vec::new();
+		};
 		(0..self.ctrl.get_child_count(&parent))
 			.map(|pos| id_of(&self.ctrl.get_nth_child(&parent, pos)))
 			.filter(|child| *child != 0)
@@ -380,7 +429,8 @@ impl TreeCtrl {
 	}
 
 	pub fn get_item_parent(&self, item: &TreeItemId) -> Option<TreeItemId> {
-		(item.0 != 0).then(|| TreeItemId(id_of(&self.ctrl.get_item_parent(&dv(item.0)))))
+		let node = self.row(item.0)?;
+		Some(TreeItemId(id_of(&self.ctrl.get_item_parent(&node))))
 	}
 
 	pub fn get_first_child(&self, item: &TreeItemId) -> Option<(TreeItemId, TreeIterationCookie)> {
@@ -421,45 +471,48 @@ impl TreeCtrl {
 	/// Gives an item an expander before its children exist, for trees that
 	/// fill a branch when it is expanded.
 	pub fn set_item_has_children(&self, item: &TreeItemId, has: bool) {
-		if item.0 == 0 {
+		let Some(node) = self.row(item.0) else {
 			return;
-		}
+		};
 		if !has {
 			self.drop_placeholder(item.0);
 		} else if self.raw_children(item.0).is_empty() {
-			let placeholder = id_of(&self.ctrl.append_container(&dv(item.0), "", -1, -1));
+			let placeholder = id_of(&self.ctrl.append_container(&node, "", -1, -1));
 			if placeholder != 0 {
-				self.inner()
-					.placeholders
-					.borrow_mut()
-					.insert(item.0, placeholder);
+				let inner = self.inner();
+				inner.live.borrow_mut().insert(placeholder);
+				inner.placeholders.borrow_mut().insert(item.0, placeholder);
 			}
 		}
 	}
 
 	fn drop_placeholder(&self, parent: usize) {
 		let placeholder = self.inner().placeholders.borrow_mut().remove(&parent);
-		if let Some(placeholder) = placeholder {
-			self.ctrl.delete_item(&dv(placeholder));
+		if let Some(node) = placeholder.and_then(|p| self.item(p)) {
+			self.inner().live.borrow_mut().remove(&id_of(&node));
+			self.ctrl.delete_item(&node);
 		}
 	}
 
 	// --- expansion ---
 
 	pub fn expand(&self, item: &TreeItemId) {
-		if item.0 != 0 {
-			self.ctrl.expand(&dv(item.0));
+		if let Some(node) = self.row(item.0) {
+			self.ctrl.expand(&node);
 		}
 	}
 
 	pub fn collapse(&self, item: &TreeItemId) {
-		if item.0 != 0 {
-			self.ctrl.collapse(&dv(item.0));
+		if let Some(node) = self.row(item.0) {
+			self.ctrl.collapse(&node);
 		}
 	}
 
 	pub fn is_expanded(&self, item: &TreeItemId) -> bool {
-		item.0 == 0 || self.ctrl.is_expanded(&dv(item.0))
+		item.0 == 0
+			|| self
+				.item(item.0)
+				.is_some_and(|node| self.ctrl.is_expanded(&node))
 	}
 
 	pub fn toggle(&self, item: &TreeItemId) {
@@ -493,20 +546,22 @@ impl TreeCtrl {
 	/// a key press would, so a screen reader announces the row, as it does
 	/// for a native tree on Windows.
 	pub fn set_focused_item(&self, item: &TreeItemId) {
-		if item.0 != 0 && self.has_focus() {
+		let Some(node) = self.row(item.0) else {
+			return;
+		};
+		if self.has_focus() {
 			self.go_to(item.0);
-		} else if item.0 != 0 {
-			let item = dv(item.0);
-			// SAFETY: the control is a wxDataViewCtrl and the item one of its own.
-			unsafe { ffi::wxd_DataViewCtrl_SetCurrentItem(self.handle_ptr(), *item) };
+		} else {
+			// SAFETY: the control is a wxDataViewCtrl and the item a live one of its own.
+			unsafe { ffi::wxd_DataViewCtrl_SetCurrentItem(self.handle_ptr(), *node) };
 		}
 	}
 
 	pub fn select_item(&self, item: &TreeItemId) {
-		if item.0 == 0 {
+		let Some(node) = self.row(item.0) else {
 			return;
-		}
-		self.ctrl.select(&dv(item.0));
+		};
+		self.ctrl.select(&node);
 		self.report_selection(item.0);
 	}
 
@@ -517,8 +572,8 @@ impl TreeCtrl {
 	}
 
 	pub fn ensure_visible(&self, item: &TreeItemId) {
-		if item.0 != 0 {
-			self.ctrl.ensure_visible(&dv(item.0));
+		if let Some(node) = self.row(item.0) {
+			self.ctrl.ensure_visible(&node);
 		}
 	}
 
@@ -570,8 +625,10 @@ impl TreeCtrl {
 	/// has to be replayed row by row.
 	#[cfg(target_os = "macos")]
 	fn go_to(&self, id: usize) {
-		let item = dv(id);
-		// SAFETY: the control is a wxDataViewCtrl and the item one of its own.
+		let Some(item) = self.row(id) else {
+			return;
+		};
+		// SAFETY: the control is a wxDataViewCtrl and the item a live one of its own.
 		unsafe { ffi::wxd_DataViewCtrl_SetCurrentItem(self.handle_ptr(), *item) };
 		self.ctrl.select(&item);
 		self.ctrl.ensure_visible(&item);
@@ -672,8 +729,8 @@ impl TreeCtrl {
 			.iter()
 			.chain(&rows[..start])
 			.find(|r| {
-				self.ctrl
-					.get_item_text(&dv(**r))
+				self.get_item_text(&TreeItemId(**r))
+					.unwrap_or_default()
 					.trim_start()
 					.to_lowercase()
 					.starts_with(&typed)
@@ -719,5 +776,21 @@ impl TreeCtrl {
 				event: TreeEventSource(Some(e.event)),
 			})
 		});
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::slot_after;
+
+	#[test]
+	fn insert_lands_after_previous() {
+		// Before the next sibling: wx puts the row before the item it gets.
+		assert_eq!(slot_after(&[10, 20, 30], 10), Some(Some(20)));
+		// After the last: appended.
+		assert_eq!(slot_after(&[10, 20, 30], 30), Some(None));
+		// Not a child of this parent (deleted, or elsewhere): no insert.
+		assert_eq!(slot_after(&[10, 20], 99), None);
+		assert_eq!(slot_after(&[], 10), None);
 	}
 }
