@@ -437,8 +437,8 @@ the stream's own channels.
 ## Playback speed
 
 Playback, Playback Speed plays the time-shift buffer faster or slower, from 0.5x to 2x.
-Faster (Alt+Up) and Slower (Alt+Down) change the speed by 0.05x each time.
-Normal Speed (Alt+Home) goes back to 1x. Each key says the new speed, such as `Speed 1.25x`.
+Faster (Alt+Up) and Slower (Alt+Down) change the speed by 0.01x each time.
+Normal Speed (Alt+Home) goes back to 1x. Each key says the new speed, such as `Speed 1.01x`.
 BlindRadio remembers the speed after a restart.
 
 - Faster catches up on a program you went back in. When playback reaches live, it plays at

@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.31
+
+- Playback speed changes by 0.01x per press of Alt+Up or Alt+Down, so you can set speeds such as 1.01x or 0.99x.
+
 ## 0.3.30
 
 - VoiceOver now announces station and folder rows on macOS, in the dial, Browse, Favorites, Collections and the folder picker. The trees were a control wxWidgets draws itself, which VoiceOver saw as an empty panel: arrowing through Browse said nothing and no provider or station could be picked with quick nav off. They are native macOS outline views now, as they became native GTK trees on Linux in 0.3.27. Use Left and Right to collapse and expand folders, and type a letter to jump to the next matching row. Browse loads directory contents when you expand them.
