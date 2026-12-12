@@ -41,7 +41,8 @@ mod status;
 const VOLUME_STEP: i32 = 1;
 /// The 5% volume keys move five points per press.
 const VOLUME_STEP_FAST: i32 = 5;
-const SPEED_STEP: f32 = 0.05;
+const SPEED_STEPS_PER_UNIT: f32 = 100.0;
+const SPEED_STEP: f32 = 1.0 / SPEED_STEPS_PER_UNIT;
 
 /// Volume ceiling in slider points: 200 is 200%, boost for quiet stations.
 pub const MAX_POINTS: i32 = (blindradio_core::settings::MAX_VOLUME * 100.0) as i32;
@@ -1407,9 +1408,10 @@ impl App {
 		(self.settings.volume * 100.0).round() as i32
 	}
 
-	/// Time-shift speed, in steps of 0.05, spoken.
+	/// Set time-shift speed to the nearest hundredth and announce it.
 	fn set_speed(&mut self, speed: f32) {
-		self.settings.speed = ((speed * 20.0).round() / 20.0).clamp(MIN_SPEED, MAX_SPEED);
+		self.settings.speed =
+			((speed * SPEED_STEPS_PER_UNIT).round() / SPEED_STEPS_PER_UNIT).clamp(MIN_SPEED, MAX_SPEED);
 		self.apply_speed();
 		self.save_settings_soon();
 		self.say(&s::speed_is(self.settings.speed));
