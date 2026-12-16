@@ -48,7 +48,12 @@ Download `BlindRadio.zip` (portable: extract anywhere and run `blindradio.exe`) 
 
 **macOS**
 
-Download `BlindRadio.dmg`, open it and run BlindRadio.
+Open `BlindRadio.dmg` and copy BlindRadio to Applications. BlindRadio has an ad hoc
+signature and isn't notarized by Apple, so macOS may block the first launch.
+If macOS cannot verify the developer, you can choose Open Anyway in
+System Settings > Privacy & Security after the first attempt. Only do this for a download you've
+checked and trust. If macOS reports damage, stop and check the file.
+See [Apple's guide to security alerts](https://support.apple.com/en-us/102445).
 
 **Linux**
 
