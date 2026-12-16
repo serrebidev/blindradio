@@ -5,6 +5,13 @@ keyboard and every message spoken through your screen reader.
 
 ## Getting started
 
+On Apple silicon Macs, open `BlindRadio.dmg` and copy BlindRadio to Applications.
+BlindRadio has an ad hoc signature and isn't notarized by Apple, so macOS may
+block the first launch. If macOS cannot verify the developer, you can choose
+Open Anyway in System Settings > Privacy & Security after trying to open BlindRadio.
+Do this only if you trust the source and have checked the download. If macOS reports
+damage, stop and check the file. See [Apple's guide to security alerts](https://support.apple.com/en-us/102445).
+
 The Linux AppImage requires glibc 2.35 or newer (Ubuntu 22.04 or equivalent) and GTK 3.
 It includes TIFF, JPEG and their image codec libraries; separate codec packages are not needed.
 
