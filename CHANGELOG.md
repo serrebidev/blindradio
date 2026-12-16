@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.33
+
+- Fixed a signing error that could make macOS report that BlindRadio was damaged. The build now signs and checks the whole app before creating the disk image.
+
 ## 0.3.32
 
 - Browse on macOS and Linux shows what is inside Directories and the other folders again. Expanding a folder showed an empty row, or nothing, and pressing Enter on a folder could crash BlindRadio. Folders load when you open them with Right or Enter, keep their contents when more rows arrive, and list rows in the same order as on Windows.
