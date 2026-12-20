@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.34
+
+- In the Microsoft Store copy, Check for Updates opens the Store's updates page, because the Store installs its updates. Before, the update could be downloaded but never installed. Copies from the website update themselves as before.
+
 ## 0.3.33
 
 - Fixed a signing error that could make macOS report that BlindRadio was damaged. The build now signs and checks the whole app before creating the disk image.

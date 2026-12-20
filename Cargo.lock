@@ -2958,7 +2958,7 @@ dependencies = [
 [[package]]
 name = "ship-shape"
 version = "0.6.0"
-source = "git+https://git.serrebiradio.com/serrebi/ship-shape?rev=a02488d9df6a824675d77855bfe193703872c2ee#a02488d9df6a824675d77855bfe193703872c2ee"
+source = "git+https://git.serrebiradio.com/serrebi/ship-shape?rev=b04d6072f0164b17c601729082895fb147446e26#b04d6072f0164b17c601729082895fb147446e26"
 dependencies = [
  "homeport",
  "minisign-verify",
