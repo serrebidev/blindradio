@@ -11,7 +11,7 @@ uiautomation = { path = "vendor/uiautomation" }
 paste = { path = "vendor/paste" }
 shipfitter = { git = "https://git.serrebiradio.com/serrebi/shipfitter", branch = "zip-9" }
 # Forgejo releases: upstream ship-shape only speaks api.github.com. Drop when upstream takes it.
-ship-shape = { git = "https://git.serrebiradio.com/serrebi/ship-shape", rev = "b04d6072f0164b17c601729082895fb147446e26" }
+ship-shape = { git = "https://git.serrebiradio.com/serrebi/ship-shape", rev = "6dd1acb3df332b5bf3394db3eaaeda5e2f05cc8f" }
 
 [workspace.package]
 edition = "2024"
