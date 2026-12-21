@@ -36,6 +36,13 @@ ship-shape = "0.6"
 # its API changed across minors (0.3 dropped the t! macros).
 patois = { version = "0.3", features = ["wx"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# The Linux tray icon is a StatusNotifierItem (see tray.rs): panels expose
+# wx's GtkStatusIcon to screen readers as a nameless icon with no action,
+# so it cannot be opened from the keyboard there.
+ksni = { version = "*", features = ["blocking"] }
+png = "*"
+
 [target.'cfg(not(windows))'.dependencies]
 # Global hotkeys on macOS and X11; Windows uses wx-utils.
 global-hotkey = "*"
