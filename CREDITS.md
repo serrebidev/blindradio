@@ -5,6 +5,8 @@ BlindRadio exists because internet radio apps are mouse-first and stations are f
 Third-party projects and sources it uses:
 
 - yt-dlp (with Deno) for the audio of YouTube and Twitch live streams added by link.
+- [StreamSift](https://github.com/OnjLouis/StreamSift) by Andre Louis (MIT): how FM-DX, KiwiSDR and OpenWebRX receivers speak was learned from it, and the ideas for random play, recent searches and Radio Garden links.
+- The FM-DX server list, the KiwiSDR list from AetherSDR, and Receiverbook for the radio receivers.
 - minisign verifies every download before it installs.
 - Radio Browser, TuneIn, iHeartRadio, Icecast, SHOUTcast, Internet-Radio, IPRD, and Recommended Radio Streams for the station directories.
 

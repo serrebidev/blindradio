@@ -330,6 +330,7 @@ async fn opens_directory_station_page_links() {
 				println!("{page}: {final_url}");
 			}
 			Opened::Hls { playlist_url, .. } => println!("{page}: {playlist_url}"),
+			Opened::Receiver(_) => panic!("{page}: a receiver"),
 		}
 	}
 }

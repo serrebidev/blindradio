@@ -19,6 +19,14 @@ pub(super) async fn opened(
 ) -> Option<Sound> {
 	let (response, head) = match opened {
 		Opened::Audio { response, head, .. } => (response, head),
+		// Its page is proof enough; listening would take one of its few slots.
+		Opened::Receiver(page) => {
+			return Some(Sound {
+				name: Some(page.name(client).await),
+				codec: Some(page.kind.label().into()),
+				..Sound::default()
+			});
+		}
 		Opened::Hls {
 			playlist_url,
 			playlist,

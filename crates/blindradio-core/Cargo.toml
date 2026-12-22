@@ -18,9 +18,11 @@ percent-encoding = "*"
 unicode-normalization = "*"
 uuid = { version = "*", features = ["v4"] }
 bytes = "*"
+futures-util = { version = "*", default-features = false, features = ["sink"] }
+tokio-tungstenite = { version = "*", default-features = false, features = ["handshake"] }
 crossbeam-channel = "*"
 rubato = "*"
-symphonia = { version = "*", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "vorbis"] }
+symphonia = { version = "*", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 symphonia-adapter-fdk-aac = "*"
 symphonia-adapter-libopus = "*"
 oxideav-mp2 = "*"

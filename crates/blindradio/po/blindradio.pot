@@ -717,7 +717,7 @@ msgstr ""
 msgid "Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls)|*.m3u;*.m3u8;*.m3u_plus;*.pls"
 msgstr ""
 
-msgid "Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf)|*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf"
+msgid "Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf;*.asx)|*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf;*.asx"
 msgstr ""
 
 msgid "Add Custom Station"
@@ -985,6 +985,69 @@ msgid "No audio streams found on this page"
 msgstr ""
 
 msgid " found"
+msgstr ""
+
+msgid "&Play Random Station"
+msgstr ""
+
+msgid "Tune Re&ceiver…"
+msgstr ""
+
+msgid "Tune Receiver"
+msgstr ""
+
+msgid "No radio receiver is playing"
+msgstr ""
+
+msgid "Receiver still connecting"
+msgstr ""
+
+msgid "This receiver does not let listeners tune"
+msgstr ""
+
+msgid "Receiver not connected"
+msgstr ""
+
+msgid "The receiver did not tune"
+msgstr ""
+
+msgid "Frequency"
+msgstr ""
+
+msgid "&Frequency in {unit}, Up and Down step"
+msgstr ""
+
+msgid "&Frequency in {unit}, changes it for everyone listening, Up and Down step"
+msgstr ""
+
+msgid "Enter a frequency within {range}"
+msgstr ""
+
+msgid "&Step"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "&Mode"
+msgstr ""
+
+msgid "&Tune"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+msgid "Signal"
+msgstr ""
+
+msgid "&Add Frequency to Favorites"
+msgstr ""
+
+msgid "C&lear Recent Searches"
+msgstr ""
+
+msgid "Recent searches cleared"
 msgstr ""
 
 msgid "Station &Info…"

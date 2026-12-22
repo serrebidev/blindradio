@@ -1,4 +1,4 @@
-use crate::playlist::{PlaylistKind, parse_m3u, parse_pls, parse_xspf, sniff, xspf_location};
+use crate::playlist::{PlaylistKind, parse_asx, parse_m3u, parse_pls, parse_xspf, sniff, xspf_location};
 use crate::{CoreError, Result, store};
 use std::collections::HashMap;
 use std::future::Future;
@@ -119,6 +119,8 @@ pub enum Opened {
 		/// The playlist body already read, so the HLS reader starts without fetching it again.
 		playlist: String,
 	},
+	/// A radio shared on the web, by its own page.
+	Receiver(Box<crate::receiver::Page>),
 }
 
 pub(crate) fn http_err(e: reqwest::Error) -> CoreError {
@@ -173,6 +175,11 @@ fn is_playlist_type(ct: &str) -> bool {
 			| "application/vnd.apple.mpegurl"
 			| "application/x-mpegurl"
 			| "application/xspf+xml"
+			// ASX, under the names Windows Media servers give it.
+			| "audio/x-ms-wax"
+			| "video/x-ms-asf"
+			| "video/x-ms-asx"
+			| "video/x-ms-wax"
 	)
 }
 
@@ -341,6 +348,12 @@ fn open_at<'a>(
 			}
 		}
 		let text = String::from_utf8_lossy(&body).into_owned();
+		if ct.contains("html")
+			&& !public_only
+			&& let Some(page) = crate::receiver::detect(&url, response.url(), &text)
+		{
+			return Ok(Opened::Receiver(Box::new(page)));
+		}
 		if (ct.contains("html") || text.trim_start().starts_with('<'))
 			&& let Some(urls) = crate::station_page::streams(&final_url, &text)
 		{
@@ -356,6 +369,7 @@ fn open_at<'a>(
 			Some(PlaylistKind::Pls) => parse_pls(&text),
 			Some(PlaylistKind::M3u) => parse_m3u(&text),
 			Some(PlaylistKind::Xspf) => xspf_entries(response.url(), &text),
+			Some(PlaylistKind::Asx) => parse_asx(&text),
 			None => return Err(not_a_stream()),
 		};
 		open_first(
@@ -445,10 +459,22 @@ fn name_at<'a>(
 			}
 		}
 		let mut body = read_head(&mut response).await?;
-		if crate::station_page::is_page(&final_url)
-			&& response.headers().get("content-type")
-				.and_then(|v| v.to_str().ok()).is_some_and(|ct| ct.contains("html"))
-		{
+		let is_html = response.headers().get("content-type")
+			.and_then(|v| v.to_str().ok()).is_some_and(|ct| ct.contains("html"));
+		if is_html && !crate::station_page::is_page(&final_url) {
+			while body.len() < SNIFF_LIMIT {
+				match response.chunk().await {
+					Ok(Some(chunk)) => body.extend_from_slice(&chunk),
+					Ok(None) => break,
+					Err(e) => return Err(http_err(e)),
+				}
+			}
+			let page = crate::receiver::detect(&url, response.url(), &String::from_utf8_lossy(&body));
+			if let Some(page) = page {
+				return Ok(page.name(client).await);
+			}
+		}
+		if is_html && crate::station_page::is_page(&final_url) {
 			while body.len() < crate::station_page::MAX_BYTES {
 				match response.chunk().await {
 					Ok(Some(chunk)) => body.extend_from_slice(&chunk),
@@ -467,10 +493,11 @@ fn name_at<'a>(
 		}
 		let text = String::from_utf8_lossy(&body).into_owned();
 		let kind = sniff(&text);
-		if matches!(kind, Some(PlaylistKind::Pls | PlaylistKind::M3u | PlaylistKind::Xspf)) {
+		if matches!(kind, Some(PlaylistKind::Pls | PlaylistKind::M3u | PlaylistKind::Xspf | PlaylistKind::Asx)) {
 			let entries = match kind {
 				Some(PlaylistKind::Pls) => parse_pls(&text),
 				Some(PlaylistKind::Xspf) => xspf_entries(response.url(), &text),
+				Some(PlaylistKind::Asx) => parse_asx(&text),
 				_ => parse_m3u(&text),
 			};
 			let first = entries.first().ok_or_else(not_a_stream)?;

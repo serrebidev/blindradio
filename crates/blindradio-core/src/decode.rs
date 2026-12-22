@@ -171,6 +171,7 @@ fn codec_label(id: symphonia::core::codecs::audio::AudioCodecId) -> &'static str
 		CODEC_ID_ALAC => "ALAC",
 		CODEC_ID_AC3 => "AC-3",
 		CODEC_ID_EAC3 => "E-AC-3",
+		CODEC_ID_PCM_S16LE => "PCM",
 		_ => "Audio",
 	}
 }

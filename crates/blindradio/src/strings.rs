@@ -741,7 +741,7 @@ pub fn playlists_filter() -> String {
 	patois::t("Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls)|*.m3u;*.m3u8;*.m3u_plus;*.pls")
 }
 pub fn import_playlists_filter() -> String {
-	patois::t("Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf)|*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf")
+	patois::t("Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf;*.asx)|*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf;*.asx")
 }
 
 // Add Custom Station.
@@ -1049,6 +1049,75 @@ pub fn no_streams() -> String {
 /// Suffix: `2 streams found`.
 pub fn streams_suffix() -> String {
 	patois::t(" found")
+}
+pub fn play_random() -> String {
+	patois::t("&Play Random Station")
+}
+pub fn tune_receiver() -> String {
+	patois::t("Tune Re&ceiver…")
+}
+pub fn tune_title() -> String {
+	patois::t("Tune Receiver")
+}
+pub fn no_receiver() -> String {
+	patois::t("No radio receiver is playing")
+}
+pub fn receiver_connecting() -> String {
+	patois::t("Receiver still connecting")
+}
+pub fn receiver_locked() -> String {
+	patois::t("This receiver does not let listeners tune")
+}
+pub fn receiver_gone() -> String {
+	patois::t("Receiver not connected")
+}
+pub fn receiver_refused() -> String {
+	patois::t("The receiver did not tune")
+}
+pub fn frequency() -> String {
+	patois::t("Frequency")
+}
+pub fn frequency_in() -> String {
+	patois::t("&Frequency in {unit}, Up and Down step")
+}
+pub fn frequency_shared() -> String {
+	patois::t("&Frequency in {unit}, changes it for everyone listening, Up and Down step")
+}
+pub fn frequency_range() -> String {
+	patois::t("Enter a frequency within {range}")
+}
+pub fn tune_step() -> String {
+	patois::t("&Step")
+}
+pub fn automatic() -> String {
+	patois::t("Automatic")
+}
+pub fn receiver_mode() -> String {
+	patois::t("&Mode")
+}
+pub fn tune_button() -> String {
+	patois::t("&Tune")
+}
+pub fn receiver_status() -> String {
+	patois::t("&Details")
+}
+pub fn receiver_station() -> String {
+	patois::t("Station")
+}
+pub fn receiver_range() -> String {
+	patois::t("Range")
+}
+pub fn signal() -> String {
+	patois::t("Signal")
+}
+pub fn add_tuned() -> String {
+	patois::t("&Add Frequency to Favorites")
+}
+pub fn clear_recent_searches() -> String {
+	patois::t("C&lear Recent Searches")
+}
+pub fn recent_searches_cleared() -> String {
+	patois::t("Recent searches cleared")
 }
 pub fn station_info_item() -> String {
 	patois::t("Station &Info…")

@@ -38,7 +38,7 @@ struct Playlist {
 async fn check(client: &reqwest::Client, url: &str) -> Result<(), String> {
 	let opened = tokio::time::timeout(TIMEOUT, async {
 		match net::open(client, url).await.map_err(|e| e.to_string())? {
-			Opened::Hls { .. } => Ok(()),
+			Opened::Hls { .. } | Opened::Receiver(_) => Ok(()),
 			Opened::Audio { mut response, .. } => match response.chunk().await {
 				Ok(Some(_)) => Ok(()),
 				_ => Err("No audio".to_owned()),

@@ -5,6 +5,15 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.36
+
+- Radio Receivers is new in Browse and Search: over 1,500 radios that people share on the web. FM-DX has FM tuners by country, KiwiSDR has shortwave, medium wave and long wave, and OpenWebRX has many bands. They play, record and go into Favorites like any station. The address of any such receiver works in Open URL and Add Custom Station too.
+- Playback, Tune Receiver (Ctrl+Shift+T) changes the frequency and mode of the receiver that is playing. Up and Down step, or type a frequency and press Enter. On KiwiSDR and OpenWebRX you can add the frequency to Favorites. An FM-DX receiver is one radio for everyone on it, so tuning it changes what all its listeners hear; BlindRadio never does that by itself.
+- Stations, Play Random Station plays any station from the list in the main window.
+- Search remembers your last 10 names. Press Down in the Name box to go through them. Clear Recent Searches empties the list.
+- Station page links from Radio Garden now play, like those from TuneIn and radio.net.
+- ASX playlists, used by older Windows Media stations, can be imported and played.
+
 ## 0.3.35
 
 - Fix the Linux tray icon so it can be opened from the keyboard: Enter and the context menu now work, as with Telegram and Discord.

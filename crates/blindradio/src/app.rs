@@ -366,6 +366,8 @@ pub struct App {
 	pub browse: browse::Memory,
 	/// A modal window is open.
 	pub dialog_open: bool,
+	/// Tune Receiver is open: it says the frequency itself.
+	pub tuning: bool,
 	/// A menu (the menu bar's or a popup) is open on the main window.
 	pub menu_open: bool,
 	pub bridge: Bridge<App>,
@@ -518,6 +520,7 @@ impl App {
 			filters: None,
 			browse: browse::Memory::default(),
 			dialog_open: false,
+			tuning: false,
 			menu_open: false,
 			bridge: Bridge::new(engine.ctx.rt.clone()),
 			tuner: Tuner::new(
@@ -741,6 +744,14 @@ impl App {
 			Action::PreviousStation => self.played_step(-1),
 			Action::NextStation => self.played_step(1),
 			Action::MoveToPlayingStation => self.move_to_playing_station(),
+			Action::PlayRandom => {
+				let stations = self.win.stations.stations();
+				let playing = self.tuner.playing().map(|p| p.id.as_str());
+				match blindradio_core::station::random(&stations, playing) {
+					Some(i) => self.play(stations[i].clone()),
+					None => self.say(&s::nothing_to_play()),
+				}
+			}
 			Action::ToggleFlatPlaylist => {
 				let Some(id) = dial_collection(&self.library, self.settings.main_list.as_deref())
 					.map(|c| c.id.clone())
@@ -903,6 +914,7 @@ impl App {
 			| Action::DetectStreams
 			| Action::StationInfo
 			| Action::SongHistory
+			| Action::TuneReceiver
 			| Action::Equalizer
 			| Action::ScheduledRecordings
 			| Action::GlobalHotkeys
@@ -1121,6 +1133,10 @@ impl App {
 				self.history.station_changed(&station_id);
 				self.history.title(title.as_deref(), at);
 			}
+			TunerEvent::Announce(song)
+				if self.tuning && self.tuner.playing()
+					.and_then(|p| blindradio_core::receiver::state(&p.url))
+					.is_some_and(|r| r.is_frequency(&song)) => {}
 			TunerEvent::Announce(song) => self.say_kind(Kind::Title, &song),
 			TunerEvent::Reconnecting { .. } => self.say_kind(Kind::Failure, &s::reconnecting()),
 			TunerEvent::Reconnected { .. } => self.say_kind(Kind::Info, &s::reconnected()),

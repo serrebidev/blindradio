@@ -100,6 +100,14 @@ impl Details {
 	}
 }
 
+/// A station picked by chance, never the one at `playing` while there is another.
+pub fn random(stations: &[Station], playing: Option<&str>) -> Option<usize> {
+	let others: Vec<usize> =
+		(0..stations.len()).filter(|&i| Some(stations[i].id.as_str()) != playing).collect();
+	let roll = uuid::Uuid::new_v4().as_u128() as usize;
+	others.get(roll.checked_rem(others.len())?).copied()
+}
+
 /// `None` for blank directory text.
 pub fn known(text: &str) -> Option<String> {
 	Some(text.trim().to_owned()).filter(|t| !t.is_empty())
@@ -114,6 +122,21 @@ mod tests {
 		let s: Station = serde_json::from_str(r#"{"id":"a","name":"A","url":"http://x"}"#).unwrap();
 		assert_eq!(s.source, Source::Custom);
 		assert_eq!(s.info, None);
+	}
+
+	#[test]
+	fn random_leaves_out_the_playing_station() {
+		let rows = ["a", "b"].map(|id| Station {
+			id: id.into(),
+			name: id.into(),
+			url: id.into(),
+			source: Source::Custom,
+			info: None,
+			details: Details::default(),
+		});
+		assert_eq!(random(&rows, Some("a")), Some(1));
+		assert_eq!(random(&rows[..1], Some("a")), None);
+		assert_eq!(random(&[], None), None);
 	}
 
 	#[test]

@@ -43,8 +43,8 @@ const ALL_CHECKS_DEADLINE: Duration = Duration::from_secs(30);
 /// download limit; nobody waits that long on a silent dialog.
 const DETECT_DEADLINE: Duration = Duration::from_secs(90);
 
-const AUDIO_EXTENSIONS: [&str; 14] = [
-	"mp3", "aac", "aacp", "m4a", "ogg", "oga", "opus", "flac", "m3u", "m3u8", "pls", "mp2", "ts", "xspf",
+const AUDIO_EXTENSIONS: [&str; 15] = [
+	"mp3", "aac", "aacp", "m4a", "ogg", "oga", "opus", "flac", "m3u", "m3u8", "pls", "mp2", "ts", "xspf", "asx",
 ];
 const PAGE_EXTENSIONS: [&str; 19] = [
 	"html", "htm", "js", "mjs", "css", "png", "jpg", "jpeg", "gif", "svg", "webp", "ico", "woff",

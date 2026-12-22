@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use crate::library::{CUSTOM, Folder, Library};
-use crate::playlist::{PlaylistKind, parse_m3u_counted, parse_pls_counted, parse_xspf_counted, sniff};
+use crate::playlist::{PlaylistKind, parse_asx_counted, parse_m3u_counted, parse_pls_counted, parse_xspf_counted, sniff};
 use crate::station::{Source, Station};
 use crate::{CoreError, Result, net};
 
@@ -56,6 +56,7 @@ pub fn import_playlist(
 	let kind = match ext.as_deref() {
 		Some("pls") => PlaylistKind::Pls,
 		Some("xspf") => PlaylistKind::Xspf,
+		Some("asx") => PlaylistKind::Asx,
 		Some("m3u" | "m3u8" | "m3u_plus") => PlaylistKind::M3u,
 		_ => match sniff(&body) {
 			Some(PlaylistKind::Hls) | None => {
@@ -143,6 +144,7 @@ impl PlaylistFile {
 		let kind = match ext.to_ascii_lowercase().as_str() {
 			"pls" => PlaylistKind::Pls,
 			"xspf" => PlaylistKind::Xspf,
+			"asx" => PlaylistKind::Asx,
 			"m3u" | "m3u8" | "m3u_plus" => PlaylistKind::M3u,
 			_ => return None,
 		};
@@ -243,6 +245,7 @@ pub fn import_playlists(
 		let (entries, skipped) = match file.kind.or_else(|| sniff(&file.body)) {
 			Some(PlaylistKind::Pls) => parse_pls_counted(&file.body),
 			Some(PlaylistKind::Xspf) => parse_xspf_counted(&file.body),
+			Some(PlaylistKind::Asx) => parse_asx_counted(&file.body),
 			_ => parse_m3u_counted(&file.body),
 		};
 		report.skipped += skipped;

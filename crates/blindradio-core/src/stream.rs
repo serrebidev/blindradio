@@ -148,6 +148,7 @@ impl Drop for StationStream {
 			.lock()
 			.put_dip(&self.station.url, self.ring.dip_to_keep(long));
 		self.shared.alive.store(false, Ordering::Relaxed);
+		crate::receiver::left(&self.station.url);
 		// A decode thread waiting on a full ring would otherwise wait forever.
 		self.ring.close();
 		// Dropping the task's future drops the pipe sender, so the decode thread reads EOF and exits.
@@ -283,6 +284,18 @@ impl Hls {
 		}
 	}
 
+	/// A web receiver's session: chunks and titles arrive the same way.
+	fn receiver(client: reqwest::Client, page: crate::receiver::Page, station_url: String) -> Hls {
+		let (tx, audio) = crossbeam_channel::bounded(64);
+		let (title_tx, titles) = crossbeam_channel::unbounded();
+		Hls {
+			task: Some(Box::pin(crate::receiver::run(client, page, station_url, tx, title_tx))),
+			audio,
+			titles,
+			end: "No data".into(),
+		}
+	}
+
 	/// Next segment's audio; `None` once `run_hls` has ended and all it sent is taken.
 	async fn next(&mut self) -> Option<Bytes> {
 		loop {
@@ -332,7 +345,8 @@ async fn run(
 	loop {
 		let (reason, produced) = play(conn, &ctx, &station_id, &ring, &shared, &mut title).await;
 		// An ended HLS playlist (VOD) is over; reconnecting would replay it from the start.
-		if !shared.played.load(Ordering::Relaxed) || reason == ENDED {
+		// A receiver whose owner limits listening time has said no.
+		if !shared.played.load(Ordering::Relaxed) || reason == ENDED || reason == crate::receiver::OVER {
 			return shared.emit(StreamEvent::Failed(reason));
 		}
 		if produced {
@@ -403,6 +417,20 @@ async fn open_audio(ctx: &EngineCtx, url: &str) -> std::result::Result<(Conn, St
 					bitrate_kbps: None,
 				};
 				return Ok((conn, playlist_url));
+			}
+			Opened::Receiver(page) => {
+				let hint = page.hint();
+				let mut session = Hls::receiver(ctx.client.clone(), *page, url.to_owned());
+				let Some(first) = session.next().await else {
+					return Err(session.end);
+				};
+				let conn = Conn {
+					hint: Some(hint),
+					source: Source::Hls(session),
+					first,
+					bitrate_kbps: None,
+				};
+				return Ok((conn, url.to_owned()));
 			}
 		};
 	let first = if head.is_empty() {

@@ -17,6 +17,7 @@ pub mod replacement;
 pub mod schedules;
 pub mod search;
 pub mod station_info;
+pub mod tune;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -90,9 +91,9 @@ fn event_class(e: &WindowEventData) -> Option<String> {
 	key.event.event.get_event_object()?.get_class_name()
 }
 
-/// Whether the key event started in a text field.
+/// Whether the key event started in a text field, a combo box's included.
 pub(crate) fn event_in_text(e: &WindowEventData) -> bool {
-	event_class(e).is_some_and(|c| c == "wxTextCtrl")
+	event_class(e).is_some_and(|c| c == "wxTextCtrl" || c == "wxComboBox")
 }
 
 /// Whether the key event started on a station list, a tree or a slider.

@@ -48,6 +48,10 @@ pub enum Action {
 	/// Forward through them again (Alt+Right).
 	NextStation,
 	MoveToPlayingStation,
+	/// Any other station of the list shown.
+	PlayRandom,
+	/// Frequency and mode of the web receiver playing.
+	TuneReceiver,
 	/// Hide or show the station tree and its filter (Stations menu).
 	HideStations,
 	ToggleFlatPlaylist,

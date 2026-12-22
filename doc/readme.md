@@ -46,6 +46,10 @@ A station no list holds, such as an opened URL or a search result, plays without
 Focus stays on the row you were on, and until you move, commands such as Add to Favorites act
 on the playing station. Move to Playing Station then says the station is in no list.
 
+Stations > Play Random Station plays any station from the tree, or from what the Filter box
+leaves in it, other than the one playing. It has no key until you give it one in File >
+Keyboard Shortcuts.
+
 Stations > Hide Stations in the Main Window hides the station tree and its Filter box,
 leaving now playing, the playback buttons, Volume and the message line; choose it again
 to bring them back. While they are hidden, focus rests on the Play button and every
@@ -60,9 +64,11 @@ It has no shortcut of its own; give it one in File > Keyboard Shortcuts.
 
 Ctrl+F opens Search: Name, Genre, Country and Language. Every box starts on Any. Enter in the
 Name box starts the search; the results replace the list and the first result plays.
+The Name box keeps your last 10 names: Down goes through them and Enter searches again.
+Clear Recent Searches forgets them.
 
 Search combines Radio Browser, TuneIn, iHeartRadio, Icecast, SHOUTcast, Internet-Radio,
-IPRD, Radio.net, Live365, Online Radio Box and the curated networks. Genre, Country and Language filters apply to Radio
+IPRD, Radio.net, Live365, Online Radio Box, radio receivers and the curated networks. Genre, Country and Language filters apply to Radio
 Browser; Icecast also matches Genre when a Name is given. Other directories use the Name
 box. With Name empty, only Radio Browser searches the selected filters. A directory that
 fails or takes too long is skipped so the others can still return results.
@@ -81,7 +87,7 @@ BlacknWhita. Numbers are not spelled out: radio 1 does not find Radio One.
 Ctrl+G opens Browse: Directories, Networks, Collections and Custom Stations. Directories
 holds the BlindRadio Directory, Radio Browser, TuneIn, iHeartRadio, Icecast, SHOUTcast,
 Internet-Radio, IPRD, Recommended Radio Streams,
-Radio.net, Live365, Moondust, Online Radio Box and the Locus Sonus Soundmap.
+Radio.net, Live365, Moondust, Online Radio Box, the Locus Sonus Soundmap and Radio Receivers.
 The Soundmap carries live environmental audio. Credit [Locus Sonus Vitae](https://locusonus.org/)
 if you reuse its sounds. Moondust is the open station dataset from
 12moon commons (CC0), read live from its GitHub repo and filed by country; its streams are
@@ -173,6 +179,38 @@ orders by listeners, which is what Votes, Clicks and Click trend use for it. A f
 directory does not publish, or a list where every station is equal, keeps that directory's
 own order. Internet-Radio, TuneIn, iHeartRadio and Networks have no ordering.
 
+## Radio receivers
+
+Browse, Directories, Radio Receivers lists radios that people have connected to the web:
+
+- FM-DX: FM tuners, by country.
+- KiwiSDR: long wave, medium wave and shortwave, from about 0 to 30 MHz.
+- OpenWebRX: amateur radio, shortwave, FM and other bands, whatever its owner set up.
+
+Play one like any station. The title is the frequency, or on FM the station's name and radio
+text. Search finds them by name or place. You can also paste the address of a receiver's page
+into Open URL or Add Custom Station.
+
+Playback, Tune Receiver (Ctrl+Shift+T) opens while a receiver plays:
+
+- Frequency: Up and Down move one step and tune at once. Or type a frequency and press Enter.
+  It is in kHz on shortwave and in MHz on FM and above.
+- Step: how far Up and Down move. Automatic follows the band, such as 9 or 10 kHz on medium wave.
+- Mode: AM, LSB, USB, CW and others. FM-DX has none.
+- Details: the frequency, station, signal and range.
+- Add Frequency to Favorites saves a KiwiSDR or OpenWebRX receiver on the frequency it is on.
+  Playing it later opens there.
+
+An FM-DX receiver is one radio shared by everyone listening to it. Tuning it changes what they
+all hear, so look at who is on first if you can, and expect others to tune it while you listen.
+BlindRadio never tunes one unless you ask. On KiwiSDR you tune only for yourself. An OpenWebRX
+receiver lets you tune within its band, and moves everyone when its owner or a visitor
+changes that band.
+
+Receivers have few places. BlindRadio connects only to the one you play, and leaves out
+KiwiSDRs whose owners allow only their own web page. Full means every place is taken, and some
+owners limit how long you can listen.
+
 ## Favorites and recently played
 
 Ctrl+B lists Favorites as a tree: the root list plus folders you make with New Folder, such as
@@ -187,7 +225,7 @@ On the main window, Alt+1 to Alt+0 play favorites one to ten.
 Ctrl+I imports a playlist into Custom Stations as a folder named after the file; Ctrl+Shift+I
 imports it as a collection named after the file. The playlist's groups become subfolders —
 a group written as a path (News / World) becomes subfolders inside subfolders — and
-its order is kept. M3U, M3U8, M3U Plus, PLS and XSPF files are read. Local files and addresses that
+its order is kept. M3U, M3U8, M3U Plus, PLS, XSPF and ASX files are read. Local files and addresses that
 are not HTTP are counted as skipped.
 
 A whole folder of playlists imports at once. File > Import Folder of Playlists picks a folder
@@ -236,7 +274,7 @@ anywhere — handy for a quick listen or testing a stream. It still appears unde
 Played, and from there it can be favorited or added to a collection like any station.
 
 Open URL and Add Custom Station also accept station page links from radio.net, TuneIn,
-Zeno.FM, Streema (including language subdomains such as fr.streema.com), and Live Online Radio.
+Radio Garden, Zeno.FM, Streema (including language subdomains such as fr.streema.com), and Live Online Radio.
 Paste the page's address where you would put a stream URL. BlindRadio looks up the station's
 stream when you play it. Saved stations keep the page link, so a changed stream address can
 be found again. These links also work with Name Automatically. A station that is offline or

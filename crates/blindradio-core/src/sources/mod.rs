@@ -51,6 +51,7 @@ pub mod orb;
 mod played;
 pub mod radio_browser;
 pub mod radionet;
+mod receivers;
 pub mod rstreams;
 pub mod shoutcast;
 pub mod tunein;
@@ -312,6 +313,10 @@ pub struct Endpoints {
 	pub radionet: String,
 	pub live365: String,
 	pub locus: String,
+	/// Radios shared on the web: FM-DX, KiwiSDR and OpenWebRX lists.
+	pub fmdx: String,
+	pub kiwi: String,
+	pub receiverbook: String,
 	pub orb: String,
 	pub directory: String,
 	pub moondust: String,
@@ -340,6 +345,9 @@ impl Default for Endpoints {
 			radionet: "https://prod.radio-api.net".into(),
 			live365: "https://live365.com".into(),
 			locus: "https://locusonus.org".into(),
+			fmdx: "https://servers.fmdx.org/api/".into(),
+			kiwi: "https://cdn.aethersdr.com/kiwi.json".into(),
+			receiverbook: "https://www.receiverbook.de/map".into(),
 			orb: "https://onlineradiobox.com".into(),
 			directory: "https://git.serrebiradio.com/api/v1/repos/serrebi/BlindRadio-directory".into(),
 			moondust: "https://raw.githubusercontent.com/12moon-open/moondust/main".into(),
@@ -376,6 +384,7 @@ pub struct Sources {
 	radionet: radionet::RadioNet,
 	live365: live365::Live365,
 	locus: locus::Locus,
+	receivers: receivers::Receivers,
 	orb: orb::Orb,
 	played: played::Played,
 	directory: directory::Directory,
@@ -486,6 +495,7 @@ impl Sources {
 			radionet: radionet::RadioNet::new(endpoints.radionet),
 			live365: live365::Live365::new(endpoints.live365),
 			locus: locus::Locus::new(endpoints.locus),
+			receivers: receivers::Receivers::new(endpoints.fmdx, endpoints.kiwi, endpoints.receiverbook),
 			directory: directory::Directory::new(endpoints.directory),
 			moondust: moondust::Moondust::new(endpoints.moondust),
 			rstreams: rstreams::Rstreams::new(endpoints.rstreams),
@@ -541,6 +551,7 @@ impl Sources {
 			("radionet", "Radio.net"),
 			("live365", "Live365"),
 			(locus::ROOT, "Locus Sonus"),
+			(receivers::ROOT, "Radio Receivers"),
 			("orb", "Online Radio Box"),
 			("brdir", "BlindRadio Directory"),
 			("recommended", "Recommended Radio Streams"),
@@ -574,6 +585,7 @@ impl Sources {
 			"radionet" => self.radionet.children(&self.client, id).await,
 			"live365" => self.live365.children(&self.client, id, sort).await,
 			locus::ROOT => self.locus.children(&self.client, id, sort).await,
+			receivers::ROOT => self.receivers.children(&self.client, id).await,
 			"orb" => self.orb.children(&self.client, id).await,
 			"brdir" => self.directory.children(&self.client, id).await,
 			"recommended" => self.recommended.children(&self.client, id).await,
@@ -669,7 +681,7 @@ impl Sources {
 				.unwrap_or_default()
 		}
 		let name_given = !q.name.trim().is_empty();
-		let (rb, tunein, iheart, icecast, shoutcast, internet_radio, iprd, radionet, live365, orb, moondust, rstreams, locus) = tokio::join!(
+		let (rb, tunein, iheart, icecast, shoutcast, internet_radio, iprd, radionet, live365, orb, moondust, rstreams, locus, receivers) = tokio::join!(
 			async {
 				if self.on("rb") {
 					bounded(self.rb.search(&self.client, q)).await
@@ -761,6 +773,13 @@ impl Sources {
 					vec![]
 				}
 			},
+			async {
+				if name_given && self.on(receivers::ROOT) {
+					bounded(self.receivers.search(&self.client, &q.name)).await
+				} else {
+					vec![]
+				}
+			},
 		);
 		let mut seen = HashSet::new();
 		rb.into_iter()
@@ -781,6 +800,8 @@ impl Sources {
 					.nth(1)
 					.is_none_or(|slug| self.on(&format!("net/{slug}")))
 			}))
+			// Last: somebody asking for a station by name rarely wants a receiver near it.
+			.chain(receivers)
 			.filter(|s| answers(s, &q.name) && seen.insert(s.url.clone()))
 			.collect()
 	}

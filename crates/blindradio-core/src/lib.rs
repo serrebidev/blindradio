@@ -15,6 +15,7 @@ pub mod net;
 pub mod output;
 pub mod page;
 pub mod playlist;
+pub mod receiver;
 pub mod recognize;
 pub mod record;
 pub mod replacement;

@@ -19,6 +19,7 @@ enum Site {
 	Streema,
 	LiveOnline,
 	Football360,
+	RadioGarden,
 }
 
 fn page(url: &str) -> Option<(Site, String)> {
@@ -40,6 +41,8 @@ fn page(url: &str) -> Option<(Site, String)> {
 			}
 			return Some((Site::TuneIn, format!("s{id}")));
 		}
+		("radio.garden", ["listen", _, id])
+			if id.len() == 8 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') => (Site::RadioGarden, *id),
 		("zeno.fm", ["radio", slug]) => (Site::Zeno, *slug),
 		(h, ["radios", slug]) if h == "streema.com" || h.ends_with(".streema.com") => {
 			(Site::Streema, *slug)
@@ -107,11 +110,15 @@ pub(crate) fn aparat_hls(body: &str) -> Option<String> {
 		.then(|| url.into())
 }
 
-/// Reuse the same playlist endpoint and formats as the TuneIn directory.
+/// Pages whose stream address follows from their own. TuneIn: the same playlist endpoint and
+/// formats as its directory.
 pub(crate) fn tune_url(url: &str) -> Option<String> {
 	let (site, id) = page(url)?;
-	(site == Site::TuneIn)
-		.then(|| format!("https://opml.radiotime.com/Tune.ashx?id={id}&formats=mp3,aac,ogg,hls"))
+	match site {
+		Site::TuneIn => Some(format!("https://opml.radiotime.com/Tune.ashx?id={id}&formats=mp3,aac,ogg,hls")),
+		Site::RadioGarden => Some(format!("https://radio.garden/api/ara/content/listen/{id}/channel.mp3")),
+		_ => None,
+	}
 }
 
 fn radio_net(value: &Value, slug: &str) -> Vec<String> {
@@ -316,11 +323,17 @@ mod tests {
 			tune_url("https://tunein.com/radio/SerrebiRadio-s357750/?foo=bar#player").as_deref(),
 			Some("https://opml.radiotime.com/Tune.ashx?id=s357750&formats=mp3,aac,ogg,hls")
 		);
+		assert_eq!(
+			tune_url("https://radio.garden/listen/live-fm/QIfHrHjn").as_deref(),
+			Some("https://radio.garden/api/ara/content/listen/QIfHrHjn/channel.mp3")
+		);
 		for url in [
 			"https://tunein.com/radio/Name-s/",
 			"https://tunein.com/radio/Name-s12x/",
 			"https://tunein.com.evil.example/radio/Name-s123/",
 			"ftp://tunein.com/radio/Name-s123/",
+			"https://radio.garden/listen/live-fm/short",
+			"https://radio.garden/visit/colombo/QIfHrHjn",
 		] {
 			assert!(tune_url(url).is_none(), "{url}");
 		}

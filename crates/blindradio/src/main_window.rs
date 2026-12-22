@@ -286,6 +286,11 @@ pub fn dispatch(app: &Rc<RefCell<App>>, action: Action) {
 				dispatch(app, next);
 			}
 		}
+		Action::TuneReceiver => {
+			if let Some(next) = dialogs::tune::show(app) {
+				dispatch(app, next);
+			}
+		}
 		Action::ScheduledRecordings => {
 			if let Some(next) = dialogs::schedules::show(app) {
 				dispatch(app, next);

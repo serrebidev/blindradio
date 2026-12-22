@@ -394,6 +394,8 @@ pub struct Settings {
 	/// Directories and networks turned off, by browse id such as `tunein` or `net/bbc`.
 	/// Stored as what is off, so anything added later starts on.
 	pub disabled_sources: BTreeSet<String>,
+	/// Names searched for, newest first.
+	pub recent_searches: Vec<String>,
 }
 
 impl Default for Settings {
@@ -435,11 +437,25 @@ impl Default for Settings {
 			schedules: Vec::new(),
 			browse_order: BTreeMap::new(),
 			disabled_sources: BTreeSet::new(),
+			recent_searches: Vec::new(),
 		}
 	}
 }
 
 impl Settings {
+	/// Puts `name` first among the recent searches. False when nothing changed.
+	pub fn remember_search(&mut self, name: &str) -> bool {
+		const KEEP: usize = 10;
+		let name = name.trim();
+		if name.is_empty() || self.recent_searches.first().is_some_and(|n| n == name) {
+			return false;
+		}
+		self.recent_searches.retain(|n| n.to_lowercase() != name.to_lowercase());
+		self.recent_searches.insert(0, name.to_owned());
+		self.recent_searches.truncate(KEEP);
+		true
+	}
+
 	pub fn load(dir: &Path) -> Settings {
 		let mut s: Settings = store::load(&dir.join(store::SETTINGS_FILE));
 		s.volume = s.volume.clamp(0.0, MAX_VOLUME);
@@ -594,6 +610,19 @@ impl Settings {
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	#[test]
+	fn recent_searches_keep_the_newest_once() {
+		let mut s = Settings::default();
+		assert!(!s.remember_search("  "));
+		for i in 0..12 {
+			assert!(s.remember_search(&format!("Jazz {i}")));
+		}
+		assert!(s.remember_search(" jazz 5 "));
+		assert!(!s.remember_search("jazz 5"));
+		assert_eq!(s.recent_searches.len(), 10);
+		assert_eq!(s.recent_searches[..2], ["jazz 5", "Jazz 11"]);
+	}
 
 	#[test]
 	fn confirmed_repair_updates_resume_and_matching_schedules() {

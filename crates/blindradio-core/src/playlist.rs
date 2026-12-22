@@ -12,6 +12,7 @@ pub enum PlaylistKind {
 	M3u,
 	Hls,
 	Xspf,
+	Asx,
 }
 
 fn lines(body: &str) -> impl Iterator<Item = &str> {
@@ -60,7 +61,12 @@ pub fn sniff(body: &str) -> Option<PlaylistKind> {
 			use quick_xml::events::Event;
 			match xml.read_event() {
 				Ok(Event::Start(e) | Event::Empty(e)) => {
-					return (e.local_name().as_ref() == "playlist").then_some(PlaylistKind::Xspf);
+					let name = e.local_name();
+					return if name.as_ref() == "playlist" {
+						Some(PlaylistKind::Xspf)
+					} else {
+						name.as_ref().eq_ignore_ascii_case("asx").then_some(PlaylistKind::Asx)
+					};
 				}
 				Ok(Event::Decl(_) | Event::Comment(_) | Event::PI(_) | Event::Text(_)) => {}
 				_ => return None,
@@ -152,6 +158,30 @@ pub fn parse_xspf(body: &str) -> Vec<PlaylistEntry> {
 	}).collect()
 }
 
+/// Windows Media's playlist. Read as HTML: tags come in any case, and addresses in it rarely
+/// escape their `&`.
+pub fn parse_asx(body: &str) -> Vec<PlaylistEntry> {
+	let selector = |css| scraper::Selector::parse(css).expect("valid selector");
+	let (entry, refs, title) = (selector("entry"), selector("ref"), selector("title"));
+	let page = scraper::Html::parse_document(body);
+	page.select(&entry).flat_map(|e| {
+		let title = e.select(&title).next()
+			.and_then(|t| crate::station::known(&t.text().collect::<String>()));
+		e.select(&refs)
+			.filter_map(|r| crate::station::known(r.value().attr("href")?))
+			.map(|url| PlaylistEntry { url, title: title.clone(), group: None })
+			.collect::<Vec<_>>()
+	}).collect()
+}
+
+pub fn parse_asx_counted(body: &str) -> (Vec<PlaylistEntry>, usize) {
+	let mut all = parse_asx(body);
+	let total = all.len();
+	all.retain(|entry| is_url(&entry.url));
+	let skipped = total - all.len();
+	(all, skipped)
+}
+
 pub fn parse_xspf_counted(body: &str) -> (Vec<PlaylistEntry>, usize) {
 	let mut all = parse_xspf(body);
 	let total = all.len();
@@ -215,6 +245,19 @@ pub fn parse_m3u_counted(body: &str) -> (Vec<PlaylistEntry>, usize) {
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	#[test]
+	fn asx_reads_loose_markup() {
+		let body = r#"<ASX version="3.0"><Title>All</Title>
+			<Entry><Title>One & Two</Title><Ref HREF="http://a.example/x?a=1&b=2" /></Entry>
+			<entry><ref href="mms://old.example/b"/><ref href="http://b.example/c"/></entry></ASX>"#;
+		assert_eq!(sniff(body), Some(PlaylistKind::Asx));
+		let (rows, skipped) = parse_asx_counted(body);
+		assert_eq!(skipped, 1);
+		assert_eq!(rows[0].title.as_deref(), Some("One & Two"));
+		assert_eq!(rows.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(),
+			["http://a.example/x?a=1&b=2", "http://b.example/c"]);
+	}
 
 	#[test]
 	fn sniff_detects_each_kind() {

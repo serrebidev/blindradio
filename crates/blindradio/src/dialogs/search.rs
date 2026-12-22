@@ -57,7 +57,12 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let sizer = BoxSizer::builder(Orientation::Vertical).build();
 	// Each label is created just before the control it names.
 	row(&s::name(), &sizer);
-	let name = TextCtrl::builder(&dialog).build();
+	// Down in the box goes through the recent searches.
+	let name = ComboBox::builder(&dialog).build();
+	let fill_recent = move |names: &[String]| {
+		name.set_items(&names.iter().map(String::as_str).collect::<Vec<_>>());
+	};
+	fill_recent(&app.borrow().settings.recent_searches);
 	sizer.add(&name, 0, SizerFlag::Expand | SizerFlag::All, 5);
 	row(&s::genre(), &sizer);
 	let genre = ComboBox::builder(&dialog).build();
@@ -86,12 +91,17 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let favorite = Button::builder(&dialog)
 		.with_label(&s::add_to_favorites())
 		.build();
+	let forget = Button::builder(&dialog)
+		.with_label(&s::clear_recent_searches())
+		.build();
+	forget.enable(!app.borrow().settings.recent_searches.is_empty());
 	let close = Button::builder(&dialog)
 		.with_id(ID_CANCEL)
 		.with_label(&s::close())
 		.build();
 	let buttons = BoxSizer::builder(Orientation::Horizontal).build();
 	buttons.add(&favorite, 0, SizerFlag::All, 5);
+	buttons.add(&forget, 0, SizerFlag::All, 5);
 	buttons.add(&close, 0, SizerFlag::All, 5);
 	sizer.add_sizer(&buttons, 0, SizerFlag::All, 0);
 	dialog.set_sizer(sizer, true);
@@ -137,6 +147,13 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		generation.set(generation.get() + 1);
 		let (mine, generation, list) = (generation.get(), generation.clone(), list.clone());
 		let mut app = a.borrow_mut();
+		if app.settings.remember_search(&q.name) {
+			app.save_settings();
+			fill_recent(&app.settings.recent_searches);
+			// Filling the list empties the box.
+			name.change_value(&q.name);
+			forget.enable(true);
+		}
 		app.say(&s::searching());
 		let sources = app.sources.clone();
 		app.bridge.spawn(
@@ -157,6 +174,20 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 				favorite.set_label(&favorite_label_of(app, &list));
 			},
 		);
+	});
+
+	let a = app.clone();
+	forget.on_click(move |_| {
+		let mut app = a.borrow_mut();
+		app.settings.recent_searches.clear();
+		app.save_settings();
+		let typed = name.get_value();
+		fill_recent(&[]);
+		name.change_value(&typed);
+		// A disabled button cannot keep the focus.
+		name.set_focus();
+		forget.enable(false);
+		app.say(&s::recent_searches_cleared());
 	});
 
 	let (a, me) = (app.clone(), results.clone());
