@@ -745,7 +745,7 @@ fn kiwi_sound(message: &[u8]) -> Option<(Vec<u8>, i32)> {
 	let signal = f64::from(u16::from_be_bytes([message[8], message[9]])) / 10.0 - 127.0;
 	let copies = if flags & STEREO != 0 { 1 } else { 2 };
 	let mut out = Vec::with_capacity(samples.len() * copies);
-	for s in samples.chunks_exact(2) {
+	for s in samples.as_chunks::<2>().0 {
 		let s = if flags & LITTLE_ENDIAN != 0 { [s[0], s[1]] } else { [s[1], s[0]] };
 		for _ in 0..copies {
 			out.extend(s);
@@ -1082,7 +1082,7 @@ async fn open_web_rx(
 					let samples = if band.adpcm == Some(true) {
 						codec.decode(&bytes[1..])
 					} else {
-						bytes[1..].chunks_exact(2).map(|s| i16::from_le_bytes([s[0], s[1]])).collect()
+						bytes[1..].as_chunks::<2>().0.iter().map(|s| i16::from_le_bytes(*s)).collect()
 					};
 					heard = Instant::now();
 					let sound: Vec<u8> = samples.into_iter()
