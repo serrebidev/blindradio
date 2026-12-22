@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.37
+
+- Locus Sonus opens again in Browse, and its microphones are back in Search. The site changed its list.
+
 ## 0.3.36
 
 - Radio Receivers is new in Browse and Search: over 1,500 radios that people share on the web. FM-DX has FM tuners by country, KiwiSDR has shortwave, medium wave and long wave, and OpenWebRX has many bands. They play, record and go into Favorites like any station. The address of any such receiver works in Open URL and Add Custom Station too.

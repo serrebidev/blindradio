@@ -78,7 +78,7 @@ async fn locus_sonus_browse_and_search_use_the_same_public_catalogue() {
 	let (server, sources) = sources(vec![json(
 		"/soundmap/list/active/json/name",
 		r#"[
-			{"id":"10","name":"Harbor — hydrophone","url":"https://feeds.example/harbor.ogg","ext":"ogg","city":"Vancouver","country":"Canada"},
+			{"id":10,"name":"Harbor — hydrophone","url":"https://feeds.example/harbor.ogg","ext":"ogg","city":"Vancouver","country":"Canada"},
 			{"id":"11","name":"Duplicate","url":"https://feeds.example/harbor.ogg","ext":"ogg"},
 			{"id":"12","name":"Local address","url":"http://127.0.0.1/live.mp3","ext":"mp3"},
 			{"id":"13","name":"Unsupported","url":"https://feeds.example/video.webm","ext":"webm"},

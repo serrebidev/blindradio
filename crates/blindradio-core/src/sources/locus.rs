@@ -6,6 +6,7 @@ use crate::net::get_json;
 use crate::station::{Details, Source, Station};
 use reqwest::{Client, Url};
 use serde::Deserialize;
+use serde_json::Value;
 use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -23,7 +24,8 @@ pub(super) struct Locus {
 
 #[derive(Deserialize)]
 struct Microphone {
-	id: Option<String>,
+	/// The site has sent this as text and as a number.
+	id: Option<Value>,
 	name: Option<String>,
 	url: Option<String>,
 	ext: Option<String>,
@@ -36,7 +38,10 @@ fn text(value: Option<String>) -> Option<String> {
 }
 
 fn station(row: Microphone) -> Option<Station> {
-	let id = text(row.id)?;
+	let id = match row.id? {
+		Value::Number(id) => id.to_string(),
+		id => crate::station::known(id.as_str()?)?,
+	};
 	let name = text(row.name)?;
 	let mut url = Url::parse(&text(row.url)?).ok()?;
 	if !matches!(url.scheme(), "http" | "https")
