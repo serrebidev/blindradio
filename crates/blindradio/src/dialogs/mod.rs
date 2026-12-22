@@ -53,6 +53,7 @@ fn opens_window(a: &Action) -> bool {
 			| Action::NewCustomStation
 			| Action::DetectStreams
 			| Action::SongHistory
+			| Action::TuneReceiver
 			| Action::Equalizer
 			| Action::GlobalHotkeys
 			| Action::KeyboardShortcuts
@@ -310,6 +311,10 @@ mod tests {
 		assert_eq!(
 			route(&own, key('B'), true, false, false),
 			Route::Switch(Action::OpenFavorites)
+		);
+		assert_eq!(
+			route(&own, key('T'), true, false, true),
+			Route::Switch(Action::TuneReceiver)
 		);
 		assert_eq!(route(&own, WXK_ESCAPE, false, false, false), Route::Close);
 	}
