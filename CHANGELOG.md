@@ -16,6 +16,7 @@ taken from this file by the release workflow.
 - FM steps in the Americas go from channel to channel, such as 98.5 to 98.7.
 - FM-DX stations are named by their transmitter and its city when the receiver knows them, so weak signals no longer give garbled names.
 - Where a receiver's owner does not let listeners tune, Tune Receiver says the frequency, station and signal.
+- While a receiver is still connecting or does not let you in, Tune Receiver says so. Before, it said that no receiver was playing.
 - A frequency can be typed with its unit, such as 98.5 MHz or 981 kHz.
 - Radio Receivers in Browse says what each kind is for: FM Radio (FM-DX), Shortwave (KiwiSDR) and Many Bands (OpenWebRX). Receiver names no longer hold rows of flags and other pictures, and are found by typing their first letter.
 - Automatic steps on a KiwiSDR follow the channels its owner has set for each band.
