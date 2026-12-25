@@ -22,13 +22,14 @@ pub struct Network {
 
 /// Networks browse by language: `net/en` and so on. A network's own folder stays `net/<slug>`,
 /// so saved Sources switches keep working.
-pub const LANGUAGES: [(&str, &str); 8] = [
+pub const LANGUAGES: [(&str, &str); 9] = [
 	("zh", "Chinese"),
 	("en", "English"),
 	("et", "Estonian"),
 	("fr", "French"),
 	("ja", "Japanese"),
 	("pl", "Polish"),
+	("ro", "Romanian"),
 	("ru", "Russian"),
 	("es", "Spanish"),
 ];

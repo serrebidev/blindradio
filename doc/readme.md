@@ -162,14 +162,14 @@ offers one folder per genre, with its sub-genres inside. Online Radio Box offers
 one folder per region of the world, with that region's countries inside. Radio
 Browser offers By Genre, By Country, By Language, By State and Top Stations. A listed station may be offline or unavailable in your region.
 
-Networks is sorted by language: Chinese, English, Estonian, French, Japanese, Polish, Russian and Spanish. English holds the English-language
+Networks is sorted by language: Chinese, English, Estonian, French, Japanese, Polish, Romanian, Russian and Spanish. English holds the English-language
 broadcasters and internet networks, among them BBC, NPR, CBC, ABC Australia, RTÉ, RNZ, KCRW, WNYC,
 181.fm, .977, Big R Radio, 1.FM, Global, Heart, Smooth, LBC, Virgin Radio UK, Triple M, NZME, SABC,
 K-LOVE, Pacifica, Nightride FM, Power Hitz, WHFF, Radio Paradise, NTS and WFMU, and the services for
 blind listeners: ACB Media, Mushroom FM, Vision Australia Radio, The Global Voice, Radio Udaan,
 Treehouse Radio, Dodge Radio, 2020 The Beacon, AMI Audio, RNIB Connect Radio, NFBRN, WRBH and
 Double Tap Live. It also holds BFBS, Nation Radio, CBN Radio, UrbanRadio.com, World Radio Network and
-WWCR. French holds Radio France, Spanish RNE, Chinese RTHK, Estonian ERR and Japanese J1 Radio. Russian holds Radio Record. Polish holds Polska (rstreams.ovh), the licensed Polish
+WWCR. French holds Radio France and Radio-Canada, Romanian holds Radio România, Spanish RNE, Chinese RTHK, Estonian ERR and Japanese J1 Radio. Russian holds Radio Record. Polish holds Polska (rstreams.ovh), the licensed Polish
 stations on air, grouped as their author groups them: Akademickie, Lokalne, Ogólnopolskie,
 Radio publiczne, Lokalne stacje radia publicznego and Wyznaniowe. Its list is one file its author
 updates every month or two. BlindRadio keeps a copy and downloads the file again only when it

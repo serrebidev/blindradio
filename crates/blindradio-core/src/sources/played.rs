@@ -84,6 +84,8 @@ fn radio_paradise_channel(mount: &str) -> Option<u32> {
 		"rock" => 2,
 		"global" => 3,
 		"beyond" => 5,
+		"velvet" => 9,
+		"parasoul" => 13,
 		"serenity" => 42,
 		"radio2050" => 2050,
 		_ => return None,
@@ -533,6 +535,10 @@ mod tests {
 			(
 				"https://stream.radioparadise.com/radio2050-128",
 				Some(Provider::RadioParadise(2050)),
+			),
+			(
+				"https://stream.radioparadise.com/velvet-320",
+				Some(Provider::RadioParadise(9)),
 			),
 			("https://stream.radioparadise.com/kfat-128", None),
 			("https://example.com/listen/live", None),

@@ -11,9 +11,9 @@ Serenity, Radio 2050, and KFAT. Its
 [page data](https://vsh-sdata.radioparadise.com/api/pages?filters[url][$eq]=/listen/stream-links&populate=deep)
 contains the exact endpoint names and codec options in `channelData`.
 
-Selected the published default AAC streams: `aac-128`, `mellow-128`, `rock-128`,
-`global-128`, `beyond-128`, `serenity`, `radio2050-128`, and `kfat-128` under
-`https://stream.radioparadise.com/`. Serenity is AAC+ 64k; the others are AAC 128k.
+Selected the AAC 320k streams: `aac-320`, `mellow-320`, `rock-320`, `global-320`,
+`beyond-320`, `radio2050-320`, `kfat-320`, `velvet-320` and `parasoul-320` under
+`https://stream.radioparadise.com/`. `serenity` is AAC+ 64k, its only size besides FLAC.
 Sanctuary is not in the picker data, but `stream.radioparadise.com/status.xsl` lists `/sanctuary`
 (AAC 64k), so it is carried.
 
@@ -71,8 +71,8 @@ so they match the site. MP3 128k.
 ## Radio Swiss, KEXP and WFUV
 
 - Radio Swiss Jazz, Classic and Pop: `stream.srg-ssr.ch/m/<rsj|rsc_de|rsp>/mp3_128`.
-- KEXP: `kexp.streamguys1.com/kexp160.aac` (the MP3 address answered 502 on 2026-12-24).
-- WFUV: `wfuv-onair.streamguys.org/onair-hi`.
+- KEXP: `kexp.streamguys1.com/kexp320.mp3`. `kexp160.aac` works too.
+- WFUV: `onair.wfuv.org/onair-hi`. The `streamguys.org` address no longer answers.
 
 KCRW's published stream refused the request at check time, so it was not added.
 
@@ -237,6 +237,24 @@ answers `If-None-Match`). It keeps one short line per playable station in memory
 `moondust.tsv.gz`, and asks for a newer archive after 24 hours, when Search opens.
 The dataset states its streams are not playback-checked; records with no known
 country (the planned XX shard) are not published yet and not browsed.
+
+## Network quality check (2026-12-25)
+
+Every network station was measured. Better addresses, for the next check:
+
+- BBC: `-audio%3d320000.norewind.m3u8` works outside the UK on the `ww` path.
+- ERR: `<id>korge.mp3` is 320k, `<id>.mp3` 128k.
+- Nation Radio: `<id>dab.mp3` or `<id>_320_mp3` is 320k where it exists.
+- ARN Australia: StreamTheWorld `ARN_<id>.mp3` is 128k, its own `au_00x_icy` 48k.
+- RNZ: `National_aac128` and `Concert_aac128`, with the capital letter.
+- RTHK: Akamai HLS is 64k, `stm1.rthk.hk` 32k.
+- ABC Australia: music stations are 192k, talk and local ones 96k at most.
+- Triple M's country stations have only 32k; a `_128` address answers with the same 32k.
+- LBC, NZME, 181.fm, Big R and Power Hitz have nothing better.
+- Radio Romania: `stream2.srr.ro`, ports 8002 to 8392, first number of each ten plus 2.
+
+ffprobe cannot open ABC's playlists, but the stations play. Triple M's owner also has about 140
+LiSTNR channels, mostly 64k; they are not Triple M and are left out.
 
 ## Not added
 

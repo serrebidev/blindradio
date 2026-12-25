@@ -6,80 +6,80 @@
       {
         "slug": "radio-1",
         "name": "Radio 1",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_01505109/live/ww/bbc_radio_one/bbc_radio_one.isml/bbc_radio_one-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_01505109/live/ww/bbc_radio_one/bbc_radio_one.isml/bbc_radio_one-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-1-dance",
         "name": "Radio 1 Dance",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_62063831/live/ww/bbc_radio_one_dance/bbc_radio_one_dance.isml/bbc_radio_one_dance-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_62063831/live/ww/bbc_radio_one_dance/bbc_radio_one_dance.isml/bbc_radio_one_dance-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-1-anthems",
         "name": "Radio 1 Anthems",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_11351741/live/ww/bbc_radio_one_anthems/bbc_radio_one_anthems.isml/bbc_radio_one_anthems-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_11351741/live/ww/bbc_radio_one_anthems/bbc_radio_one_anthems.isml/bbc_radio_one_anthems-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "1xtra",
         "name": "1Xtra",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_92079267/live/ww/bbc_1xtra/bbc_1xtra.isml/bbc_1xtra-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_92079267/live/ww/bbc_1xtra/bbc_1xtra.isml/bbc_1xtra-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-2",
         "name": "Radio 2",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_74208725/live/ww/bbc_radio_two/bbc_radio_two.isml/bbc_radio_two-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_74208725/live/ww/bbc_radio_two/bbc_radio_two.isml/bbc_radio_two-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-3",
         "name": "Radio 3",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_23461179/live/ww/bbc_radio_three/bbc_radio_three.isml/bbc_radio_three-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_23461179/live/ww/bbc_radio_three/bbc_radio_three.isml/bbc_radio_three-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-3-unwind",
         "name": "Radio 3 Unwind",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_30624046/live/ww/bbc_radio_three_unwind/bbc_radio_three_unwind.isml/bbc_radio_three_unwind-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_30624046/live/ww/bbc_radio_three_unwind/bbc_radio_three_unwind.isml/bbc_radio_three_unwind-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-4",
         "name": "Radio 4",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_55057080/live/ww/bbc_radio_fourfm/bbc_radio_fourfm.isml/bbc_radio_fourfm-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_55057080/live/ww/bbc_radio_fourfm/bbc_radio_fourfm.isml/bbc_radio_fourfm-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-4-extra",
         "name": "Radio 4 Extra",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_26173715/live/ww/bbc_radio_four_extra/bbc_radio_four_extra.isml/bbc_radio_four_extra-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_26173715/live/ww/bbc_radio_four_extra/bbc_radio_four_extra.isml/bbc_radio_four_extra-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-5-live",
         "name": "Radio 5 Live",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_89021708/live/ww/bbc_radio_five_live/bbc_radio_five_live.isml/bbc_radio_five_live-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_89021708/live/ww/bbc_radio_five_live/bbc_radio_five_live.isml/bbc_radio_five_live-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "6-music",
         "name": "6 Music",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_81827798/live/ww/bbc_6music/bbc_6music.isml/bbc_6music-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_81827798/live/ww/bbc_6music/bbc_6music.isml/bbc_6music-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "asian-network",
         "name": "Asian Network",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_22108647/live/ww/bbc_asian_network/bbc_asian_network.isml/bbc_asian_network-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_22108647/live/ww/bbc_asian_network/bbc_asian_network.isml/bbc_asian_network-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "world-service",
         "name": "World Service",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_87948813/live/ww/bbc_world_service/bbc_world_service.isml/bbc_world_service-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_87948813/live/ww/bbc_world_service/bbc_world_service.isml/bbc_world_service-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "world-service-mp3",
@@ -96,308 +96,320 @@
       {
         "slug": "radio-scotland",
         "name": "Radio Scotland",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_43322914/live/ww/bbc_radio_scotland_fm/bbc_radio_scotland_fm.isml/bbc_radio_scotland_fm-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_43322914/live/ww/bbc_radio_scotland_fm/bbc_radio_scotland_fm.isml/bbc_radio_scotland_fm-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-scotland-extra",
         "name": "Radio Scotland Extra",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_59378121/live/ww/bbc_radio_scotland_mw/bbc_radio_scotland_mw.isml/bbc_radio_scotland_mw-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_59378121/live/ww/bbc_radio_scotland_mw/bbc_radio_scotland_mw.isml/bbc_radio_scotland_mw-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-nan-gaidheal",
         "name": "Radio nan Gàidheal",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_01935182/live/ww/bbc_radio_nan_gaidheal/bbc_radio_nan_gaidheal.isml/bbc_radio_nan_gaidheal-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_01935182/live/ww/bbc_radio_nan_gaidheal/bbc_radio_nan_gaidheal.isml/bbc_radio_nan_gaidheal-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-orkney",
         "name": "Radio Orkney",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_50082558/live/ww/bbc_radio_orkney/bbc_radio_orkney.isml/bbc_radio_orkney-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_50082558/live/ww/bbc_radio_orkney/bbc_radio_orkney.isml/bbc_radio_orkney-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-shetland",
         "name": "Radio Shetland",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_23386112/live/ww/bbc_radio_shetland/bbc_radio_shetland.isml/bbc_radio_shetland-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_23386112/live/ww/bbc_radio_shetland/bbc_radio_shetland.isml/bbc_radio_shetland-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-wales",
         "name": "Radio Wales",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_97517794/live/ww/bbc_radio_wales_fm/bbc_radio_wales_fm.isml/bbc_radio_wales_fm-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_97517794/live/ww/bbc_radio_wales_fm/bbc_radio_wales_fm.isml/bbc_radio_wales_fm-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-cymru",
         "name": "Radio Cymru",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_24792333/live/ww/bbc_radio_cymru/bbc_radio_cymru.isml/bbc_radio_cymru-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_24792333/live/ww/bbc_radio_cymru/bbc_radio_cymru.isml/bbc_radio_cymru-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-cymru-2",
         "name": "Radio Cymru 2",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_98610936/live/ww/bbc_radio_cymru_2/bbc_radio_cymru_2.isml/bbc_radio_cymru_2-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_98610936/live/ww/bbc_radio_cymru_2/bbc_radio_cymru_2.isml/bbc_radio_cymru_2-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-ulster",
         "name": "Radio Ulster",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_31244774/live/ww/bbc_radio_ulster/bbc_radio_ulster.isml/bbc_radio_ulster-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_31244774/live/ww/bbc_radio_ulster/bbc_radio_ulster.isml/bbc_radio_ulster-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-foyle",
         "name": "Radio Foyle",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_43178797/live/ww/bbc_radio_foyle/bbc_radio_foyle.isml/bbc_radio_foyle-audio%3d128000.norewind.m3u8",
-        "info": "AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_43178797/live/ww/bbc_radio_foyle/bbc_radio_foyle.isml/bbc_radio_foyle-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-berkshire",
         "name": "Radio Berkshire",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_64162474/live/ww/bbc_radio_berkshire/bbc_radio_berkshire.isml/bbc_radio_berkshire-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_64162474/live/ww/bbc_radio_berkshire/bbc_radio_berkshire.isml/bbc_radio_berkshire-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-bristol",
         "name": "Radio Bristol",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_41858929/live/ww/bbc_radio_bristol/bbc_radio_bristol.isml/bbc_radio_bristol-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_41858929/live/ww/bbc_radio_bristol/bbc_radio_bristol.isml/bbc_radio_bristol-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-cambridgeshire",
         "name": "Radio Cambridgeshire",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_21074581/live/ww/bbc_radio_cambridge/bbc_radio_cambridge.isml/bbc_radio_cambridge-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_21074581/live/ww/bbc_radio_cambridge/bbc_radio_cambridge.isml/bbc_radio_cambridge-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-cornwall",
         "name": "Radio Cornwall",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_72477894/live/ww/bbc_radio_cornwall/bbc_radio_cornwall.isml/bbc_radio_cornwall-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_72477894/live/ww/bbc_radio_cornwall/bbc_radio_cornwall.isml/bbc_radio_cornwall-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "cwr-coventry-and-warwickshire",
         "name": "CWR (Coventry and Warwickshire)",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_79805333/live/ww/bbc_radio_coventry_warwickshire/bbc_radio_coventry_warwickshire.isml/bbc_radio_coventry_warwickshire-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_79805333/live/ww/bbc_radio_coventry_warwickshire/bbc_radio_coventry_warwickshire.isml/bbc_radio_coventry_warwickshire-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-cumbria",
         "name": "Radio Cumbria",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_85294020/live/ww/bbc_radio_cumbria/bbc_radio_cumbria.isml/bbc_radio_cumbria-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_85294020/live/ww/bbc_radio_cumbria/bbc_radio_cumbria.isml/bbc_radio_cumbria-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-derby",
         "name": "Radio Derby",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_63732303/live/ww/bbc_radio_derby/bbc_radio_derby.isml/bbc_radio_derby-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_63732303/live/ww/bbc_radio_derby/bbc_radio_derby.isml/bbc_radio_derby-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-devon",
         "name": "Radio Devon",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_08856933/live/ww/bbc_radio_devon/bbc_radio_devon.isml/bbc_radio_devon-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_08856933/live/ww/bbc_radio_devon/bbc_radio_devon.isml/bbc_radio_devon-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "essex",
         "name": "Essex",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_23657270/live/ww/bbc_radio_essex/bbc_radio_essex.isml/bbc_radio_essex-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_23657270/live/ww/bbc_radio_essex/bbc_radio_essex.isml/bbc_radio_essex-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-gloucestershire",
         "name": "Radio Gloucestershire",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_74607547/live/ww/bbc_radio_gloucestershire/bbc_radio_gloucestershire.isml/bbc_radio_gloucestershire-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_74607547/live/ww/bbc_radio_gloucestershire/bbc_radio_gloucestershire.isml/bbc_radio_gloucestershire-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-guernsey",
         "name": "Radio Guernsey",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_65313722/live/ww/bbc_radio_guernsey/bbc_radio_guernsey.isml/bbc_radio_guernsey-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_65313722/live/ww/bbc_radio_guernsey/bbc_radio_guernsey.isml/bbc_radio_guernsey-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "hereford-and-worcester",
         "name": "Hereford and Worcester",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_80112859/live/ww/bbc_radio_hereford_worcester/bbc_radio_hereford_worcester.isml/bbc_radio_hereford_worcester-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_80112859/live/ww/bbc_radio_hereford_worcester/bbc_radio_hereford_worcester.isml/bbc_radio_hereford_worcester-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-humberside",
         "name": "Radio Humberside",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_43379345/live/ww/bbc_radio_humberside/bbc_radio_humberside.isml/bbc_radio_humberside-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_43379345/live/ww/bbc_radio_humberside/bbc_radio_humberside.isml/bbc_radio_humberside-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-jersey",
         "name": "Radio Jersey",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_14000630/live/ww/bbc_radio_jersey/bbc_radio_jersey.isml/bbc_radio_jersey-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_14000630/live/ww/bbc_radio_jersey/bbc_radio_jersey.isml/bbc_radio_jersey-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-kent",
         "name": "Radio Kent",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_17754185/live/ww/bbc_radio_kent/bbc_radio_kent.isml/bbc_radio_kent-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_17754185/live/ww/bbc_radio_kent/bbc_radio_kent.isml/bbc_radio_kent-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-lancashire",
         "name": "Radio Lancashire",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_98146551/live/ww/bbc_radio_lancashire/bbc_radio_lancashire.isml/bbc_radio_lancashire-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_98146551/live/ww/bbc_radio_lancashire/bbc_radio_lancashire.isml/bbc_radio_lancashire-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-leeds",
         "name": "Radio Leeds",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_50115440/live/ww/bbc_radio_leeds/bbc_radio_leeds.isml/bbc_radio_leeds-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_50115440/live/ww/bbc_radio_leeds/bbc_radio_leeds.isml/bbc_radio_leeds-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-leicester",
         "name": "Radio Leicester",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_04542919/live/ww/bbc_radio_leicester/bbc_radio_leicester.isml/bbc_radio_leicester-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_04542919/live/ww/bbc_radio_leicester/bbc_radio_leicester.isml/bbc_radio_leicester-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-lincolnshire",
         "name": "Radio Lincolnshire",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_77667780/live/ww/bbc_radio_lincolnshire/bbc_radio_lincolnshire.isml/bbc_radio_lincolnshire-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_77667780/live/ww/bbc_radio_lincolnshire/bbc_radio_lincolnshire.isml/bbc_radio_lincolnshire-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-london",
         "name": "Radio London",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_98137350/live/ww/bbc_london/bbc_london.isml/bbc_london-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_98137350/live/ww/bbc_london/bbc_london.isml/bbc_london-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-manchester",
         "name": "Radio Manchester",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_25317916/live/ww/bbc_radio_manchester/bbc_radio_manchester.isml/bbc_radio_manchester-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_25317916/live/ww/bbc_radio_manchester/bbc_radio_manchester.isml/bbc_radio_manchester-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-merseyside",
         "name": "Radio Merseyside",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_46699767/live/ww/bbc_radio_merseyside/bbc_radio_merseyside.isml/bbc_radio_merseyside-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_46699767/live/ww/bbc_radio_merseyside/bbc_radio_merseyside.isml/bbc_radio_merseyside-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-newcastle",
         "name": "Radio Newcastle",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_46887953/live/ww/bbc_radio_newcastle/bbc_radio_newcastle.isml/bbc_radio_newcastle-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_46887953/live/ww/bbc_radio_newcastle/bbc_radio_newcastle.isml/bbc_radio_newcastle-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-norfolk",
         "name": "Radio Norfolk",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_61510571/live/ww/bbc_radio_norfolk/bbc_radio_norfolk.isml/bbc_radio_norfolk-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_61510571/live/ww/bbc_radio_norfolk/bbc_radio_norfolk.isml/bbc_radio_norfolk-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-northampton",
         "name": "Radio Northampton",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_73827654/live/ww/bbc_radio_northampton/bbc_radio_northampton.isml/bbc_radio_northampton-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_73827654/live/ww/bbc_radio_northampton/bbc_radio_northampton.isml/bbc_radio_northampton-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-nottingham",
         "name": "Radio Nottingham",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_96088503/live/ww/bbc_radio_nottingham/bbc_radio_nottingham.isml/bbc_radio_nottingham-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_96088503/live/ww/bbc_radio_nottingham/bbc_radio_nottingham.isml/bbc_radio_nottingham-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-oxford",
         "name": "Radio Oxford",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_19212690/live/ww/bbc_radio_oxford/bbc_radio_oxford.isml/bbc_radio_oxford-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_19212690/live/ww/bbc_radio_oxford/bbc_radio_oxford.isml/bbc_radio_oxford-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-sheffield",
         "name": "Radio Sheffield",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_19967704/live/ww/bbc_radio_sheffield/bbc_radio_sheffield.isml/bbc_radio_sheffield-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_19967704/live/ww/bbc_radio_sheffield/bbc_radio_sheffield.isml/bbc_radio_sheffield-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-shropshire",
         "name": "Radio Shropshire",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_83478576/live/ww/bbc_radio_shropshire/bbc_radio_shropshire.isml/bbc_radio_shropshire-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_83478576/live/ww/bbc_radio_shropshire/bbc_radio_shropshire.isml/bbc_radio_shropshire-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-solent",
         "name": "Radio Solent",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_11685351/live/ww/bbc_radio_solent/bbc_radio_solent.isml/bbc_radio_solent-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_11685351/live/ww/bbc_radio_solent/bbc_radio_solent.isml/bbc_radio_solent-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-solent-west-dorset",
         "name": "Radio Solent West Dorset",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_48517520/live/ww/bbc_radio_solent_west_dorset/bbc_radio_solent_west_dorset.isml/bbc_radio_solent_west_dorset-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_48517520/live/ww/bbc_radio_solent_west_dorset/bbc_radio_solent_west_dorset.isml/bbc_radio_solent_west_dorset-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-somerset",
         "name": "Radio Somerset",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_00727706/live/ww/bbc_radio_somerset_sound/bbc_radio_somerset_sound.isml/bbc_radio_somerset_sound-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_00727706/live/ww/bbc_radio_somerset_sound/bbc_radio_somerset_sound.isml/bbc_radio_somerset_sound-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-stoke",
         "name": "Radio Stoke",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_34849862/live/ww/bbc_radio_stoke/bbc_radio_stoke.isml/bbc_radio_stoke-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_34849862/live/ww/bbc_radio_stoke/bbc_radio_stoke.isml/bbc_radio_stoke-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-suffolk",
         "name": "Radio Suffolk",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_18067288/live/ww/bbc_radio_suffolk/bbc_radio_suffolk.isml/bbc_radio_suffolk-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_18067288/live/ww/bbc_radio_suffolk/bbc_radio_suffolk.isml/bbc_radio_suffolk-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-surrey",
         "name": "Radio Surrey",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_27374427/live/ww/bbc_radio_surrey/bbc_radio_surrey.isml/bbc_radio_surrey-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_27374427/live/ww/bbc_radio_surrey/bbc_radio_surrey.isml/bbc_radio_surrey-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-sussex",
         "name": "Radio Sussex",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_76643803/live/ww/bbc_radio_sussex/bbc_radio_sussex.isml/bbc_radio_sussex-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_76643803/live/ww/bbc_radio_sussex/bbc_radio_sussex.isml/bbc_radio_sussex-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-tees",
         "name": "Radio Tees",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_08918172/live/ww/bbc_tees/bbc_tees.isml/bbc_tees-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_08918172/live/ww/bbc_tees/bbc_tees.isml/bbc_tees-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "three-counties-radio",
         "name": "Three Counties Radio",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_69997923/live/ww/bbc_three_counties_radio/bbc_three_counties_radio.isml/bbc_three_counties_radio-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_69997923/live/ww/bbc_three_counties_radio/bbc_three_counties_radio.isml/bbc_three_counties_radio-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-wiltshire",
         "name": "Radio Wiltshire",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_44240917/live/ww/bbc_radio_wiltshire/bbc_radio_wiltshire.isml/bbc_radio_wiltshire-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_44240917/live/ww/bbc_radio_wiltshire/bbc_radio_wiltshire.isml/bbc_radio_wiltshire-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-wm",
         "name": "Radio WM",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_05353924/live/ww/bbc_wm/bbc_wm.isml/bbc_wm-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_05353924/live/ww/bbc_wm/bbc_wm.isml/bbc_wm-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       },
       {
         "slug": "radio-york",
         "name": "Radio York",
-        "url": "http://as-hls-ww-live.akamaized.net/pool_90848428/live/ww/bbc_radio_york/bbc_radio_york.isml/bbc_radio_york-audio%3d128000.norewind.m3u8",
-        "info": "Local, AAC 128k"
+        "url": "http://as-hls-ww-live.akamaized.net/pool_90848428/live/ww/bbc_radio_york/bbc_radio_york.isml/bbc_radio_york-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "live-news",
+        "name": "Live News",
+        "url": "http://as-hls-ww-live.akamaized.net/pool_53367543/live/ww/bbc_sounds_news/bbc_sounds_news.isml/bbc_sounds_news-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "world-service-europe",
+        "name": "World Service Europe",
+        "url": "http://as-hls-ww-live.akamaized.net/pool_86406537/live/ww/bbc_world_service_europe/bbc_world_service_europe.isml/bbc_world_service_europe-audio%3d320000.norewind.m3u8",
+        "info": "AAC 320k"
       }
     ]
   },
@@ -438,8 +450,8 @@
       {
         "slug": "gbh-89-7",
         "name": "GBH 89.7",
-        "url": "https://wgbh-live.streamguys1.com/wgbh.mp3",
-        "info": "Boston, MP3 128k"
+        "url": "https://wgbh-live.streamguys1.com/wgbh-256aac",
+        "info": "Boston, AAC 256k"
       },
       {
         "slug": "whyy-90-9",
@@ -456,8 +468,8 @@
       {
         "slug": "kcrw-89-9",
         "name": "KCRW 89.9",
-        "url": "https://streams.kcrw.com/kcrw_mp3",
-        "info": "Los Angeles, MP3 192k"
+        "url": "https://streams.kcrw.com/kcrw_aac",
+        "info": "Los Angeles, AAC 256k"
       },
       {
         "slug": "wbez-91-5",
@@ -582,8 +594,8 @@
       {
         "slug": "michigan-radio",
         "name": "Michigan Radio",
-        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WUOMFM.mp3",
-        "info": "Ann Arbor, MP3 64k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WUOMFMAAC.aac",
+        "info": "AAC+ 96k"
       },
       {
         "slug": "wosu-89-7",
@@ -594,8 +606,8 @@
       {
         "slug": "wksu-89-7",
         "name": "WKSU 89.7",
-        "url": "https://live.ideastream.org/wksu1-64.aac",
-        "info": "Northeast Ohio, AAC 64k"
+        "url": "https://live.ideastream.org/wksu1.128.mp3",
+        "info": "Northeast Ohio, MP3 128k"
       },
       {
         "slug": "wfyi-90-1",
@@ -672,8 +684,8 @@
       {
         "slug": "maine-public",
         "name": "Maine Public",
-        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WMEAFM.mp3",
-        "info": "MP3 64k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WMEAFMAAC.aac",
+        "info": "AAC 256k"
       },
       {
         "slug": "hawaii-public-radio-hpr-1",
@@ -690,8 +702,8 @@
       {
         "slug": "alaska-public-media",
         "name": "Alaska Public Media",
-        "url": "https://alaskapublic-live.streamguys1.com/aac-web",
-        "info": "AAC 64k"
+        "url": "https://alaskapublic-live.streamguys1.com/mp3-web",
+        "info": "MP3 128k"
       },
       {
         "slug": "kunc-91-5",
@@ -756,8 +768,8 @@
       {
         "slug": "woub-91-3",
         "name": "WOUB 91.3",
-        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WOUBFMAAC.aac",
-        "info": "AAC 64k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WOUBFM.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "ncpr",
@@ -786,8 +798,8 @@
       {
         "slug": "jazzneo",
         "name": "JazzNEO",
-        "url": "https://live.ideastream.org/jazzneo.aac",
-        "info": "AAC 64k"
+        "url": "https://live.ideastream.org/jazzneo.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "wclv-classical",
@@ -870,8 +882,8 @@
       {
         "slug": "kut-hd2",
         "name": "KUT HD2",
-        "url": "https://streams.kut.org/4427_56?aw_0_1st.playerid=kuthd2-free",
-        "info": "AAC 64k"
+        "url": "https://streams.kut.org/4427_128.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "whrv-89-5",
@@ -902,6 +914,132 @@
         "name": "KUAZ 89.1",
         "url": "http://streaming.azpm.org/kuaz192.mp3",
         "info": "MP3 192k"
+      },
+      {
+        "slug": "crb-classical-99-5",
+        "name": "CRB Classical 99.5",
+        "url": "https://wgbh-live.streamguys1.com/wcrb-itunes-256k",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "crb-bach-channel",
+        "name": "CRB Bach Channel",
+        "url": "https://wgbh-live.streamguys1.com/Bach-8108-aac",
+        "info": "AAC+ 128k"
+      },
+      {
+        "slug": "crb-boston-early-music",
+        "name": "CRB Boston Early Music",
+        "url": "https://wgbh-live.streamguys1.com/BostonEarlyMusic-8112-aac",
+        "info": "AAC+ 128k"
+      },
+      {
+        "slug": "crb-boston-symphony-orchestra",
+        "name": "CRB Boston Symphony Orchestra",
+        "url": "https://wgbh-live.streamguys1.com/BSOConcert-8106-aac",
+        "info": "AAC+ 128k"
+      },
+      {
+        "slug": "cpr-classical",
+        "name": "CPR Classical",
+        "url": "https://stream1.cprnetwork.org/2110_256.aac",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "indie-102-3-cpr",
+        "name": "Indie 102.3 (CPR)",
+        "url": "https://stream1.cprnetwork.org/cpr3_lo",
+        "info": "MP3 64k"
+      },
+      {
+        "slug": "maine-public-classical",
+        "name": "Maine Public Classical",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WMEA_CLASSICAL_ADP.aac",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "kutx-98-9",
+        "name": "KUTX 98.9",
+        "url": "https://streams.kut.org/4428_192.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "kxt-91-7",
+        "name": "KXT 91.7",
+        "url": "https://kera.streamguys1.com/kxtlive128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wrr-classical-101-1",
+        "name": "WRR Classical 101.1",
+        "url": "https://kera.streamguys1.com/wrrlive-aac",
+        "info": "AAC 64k"
+      },
+      {
+        "slug": "classical-wsmr",
+        "name": "Classical WSMR",
+        "url": "https://wusf.streamguys1.com/wsmr-web",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "wtmd-89-7",
+        "name": "WTMD 89.7",
+        "url": "https://wtmd-ice.streamguys1.com/wtmd.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wnxp-91-1",
+        "name": "WNXP 91.1",
+        "url": "https://wpln.streamguys1.com/wnxpfm.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "nashville-classical-wfcl",
+        "name": "Nashville Classical (WFCL)",
+        "url": "https://wpln.streamguys1.com/wfclfm.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "vocalo",
+        "name": "Vocalo",
+        "url": "https://stream.wbez.org/vocalo128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "st-louis-public-radio-jazz",
+        "name": "St. Louis Public Radio Jazz",
+        "url": "https://kwmu.streamguys1.com/jazz-128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "st-louis-public-radio-classical",
+        "name": "St. Louis Public Radio Classical",
+        "url": "https://kwmu1-ice.streamguys1.com/kwmu3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "the-point-wfyi-hd2",
+        "name": "The Point (WFYI HD2)",
+        "url": "https://wfyi-iad.streamguys1.com/wfyi-hd2",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "kjzz-jazz",
+        "name": "KJZZ Jazz",
+        "url": "https://kjzz.streamguys1.com/kjzzhd2_mp3_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "kuat-classical",
+        "name": "KUAT Classical",
+        "url": "http://streaming.azpm.org/kuat192.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "wlrn-classical",
+        "name": "WLRN Classical",
+        "url": "https://wlrn.streamguys1.com/wlrn-classical-web-icy",
+        "info": "AAC+ 64k"
       }
     ]
   },
@@ -1164,6 +1302,217 @@
     ]
   },
   {
+    "name": "Radio-Canada",
+    "slug": "radio-canada",
+    "language": "fr",
+    "stations": [
+      {
+        "slug": "ici-premiere-montreal",
+        "name": "Ici Première Montréal",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006635/P-2QMTL0_MTL/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-quebec",
+        "name": "Ici Première Québec",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006953/P-2QQUE0_QUE/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-ottawa-gatineau",
+        "name": "Ici Première Ottawa-Gatineau",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006652/P-2OOTT0_OTT/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-abitibi-temiscamingue",
+        "name": "Ici Première Abitibi-Témiscamingue",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006955/P-2QROU0_ROU/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-alberta",
+        "name": "Ici Première Alberta",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006949/P-2AEDM0_EDM/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-bas-saint-laurent",
+        "name": "Ici Première Bas-Saint-Laurent",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006651/P-2QRIM0_RIM/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-colombie-britannique",
+        "name": "Ici Première Colombie-Britannique",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006975/P-2BVAN0_VAN/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-cote-nord",
+        "name": "Ici Première Côte-Nord",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006970/P-2QSEP0_SEP/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-estrie",
+        "name": "Ici Première Estrie",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006971/P-2QSHE0_SHE/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-gaspesie-iles-de-la-madeleine",
+        "name": "Ici Première Gaspésie-Îles-de-la-Madeleine",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006951/P-2QMAT0_MAT/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-ile-du-prince-edouard",
+        "name": "Ici Première Île-du-Prince-Édouard",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006948/P-2EMCT3_CHR/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-manitoba",
+        "name": "Ici Première Manitoba",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006977/P-2MWIN0_WIN/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-mauricie-centre-du-quebec",
+        "name": "Ici Première Mauricie-Centre-du-Québec",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006974/P-2QTRV0_TRV/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-nord-de-l-ontario",
+        "name": "Ici Première Nord de l'Ontario",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006972/P-2OSUB0_SUB/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-nouveau-brunswick",
+        "name": "Ici Première Nouveau-Brunswick",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006952/P-2EMCT0_MCT/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-nouvelle-ecosse",
+        "name": "Ici Première Nouvelle-Écosse",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006950/P-2EMCT2_HAL/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-saguenay-lac-saint-jean",
+        "name": "Ici Première Saguenay-Lac-Saint-Jean",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006969/P-2QSAG0_SAG/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-saskatchewan",
+        "name": "Ici Première Saskatchewan",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006954/P-2SREG0_REG/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-toronto",
+        "name": "Ici Première Toronto",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006973/P-2OTOR0_TOR/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-premiere-windsor",
+        "name": "Ici Première Windsor",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006976/P-2OWDR0_WDR/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-montreal",
+        "name": "Ici Musique Montréal",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006979/M-7QMTL0_MTL/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-quebec",
+        "name": "Ici Musique Québec",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006650/M-7QQUE0_QUE/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-ottawa",
+        "name": "Ici Musique Ottawa",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006986/M-7OOTT0_OTT/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-alberta",
+        "name": "Ici Musique Alberta",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006999/M-7AEDM0_EDM/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-bas-saint-laurent",
+        "name": "Ici Musique Bas-Saint-Laurent",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006987/M-7QRIM0_RIM/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-colombie-britannique",
+        "name": "Ici Musique Colombie-Britannique",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006996/M-7BVAN0_VAN/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-estrie",
+        "name": "Ici Musique Estrie",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006989/M-7QSHE0_SHE/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-manitoba",
+        "name": "Ici Musique Manitoba",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006998/M-7MWIN0_WIN/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-mauricie-centre-du-quebec",
+        "name": "Ici Musique Mauricie-Centre-du-Québec",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006992/M-7QTRV0_TRV/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-nord-de-l-ontario",
+        "name": "Ici Musique Nord de l'Ontario",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006990/M-7OSUB0_SUB/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-nouveau-brunswick",
+        "name": "Ici Musique Nouveau-Brunswick",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006980/M-7EMCT0_MCT/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-saguenay-lac-saint-jean",
+        "name": "Ici Musique Saguenay-Lac-Saint-Jean",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2006988/M-7QSAG0_SAG/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-saskatchewan",
+        "name": "Ici Musique Saskatchewan",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2022748/M-7SREG0_REG/master.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-musique-classique",
+        "name": "Ici Musique Classique",
+        "url": "https://rcavliveaudio.akamaized.net/hls/live/2007000/MUSE/master.m3u8",
+        "info": "AAC 192k"
+      }
+    ]
+  },
+  {
     "name": "ABC Australia",
     "slug": "abc",
     "stations": [
@@ -1171,7 +1520,7 @@
         "slug": "radio-national",
         "name": "Radio National",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/rnnsw.m3u8",
-        "info": "AAC 192k"
+        "info": "AAC 96k"
       },
       {
         "slug": "abc-classic",
@@ -1201,7 +1550,7 @@
         "slug": "abc-newsradio",
         "name": "ABC NewsRadio",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/newsradio.m3u8",
-        "info": "AAC 192k"
+        "info": "AAC 96k"
       },
       {
         "slug": "abc-jazz",
@@ -1219,49 +1568,49 @@
         "slug": "abc-radio-sydney",
         "name": "ABC Radio Sydney",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/localsydney.m3u8",
-        "info": "Local, AAC 192k"
+        "info": "Local, AAC 96k"
       },
       {
         "slug": "abc-radio-melbourne",
         "name": "ABC Radio Melbourne",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/localmelbourne.m3u8",
-        "info": "Local, AAC 192k"
+        "info": "Local, AAC 96k"
       },
       {
         "slug": "abc-radio-brisbane",
         "name": "ABC Radio Brisbane",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/localbrisbane.m3u8",
-        "info": "Local, AAC 192k"
+        "info": "Local, AAC 96k"
       },
       {
         "slug": "abc-radio-adelaide",
         "name": "ABC Radio Adelaide",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/localadelaide.m3u8",
-        "info": "Local, AAC 192k"
+        "info": "Local, AAC 96k"
       },
       {
         "slug": "abc-radio-perth",
         "name": "ABC Radio Perth",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/localperth.m3u8",
-        "info": "Local, AAC 192k"
+        "info": "Local, AAC 96k"
       },
       {
         "slug": "abc-radio-hobart",
         "name": "ABC Radio Hobart",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/localhobart.m3u8",
-        "info": "Local, AAC 192k"
+        "info": "Local, AAC 96k"
       },
       {
         "slug": "abc-radio-darwin",
         "name": "ABC Radio Darwin",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/localdarwin.m3u8",
-        "info": "Local, AAC 192k"
+        "info": "Local, AAC 96k"
       },
       {
         "slug": "abc-radio-canberra",
         "name": "ABC Radio Canberra",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/localcanberra.m3u8",
-        "info": "Local, AAC 192k"
+        "info": "Local, AAC 96k"
       },
       {
         "slug": "abc-extra",
@@ -1460,6 +1809,102 @@
         "name": "ABC Wimmera",
         "url": "https://streaming.abc-cdn.net.au/audio/hls/localwimmera.m3u8",
         "info": "AAC"
+      },
+      {
+        "slug": "abc-broken-hill",
+        "name": "ABC Broken Hill",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localbrokenhill.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-central-coast",
+        "name": "ABC Central Coast",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localcentralcoast.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-coffs-coast",
+        "name": "ABC Coffs Coast",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localcoffscoast.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-midwest-and-wheatbelt",
+        "name": "ABC Midwest and Wheatbelt",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localwheatbelt.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-mildura-swan-hill",
+        "name": "ABC Mildura-Swan Hill",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localmilduraswanhill.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-north-queensland",
+        "name": "ABC North Queensland",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localnorthqld.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-north-west-queensland",
+        "name": "ABC North West Queensland",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localnorthwest.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-riverland",
+        "name": "ABC Riverland",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localriverland.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-shepparton",
+        "name": "ABC Shepparton",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localshepparton.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-south-west-victoria",
+        "name": "ABC South West Victoria",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localsouthwestvic.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-tropical-north",
+        "name": "ABC Tropical North",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localtropic.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-upper-hunter",
+        "name": "ABC Upper Hunter",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/localupperhunter.m3u8",
+        "info": "Local, AAC 96k"
+      },
+      {
+        "slug": "abc-classic-2",
+        "name": "ABC Classic 2",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/classic2.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "triple-j-hottest",
+        "name": "triple j Hottest",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/triplejhottest.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "abc-radio-australia-english",
+        "name": "ABC Radio Australia English",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/raeng.m3u8",
+        "info": "AAC 96k"
+      },
+      {
+        "slug": "abc-radio-australia-multilingual",
+        "name": "ABC Radio Australia Multilingual",
+        "url": "https://streaming.abc-cdn.net.au/audio/hls/ramulti.m3u8",
+        "info": "AAC 96k"
       }
     ]
   },
@@ -1506,26 +1951,26 @@
       {
         "slug": "national",
         "name": "RNZ National",
-        "url": "http://radionz-ice.streamguys.com/national.mp3",
-        "info": "MP3 64k"
+        "url": "http://radionz-ice.streamguys.com/National_aac128",
+        "info": "AAC 128k"
       },
       {
         "slug": "concert",
         "name": "RNZ Concert",
-        "url": "http://radionz-ice.streamguys.com/concert.mp3",
-        "info": "MP3 64k"
+        "url": "http://radionz-ice.streamguys.com/Concert_aac128",
+        "info": "AAC 128k"
       },
       {
         "slug": "pacific",
         "name": "RNZ Pacific",
-        "url": "http://radionz-ice.streamguys.com/international.mp3",
-        "info": "MP3 64k"
+        "url": "http://radionz-ice.streamguys.com/international_aac64",
+        "info": "AAC+ 64k"
       },
       {
         "slug": "rnz-parliament",
         "name": "RNZ Parliament",
-        "url": "http://radionz-ice.streamguys.com/parliament.mp3",
-        "info": "MP3 64k"
+        "url": "http://radionz-ice.streamguys.com/parliament_aac64",
+        "info": "AAC 64k"
       }
     ]
   },
@@ -1536,20 +1981,32 @@
       {
         "slug": "live",
         "name": "KCRW 89.9 FM",
-        "url": "https://streams.kcrw.com/kcrw_mp3",
-        "info": "MP3 192k"
+        "url": "https://streams.kcrw.com/kcrw_aac",
+        "info": "AAC 256k"
       },
       {
         "slug": "eclectic-24",
         "name": "KCRW Eclectic 24",
-        "url": "https://streams.kcrw.com/e24_mp3",
-        "info": "MP3 192k"
+        "url": "https://streams.kcrw.com/e24_aac",
+        "info": "AAC 256k"
       },
       {
         "slug": "news-24",
         "name": "KCRW News 24",
-        "url": "https://streams.kcrw.com/news24_mp3",
-        "info": "MP3 192k"
+        "url": "https://streams.kcrw.com/news24_aac",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "kcrw-dance-24",
+        "name": "KCRW Dance 24",
+        "url": "https://streams.kcrw.com/10466_256.aac",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "kcrw-bent-24",
+        "name": "KCRW Bent 24",
+        "url": "https://streams.kcrw.com/bent24_aac",
+        "info": "AAC 256k"
       }
     ]
   },
@@ -1578,8 +2035,14 @@
       {
         "slug": "operavore",
         "name": "WNYC Operavore",
-        "url": "https://opera-stream.wqxr.org/operavore.aac",
-        "info": "AAC 47k"
+        "url": "https://opera-stream.wqxr.org/operavore",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wqxr-holiday-channel",
+        "name": "WQXR Holiday Channel",
+        "url": "https://stream.wqxr.org/qxr-special",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -1694,6 +2157,30 @@
         "name": "Local Current",
         "url": "https://localcurrent.stream.publicradio.org/localcurrent.aac",
         "info": "AAC 128k"
+      },
+      {
+        "slug": "carbon-sound",
+        "name": "Carbon Sound",
+        "url": "https://current.stream.publicradio.org/carbonsound.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "purple-current",
+        "name": "Purple Current",
+        "url": "https://purplecurrent.stream.publicradio.org/purplecurrent.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "the-current-holiday-stream",
+        "name": "The Current Holiday Stream",
+        "url": "https://currentholiday.stream.publicradio.org/currentholiday.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "yourclassical-black-history",
+        "name": "YourClassical Black History",
+        "url": "https://blackhistory.stream.publicradio.org/blackhistory.mp3",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -2103,32 +2590,32 @@
       {
         "slug": "main-mix",
         "name": "Main Mix",
-        "url": "https://stream.radioparadise.com/aac-128",
-        "info": "AAC 128k"
+        "url": "https://stream.radioparadise.com/aac-320",
+        "info": "AAC 320k"
       },
       {
         "slug": "mellow-mix",
         "name": "Mellow Mix",
-        "url": "https://stream.radioparadise.com/mellow-128",
-        "info": "AAC 128k"
+        "url": "https://stream.radioparadise.com/mellow-320",
+        "info": "AAC 320k"
       },
       {
         "slug": "rock-mix",
         "name": "Rock Mix",
-        "url": "https://stream.radioparadise.com/rock-128",
-        "info": "AAC 128k"
+        "url": "https://stream.radioparadise.com/rock-320",
+        "info": "AAC 320k"
       },
       {
         "slug": "global-mix",
         "name": "Global Mix",
-        "url": "https://stream.radioparadise.com/global-128",
-        "info": "AAC 128k"
+        "url": "https://stream.radioparadise.com/global-320",
+        "info": "AAC 320k"
       },
       {
         "slug": "beyond",
         "name": "Beyond...",
-        "url": "https://stream.radioparadise.com/beyond-128",
-        "info": "AAC 128k"
+        "url": "https://stream.radioparadise.com/beyond-320",
+        "info": "AAC 320k"
       },
       {
         "slug": "serenity",
@@ -2139,20 +2626,32 @@
       {
         "slug": "radio-2050",
         "name": "Radio 2050",
-        "url": "https://stream.radioparadise.com/radio2050-128",
-        "info": "AAC 128k"
+        "url": "https://stream.radioparadise.com/radio2050-320",
+        "info": "AAC 320k"
       },
       {
         "slug": "kfat",
         "name": "KFAT",
-        "url": "https://stream.radioparadise.com/kfat-128",
-        "info": "AAC 128k"
+        "url": "https://stream.radioparadise.com/kfat-320",
+        "info": "AAC 320k"
       },
       {
         "slug": "sanctuary",
         "name": "Sanctuary",
         "url": "https://stream.radioparadise.com/sanctuary",
         "info": "AAC 64k"
+      },
+      {
+        "slug": "velvet",
+        "name": "Velvet",
+        "url": "https://stream.radioparadise.com/velvet-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "parasoul",
+        "name": "ParaSoul",
+        "url": "https://stream.radioparadise.com/parasoul-320",
+        "info": "AAC 320k"
       }
     ]
   },
@@ -3208,8 +3707,8 @@
       {
         "slug": "kexp",
         "name": "KEXP",
-        "url": "https://kexp.streamguys1.com/kexp160.aac",
-        "info": "AAC 160k"
+        "url": "https://kexp.streamguys1.com/kexp320.mp3",
+        "info": "MP3 320k"
       }
     ]
   },
@@ -3221,13 +3720,13 @@
       {
         "slug": "wfuv",
         "name": "WFUV",
-        "url": "https://wfuv-onair.streamguys.org/onair-hi",
+        "url": "https://onair.wfuv.org/onair-hi",
         "info": "MP3 128k"
       },
       {
         "slug": "wfuv-all-music",
         "name": "WFUV All Music",
-        "url": "http://wfuv-music.streamguys.org/music-aacplus",
+        "url": "https://onair.wfuv.org/music-aacplus",
         "info": "AAC 64k"
       }
     ]
@@ -3704,6 +4203,12 @@
         "name": "EBSM",
         "url": "https://stream.nightride.fm/ebsm.mp3",
         "info": "MP3"
+      },
+      {
+        "slug": "rektory",
+        "name": "Rektory",
+        "url": "https://stream.nightride.fm/rektory.mp3",
+        "info": "MP3 320k"
       }
     ]
   },
@@ -4190,6 +4695,24 @@
         "slug": "y2k",
         "name": "y2k",
         "url": "https://strm112.1.fm/hits2000_mobile_mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "all-euro-80s",
+        "name": "All Euro 80s",
+        "url": "https://strm112.1.fm/80s_90s_mobile_mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "mpb-hits",
+        "name": "MPB Hits",
+        "url": "https://strm112.1.fm/mpb_mobile_mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "brazilian-birds",
+        "name": "Brazilian Birds",
+        "url": "https://strm112.1.fm/brazilianbirds_mobile_mp3",
         "info": "MP3 256k"
       }
     ]
@@ -5298,6 +5821,12 @@
         "name": "Chiptunes",
         "url": "https://relay.rainwave.cc/chiptune.mp3",
         "info": "MP3"
+      },
+      {
+        "slug": "all",
+        "name": "All",
+        "url": "https://relay.rainwave.cc/all.mp3",
+        "info": "MP3"
       }
     ]
   },
@@ -5777,73 +6306,127 @@
       {
         "slug": "kiis-101-1",
         "name": "KIIS 101.1",
-        "url": "https://ais-arn.streamguys1.com/au_001_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_KIIS1011.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "wsfm",
-        "name": "WSFM",
-        "url": "https://ais-arn.streamguys1.com/au_002_icy",
-        "info": "AAC 48k"
+        "name": "GOLD 101.7 (WSFM)",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_WSFM.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "mix-102-3",
         "name": "Mix 102.3",
-        "url": "https://ais-arn.streamguys1.com/au_003_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_MIX1023.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "gold-104-3",
         "name": "GOLD 104.3",
-        "url": "https://ais-arn.streamguys1.com/au_004_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_GOLD1043.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "hit-104-7",
         "name": "Hit 104.7",
-        "url": "https://ais-arn.streamguys1.com/au_005_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_1047HIT.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "mix-106-3",
         "name": "Mix 106.3",
-        "url": "https://ais-arn.streamguys1.com/au_006_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_MIX1063.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "kiis-106-5",
         "name": "KIIS 106.5",
-        "url": "https://ais-arn.streamguys1.com/au_007_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_KIIS1065.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "cruise-1323",
         "name": "Cruise 1323",
-        "url": "https://ais-arn.streamguys1.com/au_008_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_CRUISE1323.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "cada",
         "name": "Cada",
-        "url": "https://ais-arn.streamguys1.com/au_010_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_CADA.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "97-3-fm",
         "name": "97.3 FM",
-        "url": "https://ais-arn.streamguys1.com/au_011_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_973FM.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "96fm",
         "name": "96FM",
-        "url": "https://ais-arn.streamguys1.com/au_012_icy",
-        "info": "AAC 48k"
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_96FM.mp3",
+        "info": "MP3 128k"
       },
       {
         "slug": "the-90s",
         "name": "The 90's",
         "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT10.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "the-80-s",
+        "name": "The 80's",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT8.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "iheartcountry-australia",
+        "name": "iHeartCountry Australia",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT9.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "kiis-dance",
+        "name": "KIIS Dance",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT7.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "kiis-australia",
+        "name": "KIIS Australia",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT3.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "iheartradio-countdown-australia",
+        "name": "iHeartRadio Countdown Australia",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT11.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "old-skool",
+        "name": "Old Skool",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT12.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bounce",
+        "name": "Bounce",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT13.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "club-lime-radio",
+        "name": "Club Lime Radio",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT15.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "chemist-warehouse-remix",
+        "name": "Chemist Warehouse Remix",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ARN_IHRT6.mp3",
         "info": "MP3 128k"
       }
     ]
@@ -6241,6 +6824,60 @@
         "name": "George FM Club Classics",
         "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/GEORGEFM_CC_S01.aac",
         "info": "AAC 128k"
+      },
+      {
+        "slug": "mai-fm",
+        "name": "Mai FM",
+        "url": "https://mediaworks.streamguys1.com/mai_net_icy",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "channel-x",
+        "name": "Channel X",
+        "url": "https://mediaworks.streamguys1.com/chx_net_icy",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "humm-radio",
+        "name": "Humm Radio",
+        "url": "https://mediaworks.streamguys1.com/humm_net_icy",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "anthemz",
+        "name": "Anthemz",
+        "url": "https://mediaworks.streamguys1.com/anthemz-chc-high_icy",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "more-fm-bay-of-plenty",
+        "name": "More FM Bay of Plenty",
+        "url": "https://mediaworks.streamguys1.com/more-tga-high_icy",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "more-fm-canterbury",
+        "name": "More FM Canterbury",
+        "url": "https://mediaworks.streamguys1.com/more-chc-high_icy",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "more-fm-nelson",
+        "name": "More FM Nelson",
+        "url": "https://mediaworks.streamguys1.com/more-nsn-high_icy",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "more-fm-waikato",
+        "name": "More FM Waikato",
+        "url": "https://mediaworks.streamguys1.com/more-ham-high_icy",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "the-breeze-auckland",
+        "name": "The Breeze Auckland",
+        "url": "https://mediaworks.streamguys1.com/breeze-akl-high_icy",
+        "info": "AAC 128k"
       }
     ]
   },
@@ -6277,6 +6914,78 @@
         "name": "Lotus FM",
         "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOTUSFMAAC.aac",
         "info": "AAC 48k"
+      },
+      {
+        "slug": "rsg",
+        "name": "RSG",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RSG.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "good-hope-fm",
+        "name": "Good Hope FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/GOODHOPEFM.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "ikwekwezi-fm",
+        "name": "Ikwekwezi FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/IKWEKWEZI.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "lesedi-fm",
+        "name": "Lesedi FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LESEDI.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "ligwalagwala-fm",
+        "name": "Ligwalagwala FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LIGWALAGWALA.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "motsweding-fm",
+        "name": "Motsweding FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/MOTSWEDING.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "phalaphala-fm",
+        "name": "Phalaphala FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/PHALAPHALA.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "thobela-fm",
+        "name": "Thobela FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/THOBELA.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "tru-fm",
+        "name": "Tru FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TRUFM.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "ukhozi-fm",
+        "name": "Ukhozi FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/UKHOZIFM.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "umhlobo-wenene-fm",
+        "name": "Umhlobo Wenene FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/UMHLOBOWENENE.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "x-k-fm",
+        "name": "X-K FM",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/XKFM.mp3",
+        "info": "MP3 96k"
       }
     ]
   },
@@ -6319,6 +7028,30 @@
         "name": "Moody Radio Northwest",
         "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KMBIFM.mp3",
         "info": "MP3 96k"
+      },
+      {
+        "slug": "moody-radio-cleveland",
+        "name": "Moody Radio Cleveland",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WCRFFM.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "moody-radio-florida",
+        "name": "Moody Radio Florida",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WKESFM.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "moody-radio-southeast",
+        "name": "Moody Radio Southeast",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WMBWFM.mp3",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "moody-radio-west-michigan",
+        "name": "Moody Radio West Michigan",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WGNBFM.mp3",
+        "info": "MP3 96k"
       }
     ]
   },
@@ -6341,8 +7074,8 @@
       {
         "slug": "dkfm-edge",
         "name": "DKFM Edge",
-        "url": "https://radio.streemlion.com:4405/stream",
-        "info": "AAC 64k"
+        "url": "http://radio.streemlion.com:4170/stream",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -6369,6 +7102,24 @@
         "name": "Rinse FM",
         "url": "https://admin.stream.rinse.fm/proxy/rinse_uk/stream",
         "info": "AAC 128k"
+      },
+      {
+        "slug": "kool-fm",
+        "name": "Kool FM",
+        "url": "https://admin.stream.rinse.fm/proxy/kool/stream",
+        "info": "AAC+ 128k"
+      },
+      {
+        "slug": "swu-fm",
+        "name": "SWU.FM",
+        "url": "https://admin.stream.rinse.fm/proxy/swu/stream",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rinse-france",
+        "name": "Rinse France",
+        "url": "https://radio10.pro-fhi.net/flux-trmqtiat/stream",
+        "info": "MP3 192k"
       }
     ]
   },
@@ -6427,6 +7178,12 @@
         "name": "Boom Light",
         "url": "http://listen-boomradio.sharp-stream.com/65_boom_light_256_aac",
         "info": "AAC 256k"
+      },
+      {
+        "slug": "boom-rock",
+        "name": "Boom Rock",
+        "url": "https://listen-boomradio.sharp-stream.com/65_boom_rock_128_mp3",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -7376,6 +8133,18 @@
         "name": "The Big Top 40 Show",
         "url": "https://media-ice.musicradio.com/BigTop40MP3",
         "info": "Hit Music, MP3"
+      },
+      {
+        "slug": "classicfm-christmas",
+        "name": "ClassicFM Christmas",
+        "url": "https://media-ice.musicradio.com/ClassicFMXmasMP3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "capital-essex",
+        "name": "Capital Essex",
+        "url": "https://media-ice.musicradio.com/CapitalEssexMP3",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -7453,6 +8222,12 @@
         "slug": "star-trek-vision",
         "name": "Star Trek Vision",
         "url": "http://bananavision.tv:8000/trek.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bananavision-educational",
+        "name": "Bananavision Educational",
+        "url": "http://bananavision.tv:8000/educational.mp3",
         "info": "MP3 128k"
       }
     ]
@@ -7626,32 +8401,38 @@
       {
         "slug": "christianclassicrock-net",
         "name": "ChristianClassicRock.Net",
-        "url": "http://listen.christianclassicrock.net/stream/9/",
-        "info": "MP3 128k"
+        "url": "http://listen.christianrock.net/stream/14/",
+        "info": "AAC 128k"
       },
       {
         "slug": "christianhardrock-net",
         "name": "ChristianHardRock.Net",
-        "url": "http://listen.christianhardrock.net/stream/3/",
-        "info": "MP3 128k"
+        "url": "http://listen.christianrock.net/stream/15/",
+        "info": "AAC 128k"
       },
       {
         "slug": "christianhits-net",
         "name": "ChristianHits.Net",
-        "url": "http://listen.christianhits.net/stream/5/",
-        "info": "MP3 128k"
+        "url": "http://listen.christianrock.net/stream/12/",
+        "info": "AAC 128k"
       },
       {
         "slug": "christianpowerpraise-net",
         "name": "ChristianPowerPraise.Net",
-        "url": "http://listen.christianpowerpraise.net/stream/7/",
-        "info": "MP3 128k"
+        "url": "http://listen.christianrock.net/stream/13/",
+        "info": "AAC 128k"
       },
       {
         "slug": "christianrock-net",
         "name": "ChristianRock.Net",
-        "url": "http://listen.christianrock.net/stream/1/",
-        "info": "MP3 128k"
+        "url": "http://listen.christianrock.net/stream/11/",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "christiancountrygospel-net",
+        "name": "ChristianCountryGospel.Net",
+        "url": "http://listen.christianrock.net/stream/18/",
+        "info": "AAC 128k"
       }
     ]
   },
@@ -7723,6 +8504,12 @@
         "slug": "easy-radio-wales",
         "name": "Easy Radio Wales",
         "url": "http://listen-nation.sharp-stream.com/swanseabay.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "easy-radio-dorset",
+        "name": "Easy Radio Dorset",
+        "url": "http://listen-nation.sharp-stream.com/833_easy_radio_dorset_320_mp3",
         "info": "MP3 320k"
       }
     ]
@@ -7844,6 +8631,78 @@
         "name": "Nation Radio UK",
         "url": "http://listen-nation.sharp-stream.com/nationukdab.mp3",
         "info": "MP3 320k"
+      },
+      {
+        "slug": "dragon-radio",
+        "name": "Dragon Radio",
+        "url": "http://listen-nation.sharp-stream.com/tcnationdigital.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "dragon-radio-north-wales",
+        "name": "Dragon Radio North Wales",
+        "url": "http://listen-nation.sharp-stream.com/1199_dragon_north_wales_320_mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "bridge-fm",
+        "name": "Bridge FM",
+        "url": "http://listen-nation.sharp-stream.com/tcbridge.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "nation-radio-cornwall",
+        "name": "Nation Radio Cornwall",
+        "url": "http://listen-nation.sharp-stream.com/1201_nation_radio_cornwall_320_mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-devon",
+        "name": "Nation Radio Devon",
+        "url": "http://listen-nation.sharp-stream.com/1202_nation_radio_devon_320_mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-somerset",
+        "name": "Nation Radio Somerset",
+        "url": "http://listen-nation.sharp-stream.com/853_nation_somerset_320_mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-sussex",
+        "name": "Nation Radio Sussex",
+        "url": "http://listen-nation.sharp-stream.com/838_nation_radio_south_sussex_320_mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-north-east",
+        "name": "Nation Radio North East",
+        "url": "http://listen-nation.sharp-stream.com/sunfmdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-london",
+        "name": "Nation Radio London",
+        "url": "http://listen-nation.sharp-stream.com/thamesradio.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "nation-xmas",
+        "name": "Nation Xmas",
+        "url": "http://listen-nation.sharp-stream.com/nationxmasdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "radio-carmarthenshire",
+        "name": "Radio Carmarthenshire",
+        "url": "http://listen-nation.sharp-stream.com/tccarmarthenshire.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-pembrokeshire",
+        "name": "Radio Pembrokeshire",
+        "url": "http://listen-nation.sharp-stream.com/tcpembrokeshire.mp3",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -7866,8 +8725,8 @@
       {
         "slug": "fun-kids-junior",
         "name": "Fun Kids Junior",
-        "url": "http://listen-funkids.sharp-stream.com/funkidsjunior.aac?device=aggregator",
-        "info": "AAC 64k"
+        "url": "http://listen-funkids.sharp-stream.com/funkidsjunior.mp3",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -7886,6 +8745,36 @@
         "name": "Lyca Radio",
         "url": "http://listen-lycaradio.sharp-stream.com/1458.mp3",
         "info": "MP3 192k"
+      },
+      {
+        "slug": "lyca-radio-90s",
+        "name": "Lyca Radio 90s",
+        "url": "http://listen-lycaradio.sharp-stream.com/lyca_radio_90s.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "lyca-radio-punjabi",
+        "name": "Lyca Radio Punjabi",
+        "url": "http://listen-lycaradio.sharp-stream.com/lyca_radio_punjabi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "lyca-radio-greater-manchester",
+        "name": "Lyca Radio Greater Manchester",
+        "url": "http://listen-lycaradio.sharp-stream.com/802_asian_sound_radio_192_mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "lyca-radio-midlands",
+        "name": "Lyca Radio Midlands",
+        "url": "http://listen-lycaradio.sharp-stream.com/831_lyca_radio_leicester_192_mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "lyca-gold-2",
+        "name": "Lyca Gold 2",
+        "url": "http://listen-lycaradio.sharp-stream.com/lyca_gold_2.mp3",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -7928,6 +8817,133 @@
         "name": "Radio Romania International 3",
         "url": "http://stream2.srr.ro:8072",
         "info": "MP3 256k"
+      }
+    ]
+  },
+  {
+    "name": "Radio România",
+    "slug": "radio-romania",
+    "language": "ro",
+    "stations": [
+      {
+        "slug": "radio-romania-actualitati",
+        "name": "Radio România Actualități",
+        "url": "http://stream2.srr.ro:8002/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-romania-cultural",
+        "name": "Radio România Cultural",
+        "url": "http://stream2.srr.ro:8012/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-romania-muzical",
+        "name": "Radio România Muzical",
+        "url": "http://stream2.srr.ro:8022/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-bucuresti-fm",
+        "name": "Radio București FM",
+        "url": "http://stream2.srr.ro:8032/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "antena-satelor",
+        "name": "Antena Satelor",
+        "url": "http://stream2.srr.ro:8042/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-iasi-fm",
+        "name": "Radio Iași FM",
+        "url": "http://stream2.srr.ro:8202/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-brasov-fm",
+        "name": "Radio Brașov FM",
+        "url": "http://stream2.srr.ro:8212/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-targu-mures",
+        "name": "Radio Târgu Mureș",
+        "url": "http://stream2.srr.ro:8302/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-targu-mures-maghiara",
+        "name": "Radio Târgu Mureș (maghiară)",
+        "url": "http://stream2.srr.ro:8312/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-targu-mures-multicultural",
+        "name": "Radio Târgu Mureș Multicultural",
+        "url": "http://stream2.srr.ro:8322/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-constanta-fm",
+        "name": "Radio Constanța FM",
+        "url": "http://stream2.srr.ro:8332/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-resita",
+        "name": "Radio Reșița",
+        "url": "http://stream2.srr.ro:8342/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-timisoara-am",
+        "name": "Radio Timișoara AM",
+        "url": "http://stream2.srr.ro:8352/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-oltenia-craiova",
+        "name": "Radio Oltenia Craiova",
+        "url": "http://stream2.srr.ro:8372/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "antena-sibiului",
+        "name": "Antena Sibiului",
+        "url": "http://stream2.srr.ro:8382/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-sighet",
+        "name": "Radio Sighet",
+        "url": "http://stream2.srr.ro:8392/",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-cluj",
+        "name": "Radio Cluj",
+        "url": "https://stream4.srr.ro:8443/radio-cluj",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-vacanta-fresh",
+        "name": "Radio Vacanța Fresh",
+        "url": "https://stream4.srr.ro:8443/fresh_rv",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "radio-vacanta-gold",
+        "name": "Radio Vacanța Gold",
+        "url": "https://stream4.srr.ro:8443/gold_rv",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "radio-vacanta-nostalgia",
+        "name": "Radio Vacanța Nostalgia",
+        "url": "https://stream4.srr.ro:8443/nostalgia_rv",
+        "info": "MP3 320k"
       }
     ]
   },
@@ -7994,6 +9010,12 @@
         "name": "TSN Toronto",
         "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/CHUMAMAAC.aac",
         "info": "AAC 64k"
+      },
+      {
+        "slug": "tsn-montreal",
+        "name": "TSN Montreal",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CKGMAMAAC.aac",
+        "info": "AAC+ 128k"
       }
     ]
   },
@@ -8210,6 +9232,30 @@
         "name": "Z88.3",
         "url": "https://ice.zradio.org/z/high.mp3",
         "info": "MP3 128k"
+      },
+      {
+        "slug": "living-worship",
+        "name": "Living Worship",
+        "url": "https://ice.zradio.org/w/high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "la-z",
+        "name": "La Z",
+        "url": "https://ice.zradio.org/l/high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "z-christmas",
+        "name": "Z Christmas",
+        "url": "https://ice.zradio.org/c/high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "z-rewind",
+        "name": "Z Rewind",
+        "url": "https://ice.zradio.org/t/high.mp3",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -8221,32 +9267,86 @@
       {
         "slug": "klassikaraadio",
         "name": "Klassikaraadio",
-        "url": "http://icecast.err.ee/klassikaraadio.mp3",
-        "info": "MP3 128k"
+        "url": "http://icecast.err.ee/klassikaraadiokorge.mp3",
+        "info": "MP3 320k"
       },
       {
         "slug": "raadio-tallinn",
         "name": "Raadio Tallinn",
-        "url": "http://icecast.err.ee/raadiotallinn.mp3",
-        "info": "MP3 128k"
+        "url": "http://icecast.err.ee/raadiotallinnkorge.mp3",
+        "info": "MP3 320k"
       },
       {
         "slug": "raadio-2",
         "name": "Raadio 2",
-        "url": "http://icecast.err.ee/raadio2.mp3",
-        "info": "MP3 128k"
+        "url": "http://icecast.err.ee/raadio2korge.mp3",
+        "info": "MP3 320k"
       },
       {
         "slug": "raadio-4",
         "name": "Raadio 4",
-        "url": "http://icecast.err.ee/raadio4.mp3",
-        "info": "MP3 128k"
+        "url": "http://icecast.err.ee/raadio4korge.mp3",
+        "info": "MP3 320k"
       },
       {
         "slug": "vikerraadio",
         "name": "Vikerraadio",
-        "url": "http://icecast.err.ee/vikerraadio.mp3",
-        "info": "MP3 128k"
+        "url": "http://icecast.err.ee/vikerraadiokorge.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "klara-jazz",
+        "name": "Klara Jazz",
+        "url": "http://icecast.err.ee/klarajazzkorge.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "klara-klassika",
+        "name": "Klara Klassika",
+        "url": "http://icecast.err.ee/klaraklassikakorge.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "klara-nostalgia",
+        "name": "Klara Nostalgia",
+        "url": "http://icecast.err.ee/klaranostalgiakorge.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "r2-eesti",
+        "name": "R2 Eesti",
+        "url": "http://icecast.err.ee/r2eestikorge.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "r2-pop",
+        "name": "R2 Pop",
+        "url": "http://icecast.err.ee/r2popkorge.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "r2-rock",
+        "name": "R2 Rock",
+        "url": "http://icecast.err.ee/r2rockkorge.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "r2-alternatiiv",
+        "name": "R2 Alternatiiv",
+        "url": "http://icecast.err.ee/r2alternatiivkorge.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "r2-chill",
+        "name": "R2 Chill",
+        "url": "http://icecast.err.ee/r2chillkorge.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "r2-rapp",
+        "name": "R2 Räpp",
+        "url": "http://icecast.err.ee/r2pkorge.mp3",
+        "info": "MP3 320k"
       }
     ]
   },
@@ -8303,6 +9403,12 @@
         "name": "RNE Radio Nacional",
         "url": "https://dispatcher.rndfnk.com/crtve/rne1/main/mp3/high",
         "info": "MP3 128k"
+      },
+      {
+        "slug": "rne-radio-exterior",
+        "name": "RNE Radio Exterior",
+        "url": "http://dispatcher.rndfnk.com/crtve/rneree/main/mp3/high",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -8314,32 +9420,38 @@
       {
         "slug": "rthk-radio-1",
         "name": "RTHK Radio 1",
-        "url": "http://stm1.rthk.hk/radio1",
-        "info": "MP3 32k"
+        "url": "https://rthkradio1-live.akamaized.net/hls/live/2035313/radio1/master.m3u8",
+        "info": "AAC 64k"
       },
       {
         "slug": "rthk-radio-2",
         "name": "RTHK Radio 2",
-        "url": "http://stm1.rthk.hk/radio2",
-        "info": "MP3 32k"
+        "url": "https://rthkradio2-live.akamaized.net/hls/live/2040078/radio2/master.m3u8",
+        "info": "AAC 64k"
       },
       {
         "slug": "rthk-radio-3",
         "name": "RTHK Radio 3",
-        "url": "http://stm1.rthk.hk/radio3",
-        "info": "MP3 32k"
+        "url": "https://rthkradio3-live.akamaized.net/hls/live/2040079/radio3/master.m3u8",
+        "info": "AAC 64k"
       },
       {
         "slug": "rthk-radio-4",
         "name": "RTHK Radio 4",
-        "url": "http://stm1.rthk.hk/radio4",
-        "info": "MP3 32k"
+        "url": "https://rthkradio4-live.akamaized.net/hls/live/2040080/radio4/master.m3u8",
+        "info": "AAC 64k"
       },
       {
         "slug": "rthk-radio-5",
         "name": "RTHK Radio 5",
-        "url": "http://stm1.rthk.hk/radio5",
-        "info": "MP3 32k"
+        "url": "https://rthkradio5-live.akamaized.net/hls/live/2040081/radio5/master.m3u8",
+        "info": "AAC 64k"
+      },
+      {
+        "slug": "rthk-putonghua-channel",
+        "name": "RTHK Putonghua Channel",
+        "url": "https://rthkradiopth-live.akamaized.net/hls/live/2040082/radiopth/master.m3u8",
+        "info": "AAC 64k"
       }
     ]
   },
@@ -8701,6 +9813,102 @@
         "name": "Tout nouveau, tout FIP",
         "url": "https://icecast.radiofrance.fr/fipnouveautes-hifi.aac",
         "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-cultes",
+        "name": "FIP cultes",
+        "url": "https://icecast.radiofrance.fr/fipcultes-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-autour-de-l-electro",
+        "name": "FIP autour de l'electro",
+        "url": "https://icecast.radiofrance.fr/fipelectro-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-autour-du-metal",
+        "name": "FIP autour du metal",
+        "url": "https://icecast.radiofrance.fr/fipmetal-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-autour-de-la-pop",
+        "name": "FIP autour de la pop",
+        "url": "https://icecast.radiofrance.fr/fippop-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-autour-du-reggae",
+        "name": "FIP autour du reggae",
+        "url": "https://icecast.radiofrance.fr/fipreggae-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-autour-du-hip-hop",
+        "name": "FIP autour du hip-hop",
+        "url": "https://icecast.radiofrance.fr/fiphiphop-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-sacre-francais",
+        "name": "FIP Sacré français !",
+        "url": "https://icecast.radiofrance.fr/fipsacrefrancais-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-inter-la-musique-d-inter",
+        "name": "France Inter La musique d'Inter",
+        "url": "https://icecast.radiofrance.fr/franceinterlamusiqueinter-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "mon-petit-france-inter",
+        "name": "Mon petit France Inter",
+        "url": "https://icecast.radiofrance.fr/monpetitfranceinter-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-la-baroque",
+        "name": "France Musique La Baroque",
+        "url": "https://icecast.radiofrance.fr/francemusiquebaroque-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-la-b-o",
+        "name": "France Musique La B.O.",
+        "url": "https://icecast.radiofrance.fr/francemusiquelabo-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-opera",
+        "name": "France Musique Opéra",
+        "url": "https://icecast.radiofrance.fr/francemusiqueopera-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-piano-zen",
+        "name": "France Musique Piano Zen",
+        "url": "https://icecast.radiofrance.fr/francemusiquepianozen-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-100-chanson-francaise",
+        "name": "ici 100% chanson française",
+        "url": "https://icecast.radiofrance.fr/fbchansonfrancaise-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-100-annees-80",
+        "name": "ici 100% années 80",
+        "url": "https://icecast.radiofrance.fr/fb100pour100annees80-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-armorique-france-bleu",
+        "name": "ici Armorique (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbarmorique-midfi.mp3",
+        "info": "MP3 128k"
       }
     ]
   }

@@ -376,6 +376,7 @@ async fn children_dispatch_by_prefix() {
 			folder("net/fr", "French"),
 			folder("net/ja", "Japanese"),
 			folder("net/pl", "Polish"),
+			folder("net/ro", "Romanian"),
 			folder("net/ru", "Russian"),
 			folder("net/es", "Spanish"),
 		]
