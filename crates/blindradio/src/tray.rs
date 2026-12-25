@@ -227,11 +227,11 @@ impl ksni::Tray for LinuxTray {
 		}
 	}
 
-	fn activate(&mut self, _x: i32, _y: i32) {
+	fn activate(&mut self, _x: i32, _y: i32, _token: Option<String>) {
 		let _ = self.commands.send(TrayItem::Show);
 	}
 
-	fn secondary_activate(&mut self, _x: i32, _y: i32) {
+	fn secondary_activate(&mut self, _x: i32, _y: i32, _token: Option<String>) {
 		let _ = self.commands.send(TrayItem::Show);
 	}
 
@@ -241,7 +241,7 @@ impl ksni::Tray for LinuxTray {
 			StandardItem {
 				// ksni labels are plain text; the & in the wx strings is a mnemonic marker.
 				label: label.replace('&', ""),
-				activate: Box::new(move |tray: &mut LinuxTray| {
+				activate: Box::new(move |tray: &mut LinuxTray, _token| {
 					let _ = tray.commands.send(command.clone());
 				}),
 				..Default::default()
