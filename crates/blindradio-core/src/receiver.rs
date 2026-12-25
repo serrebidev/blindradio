@@ -584,8 +584,9 @@ pub fn change(station_url: &str, change: Change) -> bool {
 	sent
 }
 
-/// Opening one holds a listening slot on somebody's radio, so only a play does it.
-pub(crate) fn is_known(station_url: &str) -> bool {
+/// Whether this address is a receiver's, connected or not. Opening one holds a listening slot on
+/// somebody's radio, so only a play does it.
+pub fn is_known(station_url: &str) -> bool {
 	Url::parse(station_url).is_ok_and(|u| u.port() == Some(8073))
 		|| KNOWN.lock().contains(station_url)
 }

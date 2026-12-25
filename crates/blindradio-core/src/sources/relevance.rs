@@ -8,7 +8,7 @@ use crate::station::Station;
 pub(super) type Key = (u8, usize, usize);
 
 /// Receivers near a place of that name come after every station.
-pub(super) const RECEIVER: u8 = 9;
+pub(super) const RECEIVER: u8 = 10;
 
 /// Words that tell no station from another.
 fn filler(word: &str) -> bool {
@@ -78,8 +78,10 @@ pub(super) fn key(station: &Station, q: &SearchQuery, index: usize, rank: usize)
 		// An order somebody chose stays as the directory gave it.
 		return (0, rank, index);
 	}
-	// One its directory says will not play comes after its equals.
-	(fit(station, q.name.trim()) + u8::from(station.details.unavailable.is_some()), index, rank)
+	// The first result plays, so one its directory says will not play comes after every station
+	// whose name begins with what was typed.
+	let dead = if station.details.unavailable.is_some() { 3 } else { 0 };
+	(fit(station, q.name.trim()) + dead, index, rank)
 }
 
 #[cfg(test)]

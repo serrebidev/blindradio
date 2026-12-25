@@ -76,8 +76,10 @@ fn show_text(control: TextCtrl, text: &str) {
 
 pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let station = app.borrow().tuner.playing().cloned();
+	// Connecting, or it did not let us in.
+	let absent = if station.as_ref().is_some_and(|st| receiver::is_known(&st.url)) { s::receiver_gone() } else { s::no_receiver() };
 	let Some((station, state)) = station.and_then(|st| receiver::state(&st.url).map(|r| (st, r))) else {
-		app.borrow_mut().say(&s::no_receiver());
+		app.borrow_mut().say(&absent);
 		return None;
 	};
 	if !state.tunable {

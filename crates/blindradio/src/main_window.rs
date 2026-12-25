@@ -239,7 +239,7 @@ pub fn dispatch(app: &Rc<RefCell<App>>, action: Action) {
 			// Quick playback or a test: the URL plays as a throwaway
 			// station and is not added anywhere (Recent still lists it).
 			let frame = app.borrow().win.frame;
-			let prompt = TextEntryDialog::builder(&frame, &s::stream_url(), &s::open_url_title())
+			let prompt = TextEntryDialog::builder(&frame, &s::stream_url().replace('&', ""), &s::open_url_title())
 				.with_default_value(&crate::clipboard::url())
 				.with_style(TextEntryDialogStyle::Default | TextEntryDialogStyle::ProcessEnter)
 				.build();
