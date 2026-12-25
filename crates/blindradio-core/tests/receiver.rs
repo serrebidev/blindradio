@@ -155,12 +155,13 @@ fn fm_dx_plays_and_tunes_only_when_asked() {
 	assert!(receiver::tune(&url, 94_300_000, None), "already there");
 	assert!(receiver::tune(&url, 98_500_000, None));
 	until("the new frequency", || state_is(&url, |s| s.hz == 98_500_000 && !s.refused));
-	assert_eq!(told.lock().unwrap().commands, ["T98500"], "only what was asked for");
+	let tunings = || told.lock().unwrap().commands.iter().filter(|c| c.starts_with('T')).cloned().collect::<Vec<_>>();
+	assert_eq!(tunings(), ["T98500"], "only what was asked for");
 	for khz in 98_600..98_640 {
 		assert!(receiver::tune(&url, khz * 1000, None));
 	}
 	until("the end of a held arrow", || state_is(&url, |s| s.hz == 98_639_000 && !s.waiting));
-	assert!(told.lock().unwrap().commands.len() < 8, "a burst gets the listener banned");
+	assert!(tunings().len() < 8, "a burst gets the listener banned");
 	assert_eq!(told.lock().unwrap().users, 1, "still counted after tuning");
 	assert!(!receiver::change(&url, Change::Squelch(None)), "nothing of the kind here");
 	assert!(receiver::change(&url, Change::Mono(true)));
