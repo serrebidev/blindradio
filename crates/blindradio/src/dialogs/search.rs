@@ -54,9 +54,9 @@ struct Hits {
 }
 
 impl Hits {
-	/// Shows each answer as it comes. The first takes the focus and plays; the rest go below
-	/// it without a word.
-	fn follow(self, app: &App, mut answers: UnboundedReceiver<Vec<Station>>) {
+	/// Shows each answer as it comes. The first takes the focus and plays; the rest go in
+	/// around it, best match first, without a word.
+	fn follow(self, app: &App, mut answers: UnboundedReceiver<Vec<(usize, Station)>>) {
 		app.bridge.spawn(
 			self.token.clone(),
 			async move { (answers.recv().await, answers) },
@@ -68,12 +68,12 @@ impl Hits {
 				match found {
 					Some(found) if shown == 0 => {
 						app.clear_message();
-						self.list.set_stations(found, 0);
+						self.list.set_stations(found.into_iter().map(|(_, s)| s).collect(), 0);
 						self.list.list.set_focus();
 						self.list.land(app);
 						self.favorite.set_label(&favorite_label_of(app, &self.list));
 					}
-					Some(found) => self.list.append(&found),
+					Some(found) => self.list.insert(found),
 					None => {
 						app.chime();
 						return app.say(&if shown == 0 { s::no_results() } else { s::results_found(shown) });

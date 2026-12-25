@@ -53,6 +53,7 @@ mod played;
 pub mod radio_browser;
 pub mod radionet;
 mod receivers;
+mod relevance;
 pub mod rstreams;
 pub mod shoutcast;
 pub mod tunein;
@@ -400,6 +401,8 @@ pub struct Sources {
 }
 
 const SEARCH_TIMEOUT: Duration = Duration::from_secs(8);
+/// How long the first results wait for better ones.
+const LANDING_WAIT: Duration = Duration::from_millis(1200);
 
 /// The directories Search asks, by browse id, best first. Receivers stay last.
 const SEARCHED: [&str; 14] = [
@@ -468,7 +471,22 @@ fn answers(station: &Station, name: &str) -> bool {
 	.flatten()
 	.collect::<Vec<_>>()
 	.join(" ");
-	holds_words(&text, name)
+	holds_words(&text, name) || relevance::same_name(&station.name, name)
+}
+
+fn ranked(stations: Vec<Station>, q: &SearchQuery, rank: usize) -> Vec<(relevance::Key, Station)> {
+	let receivers = rank > 0 && SEARCHED[rank - 1] == receivers::ROOT;
+	stations
+		.into_iter()
+		.enumerate()
+		.map(|(index, s)| {
+			let mut key = relevance::key(&s, q, index, rank);
+			if receivers {
+				key.0 = relevance::RECEIVER;
+			}
+			(key, s)
+		})
+		.collect()
 }
 
 /// `own` then the rows of `older` from before it. A list without times cannot be joined.
@@ -723,7 +741,8 @@ impl Sources {
 	}
 
 	/// Asks every directory at once, each in a task of its own. The answers come as they are
-	/// ready, with the directory's place in `SEARCHED`; one that fails or is slow answers empty.
+	/// ready, with the directory's place in `SEARCHED` from 1; one that fails or is slow answers
+	/// empty.
 	/// Without a name only Radio Browser can apply the filters; the others would return
 	/// unrelated stations.
 	fn ask(self: &Arc<Self>, q: &SearchQuery) -> JoinSet<(usize, Vec<Station>)> {
@@ -736,7 +755,15 @@ impl Sources {
 			}
 			let (sources, q) = (Arc::clone(self), q.clone());
 			let work = tokio::spawn(async move {
-				let mut found = sources.ask_one(id, &q).await.unwrap_or_default();
+				let plainer = relevance::plainer(&q.name).map(|name| SearchQuery { name, ..q.clone() });
+				let (found, more) = tokio::join!(sources.ask_one(id, &q), async {
+					match &plainer {
+						Some(q) => sources.ask_one(id, q).await.unwrap_or_default(),
+						None => Vec::new(),
+					}
+				});
+				let mut found = found.unwrap_or_default();
+				found.extend(more);
 				found.retain(|s| answers(s, &q.name));
 				found
 			});
@@ -744,7 +771,7 @@ impl Sources {
 				// A late one is let go, not stopped: the catalogue it is downloading then
 				// serves the next search.
 				let found = tokio::time::timeout(SEARCH_TIMEOUT, work).await;
-				(rank, found.ok().and_then(|r| r.ok()).unwrap_or_default())
+				(rank + 1, found.ok().and_then(|r| r.ok()).unwrap_or_default())
 			});
 		}
 		asked
@@ -762,49 +789,78 @@ impl Sources {
 			.collect()
 	}
 
-	/// Every answer together, in directory order, once the last directory is done.
+	/// Every answer together, best match first, once the last directory is done.
 	pub async fn search(self: &Arc<Self>, q: &SearchQuery) -> Vec<Station> {
 		let mut answers = self.ask(q).join_all().await;
-		// Before the receivers, the last of `SEARCHED`.
-		answers.push((SEARCHED.len() - 2, self.in_networks(q)));
-		answers.sort_by_key(|(rank, _)| *rank);
+		answers.push((0, self.in_networks(q)));
+		let mut found: Vec<_> = answers.into_iter().flat_map(|(rank, stations)| ranked(stations, q, rank)).collect();
+		found.sort_by_key(|(key, _)| *key);
 		let mut seen = HashSet::new();
-		answers
-			.into_iter()
-			.flat_map(|(_, stations)| stations)
-			.filter(|s| seen.insert(s.url.clone()))
-			.collect()
+		found.into_iter().map(|(_, s)| s).filter(|s| seen.insert(s.url.clone())).collect()
 	}
 
 	/// Hands over the stations as directories answer, never one address twice, never an empty
-	/// list. The networks need no download and come first. Stops when `found` returns false.
+	/// list. Each comes with the row it goes in, in the list so far, best match first. Stops when
+	/// `found` returns false.
+	///
+	/// Somebody lands on the first row and hears it. So the first list waits for a directory that
+	/// knows which stations are popular, though not for long.
 	pub async fn search_each(
 		self: &Arc<Self>,
 		q: &SearchQuery,
-		mut found: impl FnMut(Vec<Station>) -> bool + Send,
+		mut found: impl FnMut(Vec<(usize, Station)>) -> bool + Send,
 	) {
 		let mut asked = self.ask(q);
+		let (rb, tunein) = (1, 2);
+		let mut awaited: HashSet<usize> = [rb, tunein].into_iter().filter(|rank| self.on(SEARCHED[rank - 1])).collect();
+		if q.name.trim().is_empty() {
+			awaited.remove(&tunein);
+		}
+		let give_up = tokio::time::Instant::now() + LANDING_WAIT;
+		let mut late = false;
 		let mut seen = HashSet::new();
-		// Somebody asking for a station by name rarely wants a receiver near it: those wait
-		// until there is something else to land on, or nothing else to come.
-		let mut receivers = Vec::new();
-		let mut next = Some(self.in_networks(q));
-		while let Some(mut stations) = next {
-			if !seen.is_empty() || asked.is_empty() {
-				stations.append(&mut receivers);
-			}
-			stations.retain(|s| seen.insert(s.url.clone()));
-			if !stations.is_empty() && !found(stations) {
-				return;
-			}
-			next = match asked.join_next().await {
-				Some(Ok((rank, stations))) if SEARCHED[rank] == receivers::ROOT => {
-					receivers = stations;
-					Some(Vec::new())
+		let mut shown: Vec<relevance::Key> = Vec::new();
+		let mut held = ranked(self.in_networks(q), q, 0);
+		loop {
+			held.sort_by_key(|(key, _)| *key);
+			let land = !shown.is_empty()
+				|| asked.is_empty()
+				|| held.first().is_some_and(|((fit, ..), _)| {
+					*fit < relevance::RECEIVER && (late || awaited.is_empty())
+				})
+				|| held.iter().take_while(|((fit, ..), _)| *fit == 0).any(|((.., rank), _)| *rank <= rb);
+			if land {
+				let mut rows = Vec::new();
+				for (key, station) in held.drain(..) {
+					if seen.insert(station.url.clone()) {
+						let row = shown.partition_point(|k| *k <= key);
+						shown.insert(row, key);
+						rows.push((row, station));
+					}
 				}
-				Some(answer) => Some(answer.map(|(_, stations)| stations).unwrap_or_default()),
-				None => None,
+				if !rows.is_empty() && !found(rows) {
+					return;
+				}
+			}
+			let answer = if late || !shown.is_empty() {
+				asked.join_next().await
+			} else {
+				match tokio::time::timeout_at(give_up, asked.join_next()).await {
+					Ok(answer) => answer,
+					Err(_) => {
+						late = true;
+						continue;
+					}
+				}
 			};
+			match answer {
+				Some(Ok((rank, stations))) => {
+					awaited.remove(&rank);
+					held.extend(ranked(stations, q, rank));
+				}
+				Some(Err(_)) => {}
+				None => return,
+			}
 		}
 	}
 

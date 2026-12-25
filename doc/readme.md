@@ -63,9 +63,11 @@ It has no shortcut of its own; give it one in File > Keyboard Shortcuts.
 ## Searching
 
 Ctrl+F opens Search: Name, Genre, Country and Language. Every box starts on Any. Enter in the
-Name box starts the search. Results appear as each directory answers: the first one plays, and
-the rest are added below it while you listen. When every directory is done, BlindRadio says how
-many results there are.
+Name box starts the search. The best match comes first and plays: a station with exactly the name you
+typed, then names that begin with it, then names that contain it. Popular stations come first
+among equals. Words such as FM and Radio count little, so slam fm also finds SLAM!. More results are
+added while you listen, each in its place, and you stay on your station. Home goes to the
+best match. When every directory is done, BlindRadio says how many results there are.
 The Name box keeps your last 10 names: Down goes through them and Enter searches again.
 Clear Recent Searches forgets them.
 For a sound when a search or a page scan is done, turn on Play a Sound When a Search Is Done in

@@ -103,13 +103,24 @@ impl StationList {
 		}
 	}
 
-	/// Adds rows at the end; focus and selection stay.
-	pub fn append(&self, stations: &[Station]) {
+	/// Puts each station in at its row, one after the other. The focus stays on its station.
+	pub fn insert(&self, stations: Vec<(usize, Station)>) {
 		self.quiet.set(true);
-		let all: Rc<[Station]> = self.stations().iter().chain(stations).cloned().collect();
-		self.show_rows(all.len() - stations.len(), stations);
-		*self.stations.borrow_mut() = all;
+		let mut current = self.current();
+		let mut all = self.stations().to_vec();
+		self.list.freeze();
+		for (row, station) in stations {
+			self.show_rows(row, std::slice::from_ref(&station));
+			all.insert(row, station);
+			current = current.map(|at| at + usize::from(row <= at));
+		}
+		self.list.thaw();
+		*self.stations.borrow_mut() = all.into();
 		self.quiet.set(false);
+		// The native list moves it along; the ones wx draws itself may not.
+		if let Some(at) = current.filter(|_| self.current() != current) {
+			self.select(at, false);
+		}
 	}
 
 	fn show_rows(&self, from: usize, stations: &[Station]) {

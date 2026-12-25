@@ -1415,9 +1415,6 @@ pub fn use_global() -> String {
 pub fn on() -> String {
 	patois::t("On")
 }
-pub fn off() -> String {
-	patois::t("Off")
-}
 pub fn st_ts_minutes() -> String {
 	patois::t("Buffer &Minutes (blank is global)")
 }

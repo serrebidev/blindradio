@@ -459,9 +459,9 @@ async fn search_drops_what_directories_guessed() {
 	]);
 	let found = src.search(&q("cknw")).await;
 	let names: Vec<_> = found.iter().map(|s| s.name.as_str()).collect();
-	assert_eq!(names, ["730 CKNW", "CKNW", "Z100", "Smooth", "CKNW AM980"]);
-	assert_eq!(found[2].details.call_sign.as_deref(), Some("CKNW-FM"));
-	assert_eq!(found[2].details.genre.as_deref(), Some("Top 40"));
+	assert_eq!(names, ["730 CKNW", "Z100", "CKNW AM980", "CKNW", "Smooth"], "one that will not play goes below its equals");
+	assert_eq!(found[1].details.call_sign.as_deref(), Some("CKNW-FM"));
+	assert_eq!(found[1].details.genre.as_deref(), Some("Top 40"));
 }
 
 #[tokio::test]
@@ -544,14 +544,42 @@ async fn answers_come_as_directories_are_ready() {
 	let started = Instant::now();
 	let mut got = Vec::new();
 	src.search_each(&q("salad classic"), |stations| {
-		got.extend(stations.into_iter().map(|s| s.source.label().to_owned()));
+		for (row, station) in stations {
+			got.insert(row, station.source.label().to_owned());
+		}
 		got.len() < 3
 	})
 	.await;
 	assert!(started.elapsed() < Duration::from_secs(6), "{:?}", started.elapsed());
-	assert_eq!(got[0], "SomaFM", "the networks need no download");
-	got[1..].sort();
-	assert_eq!(got[1..], ["Radio Browser", "iHeartRadio"]);
+	assert_eq!(got, ["Radio Browser", "iHeartRadio", "SomaFM"], "best match first, whoever is quickest");
+}
+
+/// Icecast answers first with a poor match; the station asked for is still where you land.
+#[tokio::test]
+async fn the_station_asked_for_comes_first() {
+	let rb = r#"[{"stationuuid":"u1","name":"Radio Pakistan Islamabad","url_resolved":"http://rb.test/1"},
+		{"stationuuid":"u2","name":"Radio Islam","url_resolved":"http://rb.test/2"},
+		{"stationuuid":"u3","name":"SLAM! Hardstyle","url_resolved":"http://rb.test/3"},
+		{"stationuuid":"u4","name":"SLAM!","url_resolved":"http://rb.test/4"}]"#;
+	let (_s, src) = sources(vec![
+		json("/json/stations/search", rb),
+		json("/Search.ashx", r#"{"body":[{"type":"audio","item":"station","text":"SLAM 100.5","guide_id":"s1"}]}"#),
+	]);
+	for query in ["slam", "Slam FM"] {
+		let mut got = Vec::new();
+		src.search_each(&q(query), |stations| {
+			for (row, station) in stations {
+				got.insert(row, station.name);
+			}
+			true
+		})
+		.await;
+		assert_eq!(got[..2], ["SLAM!", "SLAM 100.5"], "{query}: {got:?}");
+		let whole: Vec<String> = src.search(&q(query)).await.into_iter().map(|s| s.name).collect();
+		assert_eq!(whole, got);
+	}
+	let all = src.search(&q("slam")).await;
+	assert_eq!(all.last().unwrap().name, "Radio Islam");
 }
 
 /// The copy an earlier run kept answers with the server gone, and one address comes once.
@@ -567,7 +595,7 @@ async fn moondust_searches_its_saved_copy() {
 	src.set_cache_dir(dir.path().to_path_buf());
 	let mut got = Vec::new();
 	src.search_each(&q("lusaka jazz"), |stations| {
-		got.extend(stations);
+		got.extend(stations.into_iter().map(|(_, s)| s));
 		true
 	})
 	.await;
