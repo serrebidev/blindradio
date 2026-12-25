@@ -224,12 +224,12 @@ Automatic steps on a KiwiSDR follow the channels its owner has set for each band
 ### Which mode to use
 
 - AM: broadcast stations on long wave, medium wave and shortwave, and aircraft.
-- SAM: the same stations, steadier when the signal fades.
+- Synchronous AM (KiwiSDR): the same stations, steadier when the signal fades.
 - USB: amateur radio on 14 MHz and up, ships, aircraft over the oceans, and most data signals.
 - LSB: amateur radio below 10 MHz.
 - CW: Morse code.
-- NFM: two-way radio and amateur repeaters, mostly above 30 MHz.
-- WFM: FM broadcast stations.
+- Narrowband FM: two-way radio and amateur repeaters, mostly above 30 MHz.
+- Wide FM: FM broadcast stations.
 
 If a voice sounds like a duck, change between USB and LSB, or tune in small steps.
 
