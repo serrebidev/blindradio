@@ -21,6 +21,16 @@ fn step_label(hz: u64) -> String {
 	format!("{} kHz", hz as f64 / 1000.0)
 }
 
+/// The name of the frequency box: its unit, and who else hears a change.
+fn frequency_label(state: &State) -> String {
+	match (state.kind, state.others) {
+		(Kind::FmDx, Some(n)) => s::frequency_shared_by().replace("{count}", &n.to_string()),
+		(Kind::FmDx, None) => s::frequency_shared(),
+		_ => s::frequency_in(),
+	}
+	.replace("{unit}", state.unit())
+}
+
 fn status(state: Option<&State>) -> String {
 	let Some(state) = state else {
 		return s::receiver_gone();
@@ -29,7 +39,8 @@ fn status(state: Option<&State>) -> String {
 		Some(format!("{}: {}", s::frequency(), state.describe())),
 		state.station.as_ref().map(|n| format!("{}: {n}", s::receiver_station())),
 		state.signal_label().map(|l| format!("{}: {l}", s::signal())),
-		Some(format!("{}: {} - {} {}", s::receiver_range(), state.number(state.low_hz), state.number(state.high_hz), state.unit())),
+		state.others.map(|n| format!("{}: {n}", s::other_listeners())),
+		Some(format!("{}: {}", s::receiver_range(), state.range())),
 	]
 	.into_iter()
 	.flatten()
@@ -71,7 +82,11 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	};
 	if !state.tunable {
 		// The frequency is unknown until the receiver has answered.
-		let why = if state.hz == 0 { s::receiver_connecting() } else { s::receiver_locked() };
+		let why = if state.hz == 0 {
+			s::receiver_connecting()
+		} else {
+			format!("{}. {}", s::receiver_locked(), state.summary())
+		};
 		app.borrow_mut().say(&why);
 		return None;
 	}
@@ -81,11 +96,12 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let label = |text: &str| {
 		let label = StaticText::builder(&dialog).with_label(text).build();
 		sizer.add(&label, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 5);
+		label
 	};
 	// Each label is created just before the control it names. FM-DX is one radio for everybody on
 	// it, and the label is what a screen reader says before anything can be changed.
-	label(&(if state.kind == Kind::FmDx { s::frequency_shared() } else { s::frequency_in() })
-		.replace("{unit}", state.unit()));
+	let mut named = frequency_label(&state);
+	let name = label(&named);
 	let frequency = TextCtrl::builder(&dialog).with_value(&state.number(state.hz)).build();
 	sizer.add(&frequency, 0, SizerFlag::Expand | SizerFlag::All, 5);
 	label(&s::tune_step());
@@ -298,8 +314,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 				}
 			}
 			None => {
-				let range = format!("{} - {} {}", now.number(now.low_hz), now.number(now.high_hz), now.unit());
-				a.borrow_mut().say(&s::frequency_range().replace("{range}", &range));
+				a.borrow_mut().say(&s::frequency_range().replace("{range}", &now.range()));
 			}
 		}
 	});
@@ -335,6 +350,11 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		let Some(now) = now else {
 			return;
 		};
+		let label = frequency_label(&now);
+		if label != named {
+			name.set_label(&label);
+			named = label;
+		}
 		if let Some(decoded) = decoded
 			&& now.text != read
 		{
@@ -348,7 +368,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			mono.set_value(on);
 		}
 		let (hz, asked) = target.get();
-		let settled = asked.is_none_or(|t| t.elapsed() > SETTLES);
+		let settled = !now.waiting && (now.refused || asked.is_none_or(|t| t.elapsed() > SETTLES));
 		// A decoder picks the sideband it runs on, and a mode it does not run on ends it.
 		if let Some(mode) = mode
 			&& settled
@@ -369,14 +389,17 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			}
 		}
 		if now.hz != hz && settled {
-			// Another listener tuned it. A number being typed stays.
+			// Another listener tuned it, or it did not go where asked. A number being typed stays.
 			target.set((now.hz, None));
-			if !frequency.has_focus() {
+			if !frequency.has_focus() || frequency.get_value() == now.number(hz) {
 				frequency.change_value(&now.number(now.hz));
+			}
+			if !now.refused || refused {
+				a.borrow_mut().say(&s::receiver_moved().replace("{frequency}", &now.describe()));
 			}
 		}
 		if now.refused && !refused {
-			a.borrow_mut().say(&s::receiver_refused());
+			a.borrow_mut().say(&format!("{}, {}", s::receiver_refused(), now.describe()));
 		}
 		refused = now.refused;
 	});

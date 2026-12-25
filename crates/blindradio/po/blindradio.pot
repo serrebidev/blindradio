@@ -1011,6 +1011,16 @@ msgstr ""
 msgid "This receiver does not let listeners tune"
 msgstr ""
 
+msgid ""
+"&Frequency in {unit}, changes it for everyone, other listeners: {count}, Up and Down step"
+msgstr ""
+
+msgid "Receiver moved to {frequency}"
+msgstr ""
+
+msgid "Other listeners"
+msgstr ""
+
 msgid "Receiver not connected"
 msgstr ""
 

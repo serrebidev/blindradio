@@ -18,6 +18,15 @@ const CACHE_AGE: Duration = Duration::from_secs(15 * 60);
 const KINDS: [(&str, Kind); 3] =
 	[("fmdx", Kind::FmDx), ("kiwi", Kind::Kiwi), ("webrx", Kind::OpenWebRx)];
 
+/// What there is to hear, before the name of the software.
+fn title(kind: Kind) -> &'static str {
+	match kind {
+		Kind::FmDx => "FM Radio (FM-DX)",
+		Kind::Kiwi => "Shortwave (KiwiSDR)",
+		Kind::OpenWebRx => "Many Bands (OpenWebRX)",
+	}
+}
+
 type Cached = Mutex<Option<(Instant, Arc<Vec<Station>>)>>;
 
 pub(super) struct Receivers {
@@ -46,6 +55,11 @@ fn station(kind: Kind, name: String, address: &Value, place: Option<String>, cou
 	if !matches!(url.scheme(), "http" | "https") || crate::page::is_local(&url) || !url.username().is_empty() {
 		return None;
 	}
+	// Flags and signs in front: typing the first letter in a list would not find it.
+	let name = match name.trim_start_matches(|c: char| !c.is_alphanumeric() && c != '(') {
+		"" => name,
+		plain => plain.to_owned(),
+	};
 	let slug = KINDS.iter().find(|(_, k)| *k == kind)?.0;
 	let lower = name.to_lowercase();
 	let name = match &place {
@@ -160,7 +174,7 @@ impl Receivers {
 	pub(super) async fn children(&self, client: &Client, id: &str) -> Result<Vec<Node>> {
 		let mut path = id.splitn(3, '/').skip(1);
 		let Some(slug) = path.next() else {
-			return Ok(KINDS.map(|(slug, kind)| folder(format!("{ROOT}/{slug}"), kind.label())).into());
+			return Ok(KINDS.map(|(slug, kind)| folder(format!("{ROOT}/{slug}"), title(kind))).into());
 		};
 		let Some(at) = KINDS.iter().position(|(s, _)| *s == slug) else {
 			return Ok(vec![]);
@@ -211,7 +225,7 @@ mod tests {
 			{"name": "Web only", "url": "http://l.example:8073", "status": "active", "offline": false, "ext_api": 0},
 			{"name": "Unknown", "url": "http://m.example:8073", "status": "active", "offline": false},
 		]}));
-		assert_eq!(kiwis.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["\u{26f0} Hill, Assen"]);
+		assert_eq!(kiwis.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["Hill, Assen"]);
 		let web = open_web_rx(r#"<script>var receivers = [{"label":"Bern","receivers":[
 			{"label":"HF","url":"http://o.example/","type":"OpenWebRX"},
 			{"label":"K","url":"http://p.example/","type":"KiwiSDR"}]}];

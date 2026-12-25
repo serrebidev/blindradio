@@ -38,6 +38,13 @@ const MAX_MESSAGE: usize = 4 * 1024 * 1024;
 const FM_POLL: Duration = Duration::from_secs(3);
 const FM_CONFIRM: Duration = Duration::from_millis(400);
 const FM_CONFIRMS: u32 = 8;
+/// Changes this close together are sent as one: FM-DX servers ban an address for a burst.
+const FM_GATHER: Duration = Duration::from_millis(100);
+/// What an FM-DX tuner can cover. Many receive only FM, and do not say so.
+const FM_AM_LOW: u64 = 144_000;
+const FM_AM_HIGH: u64 = 30_000_000;
+const FM_LOW: u64 = 64_000_000;
+const FM_HIGH: u64 = 108_000_000;
 const KIWI_KEEPALIVE: Duration = Duration::from_secs(4);
 const WEBRX_RATE: u32 = 24_000;
 /// Where a KiwiSDR starts when nothing was tuned before: a time signal, heard almost everywhere.
@@ -270,6 +277,10 @@ pub struct State {
 	pub tunable: bool,
 	/// The last tuning did not take.
 	pub refused: bool,
+	/// FM-DX: asked for something and not there yet, so `hz` is still the old frequency.
+	pub waiting: bool,
+	/// FM-DX: how many others are listening.
+	pub others: Option<u32>,
 	/// Filter width chosen, in Hz; `None` is the mode's own.
 	pub width: Option<u32>,
 	/// OpenWebRX: silent below this many dBm.
@@ -316,6 +327,8 @@ impl State {
 			station: None,
 			tunable: false,
 			refused: false,
+			waiting: false,
+			others: None,
 			width: None,
 			squelch: None,
 			decoders: Vec::new(),
@@ -349,7 +362,7 @@ impl State {
 	}
 
 	fn scale(&self) -> u64 {
-		if self.low_hz >= 30_000_000 { 1_000_000 } else { 1000 }
+		if self.kind == Kind::FmDx || self.low_hz >= 30_000_000 { 1_000_000 } else { 1000 }
 	}
 
 	/// The unit frequencies are shown and typed in.
@@ -371,6 +384,32 @@ impl State {
 		text
 	}
 
+	/// The whole range, `87.5 - 108 MHz`.
+	pub fn range(&self) -> String {
+		format!("{} - {} {}", self.number(self.low_hz), self.number(self.high_hz), self.unit())
+	}
+
+	/// What is on, in one line: `98.5 MHz, KISS, 58 dBf`.
+	pub fn summary(&self) -> String {
+		[Some(self.describe()), self.station.clone(), self.signal_label()]
+			.into_iter().flatten().collect::<Vec<_>>().join(", ")
+	}
+
+	/// The ends of the band `hz` is in. FM-DX tuners have nothing between shortwave and FM.
+	fn band_at(&self, hz: u64) -> (u64, u64) {
+		let (low, high) = match self.kind {
+			Kind::FmDx if hz <= FM_AM_HIGH => (self.low_hz, self.high_hz.min(FM_AM_HIGH)),
+			Kind::FmDx => (self.low_hz.max(FM_LOW), self.high_hz),
+			_ => (self.low_hz, self.high_hz),
+		};
+		if low <= high { (low, high) } else { (self.low_hz, self.high_hz) }
+	}
+
+	fn covers(&self, hz: u64) -> bool {
+		let (low, high) = self.band_at(hz);
+		(low..=high).contains(&hz)
+	}
+
 	/// Takes in decoded text, keeping the newest.
 	fn read(&mut self, text: &str) {
 		self.text.extend(text.chars().filter(|c| *c == '\n' || !c.is_control()));
@@ -386,15 +425,23 @@ impl State {
 		self.signal.map(|s| format!("{s} {unit}"))
 	}
 
-	/// A typed frequency, when this receiver covers it.
+	/// A typed frequency, when this receiver covers it. In `unit()`, unless it names its own.
 	pub fn parse(&self, text: &str) -> Option<u64> {
-		hz_of(text, self.scale()).filter(|hz| (self.low_hz..=self.high_hz).contains(hz))
+		let text = text.trim().to_lowercase();
+		let (number, unit) = if let Some(number) = text.strip_suffix("mhz") {
+			(number, 1_000_000)
+		} else if let Some(number) = text.strip_suffix("khz") {
+			(number, 1000)
+		} else {
+			(text.as_str(), self.scale())
+		};
+		hz_of(number, unit).filter(|hz| self.covers(*hz))
 	}
 
 	/// Steps to offer, in Hz.
 	pub fn steps(&self) -> &'static [u64] {
 		if self.kind == Kind::FmDx {
-			&[50_000, 100_000, 200_000]
+			&[1000, 5000, 9000, 10_000, 50_000, 100_000, 200_000]
 		} else {
 			&[100, 500, 1000, 5000, 9000, 10_000, 12_500, 25_000, 100_000]
 		}
@@ -402,8 +449,8 @@ impl State {
 
 	/// The usual spacing for this band and mode.
 	fn usual_step(&self) -> u64 {
-		if self.kind == Kind::FmDx {
-			return 100_000;
+		if self.kind == Kind::FmDx && self.hz > FM_AM_HIGH {
+			return if self.region == 2 { 200_000 } else { 100_000 };
 		}
 		match self.mode.map_or("am", |m| m.id) {
 			"wfm" => 100_000,
@@ -424,15 +471,20 @@ impl State {
 
 	/// One step up or down from `hz`, onto the step's own channels. `None` takes the usual step.
 	pub fn step(&self, hz: u64, step: Option<u64>, up: bool) -> u64 {
+		const AMERICAN: u64 = 200_000;
+		let automatic = step.is_none();
 		let step = step.unwrap_or_else(|| self.usual_step());
-		// North American FM sits on odd tenths, which are not multiples of 200 kHz.
-		let next = match (up, step == 200_000) {
+		// FM in the Americas sits on odd tenths, which are not multiples of 200 kHz.
+		let next = match (up, step == AMERICAN) {
+			(true, true) if automatic => (hz + step / 2) / step * step + step / 2,
+			(false, true) if automatic => ((hz + step / 2).saturating_sub(1) / step * step).saturating_sub(step / 2),
 			(true, true) => hz + step,
 			(false, true) => hz.saturating_sub(step),
 			(true, false) => (hz / step + 1) * step,
 			(false, false) => (hz.saturating_sub(1) / step) * step,
 		};
-		next.clamp(self.low_hz, self.high_hz)
+		let (low, high) = self.band_at(hz);
+		next.clamp(low, high)
 	}
 
 	/// The address that opens this receiver on this frequency, in the form its own site uses.
@@ -496,9 +548,16 @@ pub fn tune(station_url: &str, hz: u64, mode: Option<&str>) -> bool {
 	let mut sent = false;
 	for session in SESSIONS.lock().iter().filter(|s| s.station_url == station_url) {
 		let mut state = session.state.lock();
-		if !state.tunable || !(state.low_hz..=state.high_hz).contains(&hz) {
+		if !state.tunable || !state.covers(hz) {
 			continue;
 		}
+		let shared = state.kind == Kind::FmDx;
+		if shared && hz == state.hz && !state.waiting {
+			// Already there: sent again, it would only clear the station's name for everyone.
+			sent = true;
+			continue;
+		}
+		state.waiting = shared;
 		let mode = mode.and_then(|id| state.kind.mode(id)).or(state.mode);
 		state.refused = false;
 		sent |= session.commands.send(Change::Tune { hz, mode }).is_ok();
@@ -595,6 +654,8 @@ pub struct Page {
 	/// FM-DX: the page offers its frequency box to guests, and its stereo switch.
 	guests_tune: bool,
 	guests_mono: bool,
+	/// FM-DX: the band its owner allows.
+	limits: Option<(u64, u64)>,
 }
 
 fn base_of(url: &Url) -> Url {
@@ -630,6 +691,15 @@ fn link_tuning(kind: Kind, url: &Url) -> Option<Tuning> {
 	}
 }
 
+/// The band an FM-DX page says its owner allows: `Limit: 87.5 MHz - 108 MHz`.
+fn limits(text: &str) -> Option<(u64, u64)> {
+	text.split("Limit:").skip(1).find_map(|rest| {
+		let mut ends = rest.split("MHz").map(|n| hz_of(n.trim().trim_start_matches('-'), 1_000_000));
+		let (low, high) = (ends.next()??, ends.next()??);
+		(low < high).then_some((low, high))
+	})
+}
+
 /// Whether `html`, read from `at`, is a receiver's page. `asked` is the address before redirects,
 /// which can drop the frequency in it.
 pub(crate) fn detect(asked: &str, at: &Url, html: &str) -> Option<Page> {
@@ -663,6 +733,7 @@ pub(crate) fn detect(asked: &str, at: &Url, html: &str) -> Option<Page> {
 		guests_tune: has("input#commandinput:not([disabled]):not([readonly])")
 			&& !has(r#".tuner-status:not([style*="display: none"])"#),
 		guests_mono: has(r#".stereo-container[role="button"]:not([aria-disabled="true"]):not([disabled])"#),
+		limits: limits(&page.root_element().text().collect::<String>()).filter(|_| kind == Kind::FmDx),
 	})
 }
 
@@ -812,9 +883,10 @@ async fn fm_dx(
 	// Its player's own fallback for browsers without its codecs.
 	say(&mut audio, r#"{"type":"fallback","data":"mp3"}"#).await?;
 	// Not tunable until its frequency is known: there is nothing to step from.
+	let (low_hz, high_hz) = page.limits.unwrap_or((FM_AM_LOW, FM_HIGH));
 	let (session, commands) = Registered::new(station_url, State {
-		low_hz: 64_000_000,
-		high_hz: 108_000_000,
+		low_hz,
+		high_hz,
 		..State::new(Kind::FmDx, page.link_base(station_url))
 	});
 	let listen = async {
@@ -835,10 +907,37 @@ async fn fm_dx(
 	tokio::select! {
 		ended = listen => ended,
 		() = fm_dx_state(client, page, &session, commands, titles) => Ok(()),
+		() = fm_dx_place(client, page, &session) => Ok(()),
 	}
 }
 
+/// Learns the channel spacing from where the receiver is, and then waits.
+async fn fm_dx_place(client: &Client, page: &Page, session: &Registered) {
+	if let Ok(url) = page.base.join("static_data")
+		&& let Ok(place) = crate::net::get_json::<Value>(client, url.as_str()).await
+		&& number(&place["qthLongitude"]).is_some_and(|l| (-170.0..-30.0).contains(&l))
+	{
+		let mut state = session.0.lock();
+		(state.region, state.am_channel) = (2, 10_000);
+	}
+	std::future::pending().await
+}
+
+/// The next thing an FM-DX receiver says about itself, if it is text.
+async fn fm_dx_said(control: &mut Option<Socket>) -> Result<Option<Value>> {
+	let Some(socket) = control else {
+		return std::future::pending().await;
+	};
+	Ok(match message(socket.next().await)? {
+		Message::Text(text) => serde_json::from_str(&text).ok(),
+		_ => None,
+	})
+}
+
 /// Follows the receiver's frequency and RDS, and tunes it. Others can tune it at any moment.
+///
+/// `text` stays open as long as we listen, as its own page does. The server counts listeners by it:
+/// with none left it goes back to its owner's frequency after ten seconds, or turns the tuner off.
 async fn fm_dx_state(
 	client: &Client,
 	page: &Page,
@@ -849,13 +948,16 @@ async fn fm_dx_state(
 	let Ok(api) = page.base.join("api") else {
 		return std::future::pending().await;
 	};
-	let mut wait = Duration::ZERO;
+	let mut control = socket(client, &page.base, "text").await.ok();
+	let mut latest = None;
+	let mut due = tokio::time::Instant::now();
 	// What was asked for last, and how many more answers may still show the old state.
 	let mut asked: Option<(Option<u64>, Option<bool>, u32)> = None;
 	let (mut before, mut said) = (String::new(), String::new());
 	loop {
 		tokio::select! {
 			Some(first) = commands.recv() => {
+				sleep(FM_GATHER).await;
 				let (mut tune, mut mono) = (None, None);
 				let mut next = Some(first);
 				while let Some(change) = next {
@@ -867,24 +969,48 @@ async fn fm_dx_state(
 					next = commands.try_recv().ok();
 				}
 				let sent = async {
-					let mut control = socket(client, &page.base, "text").await?;
+					// Closed by its owner, or never let in: only a wish to tune connects again.
+					let socket = match &mut control {
+						Some(open) => open,
+						none => none.insert(socket(client, &page.base, "text").await?),
+					};
 					if let Some(hz) = tune {
-						say(&mut control, format!("T{}", hz / 1000)).await?;
+						say(socket, format!("T{}", hz / 1000)).await?;
 					}
 					if let Some(on) = mono {
-						say(&mut control, if on { "B1" } else { "B0" }).await?;
+						say(socket, if on { "B1" } else { "B0" }).await?;
 					}
-					let _ = control.close(None).await;
 					Ok::<_, CoreError>(())
 				};
-				session.0.lock().refused = sent.await.is_err();
-				asked = Some((tune, mono, FM_CONFIRMS));
+				let lost = sent.await.is_err();
+				if lost {
+					control = None;
+				}
+				asked = (!lost).then_some((tune, mono, FM_CONFIRMS));
+				let mut state = session.0.lock();
+				(state.refused, state.waiting) = (lost, !lost);
+				latest = None;
+				due = tokio::time::Instant::now() + FM_CONFIRM;
+				continue;
 			}
-			() = sleep(wait) => {}
+			said = fm_dx_said(&mut control) => {
+				match said {
+					Ok(Some(now)) if !now["freq"].is_null() => latest = Some(now),
+					Ok(_) => {}
+					Err(_) => control = None,
+				}
+				continue;
+			}
+			() = tokio::time::sleep_until(due) => {}
 		}
-		wait = if asked.is_some() { FM_CONFIRM } else { FM_POLL };
-		let Ok(now) = crate::net::get_json::<Value>(client, api.as_str()).await else {
-			continue;
+		due = tokio::time::Instant::now() + if asked.is_some() { FM_CONFIRM } else { FM_POLL };
+		let now = match latest.take() {
+			Some(now) => now,
+			// It speaks only when something changes.
+			None => match crate::net::get_json::<Value>(client, api.as_str()).await {
+				Ok(now) => now,
+				Err(_) => continue,
+			},
 		};
 		let Some(hz) = number(&now["freq"]).and_then(|f| hz_of(&f.to_string(), 1_000_000)) else {
 			continue;
@@ -893,7 +1019,8 @@ async fn fm_dx_state(
 			let mut state = session.0.lock();
 			state.hz = hz;
 			state.signal = number(&now["sig"]).map(|s| s.round() as i32);
-			state.station = rds(&now, "ps");
+			state.station = sender(&now);
+			state.others = number(&now["users"]).map(|n| (n as u32).saturating_sub(control.is_some().into()));
 			state.tunable = page.guests_tune;
 			state.mono = forced_mono(&now).filter(|_| page.guests_tune && page.guests_mono);
 			asked = asked.and_then(|(want, mono, left)| {
@@ -901,6 +1028,7 @@ async fn fm_dx_state(
 				state.refused = waiting && left == 0;
 				(waiting && left > 0).then(|| (want, mono, left - 1))
 			});
+			state.waiting = asked.is_some();
 			rds_text(&now).unwrap_or_else(|| match &state.station {
 				Some(name) => format!("{}, {name}", state.describe()),
 				None => state.describe(),
@@ -934,6 +1062,17 @@ fn forced_mono(state: &Value) -> Option<bool> {
 fn rds(state: &Value, key: &str) -> Option<String> {
 	let text: String = state[key].as_str()?.chars().filter(|c| !c.is_control()).collect();
 	crate::station::known(&text)
+}
+
+/// The station: as the receiver looked it up from its RDS code, which arrives whole, or the name in
+/// its RDS, which on a weak signal has wrong letters.
+fn sender(state: &Value) -> Option<String> {
+	let found = Some(&state["txInfo"]).filter(|_| state["pi"].as_str().is_some_and(|pi| pi != "?"));
+	match found.and_then(|tx| Some((rds(tx, "tx")?, rds(tx, "city")))) {
+		Some((name, Some(city))) if !name.contains(&city) => Some(format!("{name}, {city}")),
+		Some((name, _)) => Some(name),
+		None => rds(state, "ps"),
+	}
 }
 
 /// RadioText: two buffers and a flag naming the current one.
@@ -1472,9 +1611,15 @@ mod tests {
 		assert_eq!(fm.describe(), "98.5 MHz");
 		assert_eq!(fm.parse("101,3"), Some(101_300_000));
 		assert_eq!(fm.parse("4625"), None);
+		assert_eq!(fm.parse("98.5 MHz"), Some(98_500_000));
+		assert_eq!(fm.parse("98500 khz"), Some(98_500_000));
 		assert_eq!(fm.step(98_500_000, None, true), 98_600_000);
 		assert_eq!(fm.step(98_500_000, Some(200_000), false), 98_300_000);
 		assert_eq!(fm.step(108_000_000, None, true), 108_000_000);
+		let american = State { region: 2, ..fm.clone() };
+		for (from, up, to) in [(98_500, true, 98_700), (98_400, true, 98_500), (98_500, false, 98_300), (98_600, false, 98_500)] {
+			assert_eq!(american.step(from * 1000, None, up), to * 1000, "{from} {up}");
+		}
 		let hf = state(Kind::Kiwi, 1_000_000, Some("am"), 1000, 30_000_000);
 		assert_eq!(hf.describe(), "1000 kHz AM");
 		assert_eq!(hf.step(1_000_000, None, true), 1_010_000);
@@ -1482,6 +1627,35 @@ mod tests {
 		assert_eq!(hf.step(1_003_000, Some(5000), false), 1_000_000);
 		assert_eq!(hf.parse("nan"), None);
 		assert_eq!(hf.signal_label().as_deref(), Some("-73 dBm"));
+	}
+
+	#[test]
+	fn fm_dx_stays_in_the_band_it_is_on() {
+		let am = state(Kind::FmDx, 225_000, None, FM_AM_LOW, FM_HIGH);
+		assert_eq!((am.describe().as_str(), am.range().as_str()), ("0.225 MHz", "0.144 - 108 MHz"));
+		assert_eq!(am.step(225_000, None, true), 234_000, "long wave, not up to FM");
+		assert_eq!(am.step(FM_AM_HIGH, Some(100_000), true), FM_AM_HIGH);
+		assert_eq!((am.parse("0.999"), am.parse("45")), (Some(999_000), None));
+		let fm = state(Kind::FmDx, FM_LOW, None, FM_AM_LOW, FM_HIGH);
+		assert_eq!(fm.step(FM_LOW, None, false), FM_LOW, "not down to nothing");
+		let owned = state(Kind::FmDx, 225_000, None, 87_500_000, FM_HIGH);
+		assert_eq!(owned.step(225_000, None, true), 87_500_000);
+		assert_eq!(owned.parse("66"), None);
+	}
+
+	#[test]
+	fn the_page_says_what_its_owner_allows() {
+		assert_eq!(limits("Limit: my own! Limit: 87.5 MHz - 108 MHz x"), Some((87_500_000, 108_000_000)));
+		assert_eq!(limits("Limit: none"), None);
+		assert_eq!(limits("87.5 MHz - 108 MHz"), None);
+	}
+
+	#[test]
+	fn stations_are_named_by_what_was_looked_up() {
+		let mut now = json!({"ps": "CLUSd XX", "pi": "6B81", "txInfo": {"tx": "Kustradio", "city": "Knokke"}});
+		assert_eq!(sender(&now).as_deref(), Some("Kustradio, Knokke"));
+		now["pi"] = json!("?");
+		assert_eq!(sender(&now).as_deref(), Some("CLUSd XX"));
 	}
 
 	#[test]

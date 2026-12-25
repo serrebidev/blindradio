@@ -1106,6 +1106,15 @@ pub fn frequency_in() -> String {
 pub fn frequency_shared() -> String {
 	patois::t("&Frequency in {unit}, changes it for everyone listening, Up and Down step")
 }
+pub fn frequency_shared_by() -> String {
+	patois::t("&Frequency in {unit}, changes it for everyone, other listeners: {count}, Up and Down step")
+}
+pub fn receiver_moved() -> String {
+	patois::t("Receiver moved to {frequency}")
+}
+pub fn other_listeners() -> String {
+	patois::t("Other listeners")
+}
 pub fn frequency_range() -> String {
 	patois::t("Enter a frequency within {range}")
 }

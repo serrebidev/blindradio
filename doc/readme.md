@@ -192,9 +192,9 @@ own order. Internet-Radio, TuneIn, iHeartRadio and Networks have no ordering.
 
 Browse, Directories, Radio Receivers lists radios that people have connected to the web:
 
-- FM-DX: FM tuners, by country.
-- KiwiSDR: long wave, medium wave and shortwave, from about 0 to 30 MHz.
-- OpenWebRX: amateur radio, shortwave, FM and other bands, whatever its owner set up.
+- FM Radio (FM-DX): FM tuners, by country. Some also receive long wave, medium wave and shortwave.
+- Shortwave (KiwiSDR): long wave, medium wave and shortwave, from about 0 to 30 MHz.
+- Many Bands (OpenWebRX): amateur radio, shortwave, FM and other bands, whatever its owner set up.
 
 Play one like any station. The title is the frequency, or on FM the station's name and radio
 text. Search finds them by name or place. You can also paste the address of a receiver's page
@@ -203,8 +203,10 @@ into Open URL or Add Custom Station.
 Playback, Tune Receiver (Ctrl+Shift+T) opens while a receiver plays:
 
 - Frequency: Up and Down move one step and tune at once. Or type a frequency and press Enter.
-  It is in kHz on shortwave and in MHz on FM and above.
-- Step: how far Up and Down move. Automatic follows the band, such as 9 or 10 kHz on medium wave.
+  It is in kHz on shortwave and in MHz on FM and above. You can also type the unit, such as 981 kHz.
+  On FM-DX the name of this box says how many others are listening.
+- Step: how far Up and Down move. Automatic follows the band, such as 9 or 10 kHz on medium wave,
+  100 kHz on FM, and the odd tenths, such as 98.5 and 98.7, on FM in the Americas.
 - Mode: AM, LSB, USB, CW and others. FM-DX has none. See Which mode to use, below.
 - Filter Width in kHz (KiwiSDR and OpenWebRX): how much of the band you hear. Narrow it to cut
   out a station next to yours, widen it for a fuller sound. Pick a usual width for the mode with
@@ -217,7 +219,7 @@ Playback, Tune Receiver (Ctrl+Shift+T) opens while a receiver plays:
   signal sounds at that pitch, or type its pitch and press Enter. A weak signal gives wrong letters.
 - Force Mono for Everyone Listening (FM-DX, where the receiver has it): less hiss on a weak
   station. It changes the sound for all its listeners.
-- Details: the frequency, station, signal and range.
+- Details: the frequency, station, signal, other listeners on FM-DX, and the range its owner allows.
 - Add Frequency to Favorites saves a KiwiSDR or OpenWebRX receiver on the frequency it is on.
   Playing it later opens there.
 
@@ -236,8 +238,9 @@ Automatic steps on a KiwiSDR follow the channels its owner has set for each band
 If a voice sounds like a duck, change between USB and LSB, or tune in small steps.
 
 An FM-DX receiver is one radio shared by everyone listening to it. Tuning it changes what they
-all hear, so look at who is on first if you can, and expect others to tune it while you listen.
-BlindRadio never tunes one unless you ask. On KiwiSDR you tune only for yourself. An OpenWebRX
+all hear, so check the number of other listeners first, and expect others to tune it while you
+listen. While Tune Receiver is open, BlindRadio says where it moved. BlindRadio never tunes one
+unless you ask. Where the owner does not let listeners tune, Tune Receiver says what is on. On KiwiSDR you tune only for yourself. An OpenWebRX
 receiver lets you tune within its band, and moves everyone when its owner or a visitor
 changes that band.
 

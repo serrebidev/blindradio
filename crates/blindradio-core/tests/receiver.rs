@@ -28,6 +28,8 @@ struct Told {
 	commands: Vec<String>,
 	khz: u32,
 	mono: bool,
+	/// Control connections open now.
+	users: u32,
 }
 type Shared = Arc<Mutex<Told>>;
 
@@ -42,9 +44,9 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 	let key = head.lines().filter_map(|l| l.split_once(": "))
 		.find(|(k, _)| k.eq_ignore_ascii_case("sec-websocket-key")).map(|(_, v)| v.trim());
 	let Some(key) = key else {
-		let (khz, mono) = { let told = told.lock().unwrap(); (told.khz, u8::from(told.mono)) };
+		let (khz, mono, users) = { let told = told.lock().unwrap(); (told.khz, u8::from(told.mono), told.users + 2) };
 		let (kind, body) = match path.as_str() {
-			"/api" => ("application/json", format!(r#"{{"freq":"{:.3}","sig":"48.4","ps":" KISS ","rt0":"","rt1":"","stForced":"{mono}"}}"#, f64::from(khz) / 1000.0)),
+			"/api" => ("application/json", format!(r#"{{"freq":"{:.3}","sig":"48.4","ps":" KISS ","rt0":"","rt1":"","stForced":"{mono}","users":{users}}}"#, f64::from(khz) / 1000.0)),
 			"/status" => ("text/plain", STATUS.into()),
 			_ => ("text/html", page.to_owned()),
 		};
@@ -64,11 +66,19 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 			ws.send(Message::binary(said.as_bytes().to_vec())).await.ok()?;
 		}
 	}
+	if path == "/text" {
+		told.lock().unwrap().users += 1;
+	}
 	let mut tick = tokio::time::interval(Duration::from_millis(100));
 	loop {
 		tokio::select! {
 			read = ws.next() => {
-				let text = read?.ok()?;
+				let Some(Ok(text)) = read else {
+					if path == "/text" {
+						told.lock().unwrap().users -= 1;
+					}
+					return None;
+				};
 				let Ok(text) = text.to_text() else { continue };
 				let mut told = told.lock().unwrap();
 				if let Some(khz) = text.strip_prefix('T').and_then(|t| t.parse().ok()) {
@@ -138,10 +148,20 @@ fn fm_dx_plays_and_tunes_only_when_asked() {
 	assert_eq!((state.signal, state.station.as_deref()), (Some(48), Some("KISS")));
 	assert!(!told.lock().unwrap().commands.iter().any(|c| c.starts_with('T')), "listening tuned it");
 
-	assert!(!receiver::tune(&url, 4_625_000, None), "outside FM");
+	until("the other listeners", || state_is(&url, |s| s.others == Some(2)));
+	assert_eq!(told.lock().unwrap().users, 1, "counted as a listener, once");
+
+	assert!(!receiver::tune(&url, 45_000_000, None), "between shortwave and FM");
+	assert!(receiver::tune(&url, 94_300_000, None), "already there");
 	assert!(receiver::tune(&url, 98_500_000, None));
 	until("the new frequency", || state_is(&url, |s| s.hz == 98_500_000 && !s.refused));
-	assert!(told.lock().unwrap().commands.iter().any(|c| c == "T98500"));
+	assert_eq!(told.lock().unwrap().commands, ["T98500"], "only what was asked for");
+	for khz in 98_600..98_640 {
+		assert!(receiver::tune(&url, khz * 1000, None));
+	}
+	until("the end of a held arrow", || state_is(&url, |s| s.hz == 98_639_000 && !s.waiting));
+	assert!(told.lock().unwrap().commands.len() < 8, "a burst gets the listener banned");
+	assert_eq!(told.lock().unwrap().users, 1, "still counted after tuning");
 	assert!(!receiver::change(&url, Change::Squelch(None)), "nothing of the kind here");
 	assert!(receiver::change(&url, Change::Mono(true)));
 	until("mono", || state_is(&url, |s| s.mono == Some(true) && !s.refused));
