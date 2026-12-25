@@ -115,6 +115,7 @@ fn networks_parse_and_order() {
 			"RNE",
 			"RTHK",
 			"Radio France",
+			"Sveriges Radio",
 		]
 	);
 	let mut ids = HashSet::new();
