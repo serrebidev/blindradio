@@ -128,7 +128,7 @@ impl TuneIn {
 			source: Source::TuneIn,
 			info: (!info.is_empty()).then(|| info.to_owned()),
 			details: Details {
-				unavailable: known(info).filter(|_| unavailable),
+				unavailable: unavailable.then(|| known(info).unwrap_or_else(|| "Not Supported".into())),
 				..Details::default()
 			},
 		})
