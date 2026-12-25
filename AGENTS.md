@@ -76,7 +76,7 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - Directories: `docs/radio-directory-sources.md`. Encoded ring: `docs/encoded-ring-buffer.md`.
 
 ## Release
-- GitHub runners only, publish to Forgejo. Never Forgejo dispatch, never local build for release. Start: `gh workflow run release.yml -R serrebidev/blindradio --ref main -f version=X`. Dry run: add `-f dry_run=true`, builds + signs, publishes nothing, leaves branch `dry-run/vX` on GitHub + Forgejo: delete both.
+- GitHub runners only, publish to Forgejo. Never Forgejo dispatch, never local build for release. Start: `gh workflow run release.yml -R serrebidev/blindradio --ref main -f version=X`. Dry run: add `-f dry_run=true`, builds + signs, publishes nothing, leaves branch `dry-run/vX` on GitHub + Forgejo: delete both. Left on Forgejo = its sync puts the old commit back on GitHub. Build jobs check out the bump's SHA, never the branch.
 - `## X` in `CHANGELOG.md` on main first, pushed to both remotes. Gate (`ci.yml`), bump, Windows, Linux (ubuntu-22.04), macOS (arm64) run at once. Publish needs gate + all three: pushes bump to Forgejo main, tags, release, uploads. Failed run = nothing published, rerun starts over. Tag exists = refused.
 - GitHub sync disables auto triggers: workflows = workflow_dispatch only. Push CI on GitHub off; gate runs inside release.
 - Bump edits own version in `Cargo.lock` too, then `cargo metadata --locked`. Manifest alone = cargo re-resolves `*` deps, drops to older copies in lock, ships what gate never tested.

@@ -40,6 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       branch: ${{ steps.make.outputs.branch }}
+      # What the other jobs check out: Forgejo's sync can put an older commit back on the branch.
+      sha: ${{ steps.make.outputs.sha }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -101,6 +103,7 @@ jobs:
           [ "$DRY_RUN" = "true" ] || git push -f origin "HEAD:refs/heads/$branch"
           git push -f "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   windows:
     name: Windows assets
@@ -110,7 +113,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ needs.bump.outputs.branch }}
+          ref: ${{ needs.bump.outputs.sha }}
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -228,7 +231,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ needs.bump.outputs.branch }}
+          ref: ${{ needs.bump.outputs.sha }}
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -317,7 +320,7 @@ jobs:
 
       - uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ needs.bump.outputs.branch }}
+          ref: ${{ needs.bump.outputs.sha }}
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -430,7 +433,7 @@ jobs:
       # Collect every platform's signed packages before publishing the release.
       - uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ needs.bump.outputs.branch }}
+          ref: ${{ needs.bump.outputs.sha }}
           fetch-depth: 0
       - name: Download and verify GitHub build artifacts
         env:
