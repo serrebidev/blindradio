@@ -71,7 +71,7 @@ so they match the site. MP3 128k.
 ## Radio Swiss, KEXP and WFUV
 
 - Radio Swiss Jazz, Classic and Pop: `stream.srg-ssr.ch/m/<rsj|rsc_de|rsp>/mp3_128`.
-- KEXP: `kexp-mp3-128.streamguys1.com/kexp128.mp3`.
+- KEXP: `kexp.streamguys1.com/kexp160.aac` (the MP3 address answered 502 on 2026-12-24).
 - WFUV: `wfuv-onair.streamguys.org/onair-hi`.
 
 KCRW's published stream refused the request at check time, so it was not added.
@@ -231,7 +231,10 @@ is retired, per the data model in the moonbase repo), tags, languages, homepage,
 and streams with role/codec/bitrate — the primary stream plays, one row per
 record. Browse files stations by country (227 published shards, names from a
 fixed table in `sources/moondust.rs`); big files page at 500 with Load More.
-Search scans the twelve largest country files, or only the filtered country.
+Search reads the whole dataset from the release archive,
+`releases/latest/download/dist.tar.gz` (about 10 MB, a gzipped tar of `v1/stations/<CC>.ndjson.gz`,
+answers `If-None-Match`). It keeps one short line per playable station in memory and in
+`moondust.tsv.gz`, and asks for a newer archive after 24 hours, when Search opens.
 The dataset states its streams are not playback-checked; records with no known
 country (the planned XX shard) are not published yet and not browsed.
 
@@ -325,3 +328,14 @@ Every network was compared against its owner's own published list.
   `/online-live-internet-radio-stations/<slug>-<cc>-0/` under eight region pages, and
   search by POSTing `textfield` to `/web-radio-live/`. If the wall ever comes down it
   can be scraped like Live365.
+
+## BestMidi radio page (compared 2026-12-24)
+
+[Its list](https://www.bestmidi.com/radio/), last edited in December 2024, is not a directory
+here: more than half of its streams are dead. Its working stations that were missing from
+Networks were added, at the best address found. Left out: single local stations, the paid
+TuneIn Premium group, short news files, and Bauer's stations (see Not added).
+SomaFM serves `<id>-256-mp3` for some channels and `<id>-128-aac` for all, though its channel
+list names neither. EMF's (K-LOVE, Air1) `stream_for/<id>/radiodns/` is AAC-LC 128k,
+`web/aac` is HE-AAC 64k. Radio France: `<id>-hifi.aac` is 192k, some local stations have
+only `-midfi.mp3`.

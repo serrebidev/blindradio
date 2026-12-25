@@ -652,6 +652,13 @@ pub fn searching() -> String {
 pub fn no_results() -> String {
 	patois::t("No results")
 }
+/// Every directory answered: `1 result`, `40 results`.
+pub fn results_found(n: usize) -> String {
+	if n == 1 {
+		return patois::t("1 result");
+	}
+	patois::t("{n} results").replace("{n}", &n.to_string())
+}
 /// No filter in Search's boxes.
 pub fn any() -> String {
 	patois::t("Any")

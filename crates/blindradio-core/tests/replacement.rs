@@ -29,7 +29,7 @@ async fn a_homepage_returns_a_playable_alternative_to_the_saved_address() {
 		info: None,
 		details: Details { homepage: Some(server.url("/city")), ..Details::default() },
 	};
-	let sources = Sources::new(blindradio_core::net::client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(blindradio_core::net::client(), Endpoints::default()));
 	let found = find(&sources, &station).await;
 	assert_eq!(found.len(), 1);
 	assert_eq!(found[0].url, server.url("/new.mp3"));

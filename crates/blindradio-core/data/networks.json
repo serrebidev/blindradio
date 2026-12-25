@@ -860,6 +860,48 @@
         "name": "WREM Canton",
         "url": "https://ncpr-ice.streamguys1.com/WREM",
         "info": "MP3 128k"
+      },
+      {
+        "slug": "ksmu-91-1",
+        "name": "KSMU 91.1",
+        "url": "https://ksmu.streamguys1.com/ksmu3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "kut-hd2",
+        "name": "KUT HD2",
+        "url": "https://streams.kut.org/4427_56?aw_0_1st.playerid=kuthd2-free",
+        "info": "AAC 64k"
+      },
+      {
+        "slug": "whrv-89-5",
+        "name": "WHRV 89.5",
+        "url": "http://whrv.mediaplayer.whro.org/128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "whro-90-3",
+        "name": "WHRO 90.3",
+        "url": "http://whro.mediaplayer.whro.org/128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "altradio-whro",
+        "name": "AltRadio (WHRO)",
+        "url": "http://altradio.mediaplayer.whro.org/128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wpln-international",
+        "name": "WPLN International",
+        "url": "http://wpln.streamguys.org/wplnam.mp3",
+        "info": "MP3 64k"
+      },
+      {
+        "slug": "kuaz-89-1",
+        "name": "KUAZ 89.1",
+        "url": "http://streaming.azpm.org/kuaz192.mp3",
+        "info": "MP3 192k"
       }
     ]
   },
@@ -1646,6 +1688,12 @@
         "name": "Celebrate the Maestro",
         "url": "https://celebratethemaestro.stream.publicradio.org/celebratethemaestro.mp3",
         "info": "MP3 128k"
+      },
+      {
+        "slug": "local-current",
+        "name": "Local Current",
+        "url": "https://localcurrent.stream.publicradio.org/localcurrent.aac",
+        "info": "AAC 128k"
       }
     ]
   },
@@ -1656,358 +1704,358 @@
       {
         "slug": "beatblender",
         "name": "Beat Blender",
-        "url": "https://ice1.somafm.com/beatblender-128-mp3",
-        "info": "Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/beatblender-128-aac",
+        "info": "Electronic, AAC 128k",
         "history": "somafm:beatblender"
       },
       {
         "slug": "brfm",
         "name": "Black Rock FM",
-        "url": "https://ice1.somafm.com/brfm-128-mp3",
-        "info": "Eclectic, MP3 128k",
+        "url": "https://ice1.somafm.com/brfm-128-aac",
+        "info": "Eclectic, AAC 128k",
         "history": "somafm:brfm"
       },
       {
         "slug": "bootliquor",
         "name": "Boot Liquor",
-        "url": "https://ice1.somafm.com/bootliquor-128-mp3",
-        "info": "Americana, MP3 128k",
+        "url": "https://ice1.somafm.com/bootliquor-128-aac",
+        "info": "Americana, AAC 128k",
         "history": "somafm:bootliquor"
       },
       {
         "slug": "bossa",
         "name": "Bossa Beyond",
-        "url": "https://ice1.somafm.com/bossa-128-mp3",
-        "info": "Bossanova, World, MP3 128k",
+        "url": "https://ice1.somafm.com/bossa-256-mp3",
+        "info": "Bossanova, World, MP3 256k",
         "history": "somafm:bossa"
       },
       {
         "slug": "chillits",
         "name": "Chillits Radio",
-        "url": "https://ice1.somafm.com/chillits-128-mp3",
-        "info": "Chill, Live, MP3 128k",
+        "url": "https://ice1.somafm.com/chillits-256-mp3",
+        "info": "Chill, Live, MP3 320k",
         "history": "somafm:chillits"
       },
       {
         "slug": "christmas",
         "name": "Christmas Lounge",
-        "url": "https://ice1.somafm.com/christmas-128-mp3",
-        "info": "Holiday, MP3 128k",
+        "url": "https://ice1.somafm.com/christmas-256-mp3",
+        "info": "Holiday, MP3 256k",
         "history": "somafm:christmas"
       },
       {
         "slug": "xmasrocks",
         "name": "Christmas Rocks!",
-        "url": "https://ice1.somafm.com/xmasrocks-128-mp3",
-        "info": "Holiday, MP3 128k",
+        "url": "https://ice1.somafm.com/xmasrocks-128-aac",
+        "info": "Holiday, AAC 128k",
         "history": "somafm:xmasrocks"
       },
       {
         "slug": "cliqhop",
         "name": "cliqhop idm",
-        "url": "https://ice1.somafm.com/cliqhop-128-mp3",
-        "info": "Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/cliqhop-256-mp3",
+        "info": "Electronic, MP3 256k",
         "history": "somafm:cliqhop"
       },
       {
         "slug": "covers",
         "name": "Covers",
-        "url": "https://ice1.somafm.com/covers-128-mp3",
-        "info": "Eclectic, MP3 128k",
+        "url": "https://ice1.somafm.com/covers-128-aac",
+        "info": "Eclectic, AAC 128k",
         "history": "somafm:covers"
       },
       {
         "slug": "deepspaceone",
         "name": "Deep Space One",
-        "url": "https://ice1.somafm.com/deepspaceone-128-mp3",
-        "info": "Ambient, MP3 128k",
+        "url": "https://ice1.somafm.com/deepspaceone-128-aac",
+        "info": "Ambient, AAC 128k",
         "history": "somafm:deepspaceone"
       },
       {
         "slug": "defcon",
         "name": "DEF CON Radio",
-        "url": "https://ice1.somafm.com/defcon-128-mp3",
-        "info": "Electronic, Specials, MP3 128k",
+        "url": "https://ice1.somafm.com/defcon-256-mp3",
+        "info": "Electronic, Specials, MP3 256k",
         "history": "somafm:defcon"
       },
       {
         "slug": "deptstore",
         "name": "Department Store Christmas",
-        "url": "https://ice1.somafm.com/deptstore-128-mp3",
-        "info": "Holiday, MP3 128k",
+        "url": "https://ice1.somafm.com/deptstore-256-mp3",
+        "info": "Holiday, MP3 256k",
         "history": "somafm:deptstore"
       },
       {
         "slug": "digitalis",
         "name": "Digitalis",
-        "url": "https://ice1.somafm.com/digitalis-128-mp3",
-        "info": "Electronic, Alternative, MP3 128k",
+        "url": "https://ice1.somafm.com/digitalis-256-mp3",
+        "info": "Electronic, Alternative, MP3 256k",
         "history": "somafm:digitalis"
       },
       {
         "slug": "doomed",
         "name": "Doomed",
-        "url": "https://ice1.somafm.com/doomed-128-mp3",
-        "info": "Ambient, Industrial, MP3 128k",
+        "url": "https://ice1.somafm.com/doomed-256-mp3",
+        "info": "Ambient, Industrial, MP3 256k",
         "history": "somafm:doomed"
       },
       {
         "slug": "dronezone",
         "name": "Drone Zone",
-        "url": "https://ice1.somafm.com/dronezone-128-mp3",
-        "info": "Ambient, MP3 128k",
+        "url": "https://ice1.somafm.com/dronezone-256-mp3",
+        "info": "Ambient, MP3 256k",
         "history": "somafm:dronezone"
       },
       {
         "slug": "dz2",
         "name": "Drone Zone 2",
-        "url": "https://ice1.somafm.com/dz2-128-mp3",
-        "info": "Ambient, MP3 128k",
+        "url": "https://ice1.somafm.com/dz2-128-aac",
+        "info": "Ambient, AAC 128k",
         "history": "somafm:dz2"
       },
       {
         "slug": "dubstep",
         "name": "Dub Step Beyond",
-        "url": "https://ice1.somafm.com/dubstep-128-mp3",
-        "info": "Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/dubstep-256-mp3",
+        "info": "Electronic, MP3 256k",
         "history": "somafm:dubstep"
       },
       {
         "slug": "fluid",
         "name": "Fluid",
-        "url": "https://ice1.somafm.com/fluid-128-mp3",
-        "info": "Electronic, Hiphop, MP3 128k",
+        "url": "https://ice1.somafm.com/fluid-128-aac",
+        "info": "Electronic, Hiphop, AAC 128k",
         "history": "somafm:fluid"
       },
       {
         "slug": "folkfwd",
         "name": "Folk Forward",
-        "url": "https://ice1.somafm.com/folkfwd-128-mp3",
-        "info": "Folk, Alternative, MP3 128k",
+        "url": "https://ice1.somafm.com/folkfwd-128-aac",
+        "info": "Folk, Alternative, AAC 128k",
         "history": "somafm:folkfwd"
       },
       {
         "slug": "groovesalad",
         "name": "Groove Salad",
-        "url": "https://ice1.somafm.com/groovesalad-128-mp3",
-        "info": "Ambient, Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/groovesalad-256-mp3",
+        "info": "Ambient, Electronic, MP3 256k",
         "history": "somafm:groovesalad"
       },
       {
         "slug": "groovesalad2",
         "name": "Groove Salad 2",
-        "url": "https://ice1.somafm.com/groovesalad2-128-mp3",
-        "info": "Ambient, Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/groovesalad2-256-mp3",
+        "info": "Ambient, Electronic, MP3 256k",
         "history": "somafm:groovesalad2"
       },
       {
         "slug": "gsclassic",
         "name": "Groove Salad Classic",
-        "url": "https://ice1.somafm.com/gsclassic-128-mp3",
-        "info": "Ambient, Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/gsclassic-128-aac",
+        "info": "Ambient, Electronic, AAC 128k",
         "history": "somafm:gsclassic"
       },
       {
         "slug": "reggae",
         "name": "Heavyweight Reggae",
-        "url": "https://ice1.somafm.com/reggae-128-mp3",
-        "info": "Reggae, MP3 128k",
+        "url": "https://ice1.somafm.com/reggae-256-mp3",
+        "info": "Reggae, MP3 320k",
         "history": "somafm:reggae"
       },
       {
         "slug": "illstreet",
         "name": "Illinois Street Lounge",
-        "url": "https://ice1.somafm.com/illstreet-128-mp3",
-        "info": "Lounge, MP3 128k",
+        "url": "https://ice1.somafm.com/illstreet-128-aac",
+        "info": "Lounge, AAC 128k",
         "history": "somafm:illstreet"
       },
       {
         "slug": "indiepop",
         "name": "Indie Pop Rocks!",
-        "url": "https://ice1.somafm.com/indiepop-128-mp3",
-        "info": "Alternative, Rock, MP3 128k",
+        "url": "https://ice1.somafm.com/indiepop-128-aac",
+        "info": "Alternative, Rock, AAC 128k",
         "history": "somafm:indiepop"
       },
       {
         "slug": "jollysoul",
         "name": "Jolly Ol' Soul",
-        "url": "https://ice1.somafm.com/jollysoul-128-mp3",
-        "info": "Holiday, MP3 128k",
+        "url": "https://ice1.somafm.com/jollysoul-128-aac",
+        "info": "Holiday, AAC 128k",
         "history": "somafm:jollysoul"
       },
       {
         "slug": "seventies",
         "name": "Left Coast 70s",
-        "url": "https://ice1.somafm.com/seventies-128-mp3",
-        "info": "70s, Rock, MP3 128k",
+        "url": "https://ice1.somafm.com/seventies-128-aac",
+        "info": "70s, Rock, AAC 128k",
         "history": "somafm:seventies"
       },
       {
         "slug": "lush",
         "name": "Lush",
-        "url": "https://ice1.somafm.com/lush-128-mp3",
-        "info": "Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/lush-128-aac",
+        "info": "Electronic, AAC 128k",
         "history": "somafm:lush"
       },
       {
         "slug": "metal",
         "name": "Metal Detector",
-        "url": "https://ice1.somafm.com/metal-128-mp3",
-        "info": "Metal, MP3 128k",
+        "url": "https://ice1.somafm.com/metal-128-aac",
+        "info": "Metal, AAC 128k",
         "history": "somafm:metal"
       },
       {
         "slug": "missioncontrol",
         "name": "Mission Control",
-        "url": "https://ice1.somafm.com/missioncontrol-128-mp3",
-        "info": "Ambient, Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/missioncontrol-128-aac",
+        "info": "Ambient, Electronic, AAC 128k",
         "history": "somafm:missioncontrol"
       },
       {
         "slug": "n5md",
         "name": "n5MD Radio",
-        "url": "https://ice1.somafm.com/n5md-128-mp3",
-        "info": "Specials, MP3 128k",
+        "url": "https://ice1.somafm.com/n5md-128-aac",
+        "info": "Specials, AAC 128k",
         "history": "somafm:n5md"
       },
       {
         "slug": "poptron",
         "name": "PopTron",
-        "url": "https://ice1.somafm.com/poptron-128-mp3",
-        "info": "Alternative, MP3 128k",
+        "url": "https://ice1.somafm.com/poptron-128-aac",
+        "info": "Alternative, AAC 128k",
         "history": "somafm:poptron"
       },
       {
         "slug": "secretagent",
         "name": "Secret Agent",
-        "url": "https://ice1.somafm.com/secretagent-128-mp3",
-        "info": "Lounge, MP3 128k",
+        "url": "https://ice1.somafm.com/secretagent-128-aac",
+        "info": "Lounge, AAC 128k",
         "history": "somafm:secretagent"
       },
       {
         "slug": "7soul",
         "name": "Seven Inch Soul",
-        "url": "https://ice1.somafm.com/7soul-128-mp3",
-        "info": "Oldies, MP3 128k",
+        "url": "https://ice1.somafm.com/7soul-128-aac",
+        "info": "Oldies, AAC 128k",
         "history": "somafm:7soul"
       },
       {
         "slug": "sf1033",
         "name": "SF 10-33",
-        "url": "https://ice1.somafm.com/sf1033-128-mp3",
-        "info": "Ambient, News, MP3 128k",
+        "url": "https://ice1.somafm.com/sf1033-128-aac",
+        "info": "Ambient, News, AAC 128k",
         "history": "somafm:sf1033"
       },
       {
         "slug": "sfinsf",
         "name": "SF in SF",
-        "url": "https://ice1.somafm.com/sfinsf-128-mp3",
-        "info": "Spoken, MP3 128k",
+        "url": "https://ice1.somafm.com/sfinsf-128-aac",
+        "info": "Spoken, AAC 128k",
         "history": "somafm:sfinsf"
       },
       {
         "slug": "scanner",
         "name": "SF Police Scanner",
-        "url": "https://ice1.somafm.com/scanner-128-mp3",
-        "info": "Live, News, MP3 128k",
+        "url": "https://ice1.somafm.com/scanner-128-aac",
+        "info": "Live, News, AAC 128k",
         "history": "somafm:scanner"
       },
       {
         "slug": "live",
         "name": "SomaFM Live",
-        "url": "https://ice1.somafm.com/live-128-mp3",
-        "info": "Live, Specials, MP3 128k",
+        "url": "https://ice1.somafm.com/live-128-aac",
+        "info": "Live, Specials, AAC 128k",
         "history": "somafm:live"
       },
       {
         "slug": "specials",
         "name": "SomaFM Specials",
-        "url": "https://ice1.somafm.com/specials-128-mp3",
-        "info": "Specials, MP3 128k",
+        "url": "https://ice1.somafm.com/specials-128-aac",
+        "info": "Specials, AAC 128k",
         "history": "somafm:specials"
       },
       {
         "slug": "sonicuniverse",
         "name": "Sonic Universe",
-        "url": "https://ice1.somafm.com/sonicuniverse-128-mp3",
-        "info": "Jazz, MP3 128k",
+        "url": "https://ice1.somafm.com/sonicuniverse-256-mp3",
+        "info": "Jazz, MP3 256k",
         "history": "somafm:sonicuniverse"
       },
       {
         "slug": "spacestation",
         "name": "Space Station Soma",
-        "url": "https://ice1.somafm.com/spacestation-128-mp3",
-        "info": "Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/spacestation-128-aac",
+        "info": "Electronic, AAC 128k",
         "history": "somafm:spacestation"
       },
       {
         "slug": "suburbsofgoa",
         "name": "Suburbs of Goa",
-        "url": "https://ice1.somafm.com/suburbsofgoa-128-mp3",
-        "info": "World, MP3 128k",
+        "url": "https://ice1.somafm.com/suburbsofgoa-128-aac",
+        "info": "World, AAC 128k",
         "history": "somafm:suburbsofgoa"
       },
       {
         "slug": "synphaera",
         "name": "Synphaera Radio",
-        "url": "https://ice1.somafm.com/synphaera-128-mp3",
-        "info": "Ambient, Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/synphaera-256-mp3",
+        "info": "Ambient, Electronic, MP3 256k",
         "history": "somafm:synphaera"
       },
       {
         "slug": "darkzone",
         "name": "The Dark Zone",
-        "url": "https://ice1.somafm.com/darkzone-128-mp3",
-        "info": "Ambient, MP3 128k",
+        "url": "https://ice1.somafm.com/darkzone-256-mp3",
+        "info": "Ambient, MP3 256k",
         "history": "somafm:darkzone"
       },
       {
         "slug": "insound",
         "name": "The In-Sound",
-        "url": "https://ice1.somafm.com/insound-128-mp3",
-        "info": "Oldies, MP3 128k",
+        "url": "https://ice1.somafm.com/insound-256-mp3",
+        "info": "Oldies, MP3 256k",
         "history": "somafm:insound"
       },
       {
         "slug": "thetrip",
         "name": "The Trip",
-        "url": "https://ice1.somafm.com/thetrip-128-mp3",
-        "info": "Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/thetrip-128-aac",
+        "info": "Electronic, AAC 128k",
         "history": "somafm:thetrip"
       },
       {
         "slug": "thistle",
         "name": "ThistleRadio",
-        "url": "https://ice1.somafm.com/thistle-128-mp3",
-        "info": "Celtic, World, MP3 128k",
+        "url": "https://ice1.somafm.com/thistle-128-aac",
+        "info": "Celtic, World, AAC 128k",
         "history": "somafm:thistle"
       },
       {
         "slug": "tikitime",
         "name": "Tiki Time",
-        "url": "https://ice1.somafm.com/tikitime-128-mp3",
-        "info": "Tiki, World, MP3 128k",
+        "url": "https://ice1.somafm.com/tikitime-256-mp3",
+        "info": "Tiki, World, MP3 256k",
         "history": "somafm:tikitime"
       },
       {
         "slug": "u80s",
         "name": "Underground 80s",
-        "url": "https://ice1.somafm.com/u80s-128-mp3",
-        "info": "Alternative, Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/u80s-256-mp3",
+        "info": "Alternative, Electronic, MP3 256k",
         "history": "somafm:u80s"
       },
       {
         "slug": "vaporwaves",
         "name": "Vaporwaves",
-        "url": "https://ice1.somafm.com/vaporwaves-128-mp3",
-        "info": "Electronic, MP3 128k",
+        "url": "https://ice1.somafm.com/vaporwaves-128-aac",
+        "info": "Electronic, AAC 128k",
         "history": "somafm:vaporwaves"
       },
       {
         "slug": "xmasinfrisko",
         "name": "Xmas in Frisko",
-        "url": "https://ice1.somafm.com/xmasinfrisko-128-mp3",
-        "info": "Holiday, MP3 128k",
+        "url": "https://ice1.somafm.com/xmasinfrisko-128-aac",
+        "info": "Holiday, AAC 128k",
         "history": "somafm:xmasinfrisko"
       }
     ]
@@ -2229,8 +2277,8 @@
       {
         "slug": "wfmu",
         "name": "WFMU",
-        "url": "https://stream0.wfmu.org/freeform-high.aac",
-        "info": "AAC 128k"
+        "url": "https://stream0.wfmu.org/freeform-extrahigh-primary.aac",
+        "info": "AAC 256k"
       },
       {
         "slug": "rock-n-soul",
@@ -2759,6 +2807,24 @@
         "name": "Christmas R&B",
         "url": "https://listen.181fm.com/181-xtrue_128k.mp3",
         "info": "MP3 128k"
+      },
+      {
+        "slug": "reggae-roots",
+        "name": "Reggae Roots",
+        "url": "http://relay.181.fm:8096/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "salsa",
+        "name": "Salsa",
+        "url": "http://relay.181.fm:8098/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "sensual-world",
+        "name": "Sensual World",
+        "url": "http://relay.181.fm:8166/",
+        "info": "MP3 128k"
       }
     ]
   },
@@ -3142,8 +3208,8 @@
       {
         "slug": "kexp",
         "name": "KEXP",
-        "url": "https://kexp-mp3-128.streamguys1.com/kexp128.mp3",
-        "info": "MP3 128k"
+        "url": "https://kexp.streamguys1.com/kexp160.aac",
+        "info": "AAC 160k"
       }
     ]
   },
@@ -3157,6 +3223,12 @@
         "name": "WFUV",
         "url": "https://wfuv-onair.streamguys.org/onair-hi",
         "info": "MP3 128k"
+      },
+      {
+        "slug": "wfuv-all-music",
+        "name": "WFUV All Music",
+        "url": "http://wfuv-music.streamguys.org/music-aacplus",
+        "info": "AAC 64k"
       }
     ]
   },
@@ -5286,6 +5358,36 @@
         "name": "Techno",
         "url": "http://www.partyviberadio.com:8046/stream/1/",
         "info": "MP3 320k"
+      },
+      {
+        "slug": "alt-rock",
+        "name": "Alt Rock",
+        "url": "http://www.partyviberadio.com:8032/;listen.pls?sid=1",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "jazz",
+        "name": "Jazz",
+        "url": "http://www.partyviberadio.com:8020/;listen.pls?sid=1",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "pop",
+        "name": "Pop",
+        "url": "http://www.partyviberadio.com:8024/;listen.pls?sid=1",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "psychedelic-trance",
+        "name": "Psychedelic Trance",
+        "url": "http://www.partyviberadio.com:8010/;listen.pls?sid=1",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "rap",
+        "name": "Rap",
+        "url": "http://www.partyviberadio.com:8016/;listen.pls?sid=1",
+        "info": "MP3 320k"
       }
     ]
   },
@@ -5309,56 +5411,56 @@
       {
         "slug": "k-love",
         "name": "K-LOVE",
-        "url": "https://maestro.emfcdn.com/stream_for/k-love/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/k-love/radiodns/",
+        "info": "AAC 128k"
       },
       {
         "slug": "k-love-70s",
         "name": "K-LOVE 70s",
-        "url": "https://maestro.emfcdn.com/stream_for/k-love-70s/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/k-love-70s/radiodns/",
+        "info": "AAC 128k"
       },
       {
         "slug": "k-love-80s",
         "name": "K-LOVE 80s",
-        "url": "https://maestro.emfcdn.com/stream_for/k-love-80s/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/k-love-80s/radiodns/",
+        "info": "AAC 128k"
       },
       {
         "slug": "k-love-90s",
         "name": "K-LOVE 90s",
-        "url": "https://maestro.emfcdn.com/stream_for/k-love-90s/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/k-love-90s/radiodns/",
+        "info": "AAC 128k"
       },
       {
         "slug": "k-love-2000s",
         "name": "K-LOVE 2000s",
-        "url": "https://maestro.emfcdn.com/stream_for/k-love-2000s/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/k-love-2000s/radiodns/",
+        "info": "AAC 128k"
       },
       {
         "slug": "k-love-2010s",
         "name": "K-LOVE 2010s",
-        "url": "https://maestro.emfcdn.com/stream_for/k-love-2010s/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/k-love-2010s/radiodns/",
+        "info": "AAC 128k"
       },
       {
         "slug": "k-love-eras",
         "name": "K-LOVE Eras",
-        "url": "https://maestro.emfcdn.com/stream_for/k-love-eras/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/k-love-eras/radiodns/",
+        "info": "AAC 128k"
       },
       {
         "slug": "k-love-pop",
         "name": "K-LOVE Pop",
-        "url": "https://maestro.emfcdn.com/stream_for/k-love-pop/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/k-love-pop/radiodns/",
+        "info": "AAC 128k"
       },
       {
         "slug": "k-love-future-hits",
         "name": "K-LOVE Future Hits",
-        "url": "https://maestro.emfcdn.com/stream_for/k-love-future-hits/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/k-love-future-hits/radiodns/",
+        "info": "AAC 128k"
       }
     ]
   },
@@ -5369,14 +5471,14 @@
       {
         "slug": "air1",
         "name": "Air1",
-        "url": "https://maestro.emfcdn.com/stream_for/air1/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/air1/radiodns/",
+        "info": "AAC 128k"
       },
       {
         "slug": "air1-worship-always",
         "name": "Air1 Worship Always",
-        "url": "https://maestro.emfcdn.com/stream_for/air1-worship-always/web/aac",
-        "info": "AAC 64k"
+        "url": "https://maestro.emfcdn.com/stream_for/air1-worship-always/radiodns/",
+        "info": "AAC 128k"
       }
     ]
   },
@@ -5399,8 +5501,8 @@
       {
         "slug": "wbai",
         "name": "WBAI",
-        "url": "http://stream.wbai.org:8000/wbai_128",
-        "info": "MP3 64k"
+        "url": "https://streaming.wbai.org/wbai_verizon",
+        "info": "MP3 192k"
       },
       {
         "slug": "wpfw",
@@ -5435,8 +5537,8 @@
       {
         "slug": "triple-m-adelaide",
         "name": "Triple M Adelaide",
-        "url": "https://legacy.scahw.com.au/5mmm_32",
-        "info": "AAC"
+        "url": "https://legacy.scahw.com.au/5mmm_128",
+        "info": "AAC 128k"
       },
       {
         "slug": "triple-m-sydney",
@@ -5453,8 +5555,8 @@
       {
         "slug": "triple-m-90s",
         "name": "Triple M 90s",
-        "url": "http://legacy.scahw.com.au/290s_32",
-        "info": "AAC"
+        "url": "http://legacy.scahw.com.au/290s_128",
+        "info": "AAC 128k"
       },
       {
         "slug": "triple-m-country",
@@ -5471,8 +5573,8 @@
       {
         "slug": "triple-m-80s",
         "name": "Triple M 80s",
-        "url": "http://legacy.scahw.com.au/280s_32",
-        "info": "AAC"
+        "url": "http://legacy.scahw.com.au/280s_128",
+        "info": "AAC 128k"
       },
       {
         "slug": "triple-m-the-border",
@@ -6319,6 +6421,12 @@
         "name": "Boom Radio",
         "url": "https://listen-boomradio.sharp-stream.com/65_boom_radio_live_192",
         "info": "AAC"
+      },
+      {
+        "slug": "boom-light",
+        "name": "Boom Light",
+        "url": "http://listen-boomradio.sharp-stream.com/65_boom_light_256_aac",
+        "info": "AAC 256k"
       }
     ]
   },
@@ -7268,6 +7376,1331 @@
         "name": "The Big Top 40 Show",
         "url": "https://media-ice.musicradio.com/BigTop40MP3",
         "info": "Hit Music, MP3"
+      }
+    ]
+  },
+  {
+    "name": "98.6 The Mix",
+    "slug": "986-the-mix",
+    "stations": [
+      {
+        "slug": "98-6-the-mix-automation",
+        "name": "98.6 The Mix Automation",
+        "url": "http://listen.986themix.com:8532/autodj",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "98-6-the-mix",
+        "name": "98.6 The Mix",
+        "url": "http://listen.986themix.com:8532/stream",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "98-6-the-mix-channel-2",
+        "name": "98.6 The Mix Channel 2",
+        "url": "http://listen.986themix.com:8532/live2",
+        "info": "MP3 320k"
+      }
+    ]
+  },
+  {
+    "name": "Bananavision",
+    "slug": "bananavision",
+    "stations": [
+      {
+        "slug": "bananalodeon-80s",
+        "name": "Bananalodeon 80s",
+        "url": "http://bananavision.tv:8000/bananalodeon_80s.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bananalodeon",
+        "name": "Bananalodeon",
+        "url": "http://bananavision.tv:8000/bananalodeon.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bananarang",
+        "name": "Bananarang",
+        "url": "http://bananavision.tv:8000/bananarang.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bananavision",
+        "name": "Bananavision",
+        "url": "http://bananavision.tv:8000/bananavision.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "brain",
+        "name": "Brain",
+        "url": "http://bananavision.tv:8000/brain.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mst3k",
+        "name": "MST3K",
+        "url": "http://bananavision.tv:8000/mst3k.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "over-the-edge",
+        "name": "Over The Edge",
+        "url": "http://bananavision.tv:8000/ote.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "star-trek-vision",
+        "name": "Star Trek Vision",
+        "url": "http://bananavision.tv:8000/trek.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "BFBS",
+    "slug": "bfbs",
+    "stations": [
+      {
+        "slug": "bfbs-ops",
+        "name": "BFBS Ops",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs9.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-aldershot",
+        "name": "BFBS Aldershot",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs13.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-beats",
+        "name": "BFBS Beats",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs20.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-blandford",
+        "name": "BFBS Blandford",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs14.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-brunei",
+        "name": "BFBS Brunei",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs10.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-canada",
+        "name": "BFBS Canada",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs12.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-catterick",
+        "name": "BFBS Catterick",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs15.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-colchester",
+        "name": "BFBS Colchester",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs16.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-edge",
+        "name": "BFBS Edge",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs22.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-rewind",
+        "name": "BFBS Rewind",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs21.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-salisbury-plain",
+        "name": "BFBS Salisbury Plain",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs17.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-samishran",
+        "name": "BFBS Samishran",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs23.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-scotland",
+        "name": "BFBS Scotland",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs18.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bfbs-best-of-british",
+        "name": "BFBS Best of British",
+        "url": "http://icy-e-04.sharp-stream.com/ssvcbfbs24.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "CBN Radio",
+    "slug": "cbn-radio",
+    "stations": [
+      {
+        "slug": "cbn-christmas",
+        "name": "CBN Christmas",
+        "url": "http://cbnradio.streamguys1.com/christmas-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-contemporary",
+        "name": "CBN Contemporary",
+        "url": "http://cbnradio.streamguys1.com/contemporary-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-cross-country-christmas",
+        "name": "CBN Cross Country Christmas",
+        "url": "http://cbnradio.streamguys1.com/country-christmas-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-cross-country",
+        "name": "CBN Cross Country",
+        "url": "http://cbnradio.streamguys1.com/country-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-fiesta-hoy",
+        "name": "CBN Fiesta Hoy",
+        "url": "http://cbnradio.streamguys1.com/fiesta-hoy-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-gospel",
+        "name": "CBN Gospel",
+        "url": "http://cbnradio.streamguys1.com/gospel-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-news",
+        "name": "CBN News",
+        "url": "http://cbnradio.streamguys1.com/news-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-praise",
+        "name": "CBN Praise",
+        "url": "http://cbnradio.streamguys1.com/praise-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-selah",
+        "name": "CBN Selah",
+        "url": "http://cbnradio.streamguys1.com/instrumental-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-southern-gospel",
+        "name": "CBN Southern Gospel",
+        "url": "http://cbnradio.streamguys1.com/southern-gospel-128K",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cbn-superbook",
+        "name": "CBN Superbook",
+        "url": "http://cbnradio.streamguys1.com/superbook-128K",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "ChristianRock.Net",
+    "slug": "christianrock-net",
+    "stations": [
+      {
+        "slug": "christianclassicrock-net",
+        "name": "ChristianClassicRock.Net",
+        "url": "http://listen.christianclassicrock.net/stream/9/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "christianhardrock-net",
+        "name": "ChristianHardRock.Net",
+        "url": "http://listen.christianhardrock.net/stream/3/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "christianhits-net",
+        "name": "ChristianHits.Net",
+        "url": "http://listen.christianhits.net/stream/5/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "christianpowerpraise-net",
+        "name": "ChristianPowerPraise.Net",
+        "url": "http://listen.christianpowerpraise.net/stream/7/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "christianrock-net",
+        "name": "ChristianRock.Net",
+        "url": "http://listen.christianrock.net/stream/1/",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Community Growth Radio",
+    "slug": "community-growth-radio",
+    "stations": [
+      {
+        "slug": "cgr-1",
+        "name": "CGR 1",
+        "url": "http://s7.voscast.com:10150",
+        "info": "MP3 48k"
+      },
+      {
+        "slug": "cgr-non-stop-classic-country",
+        "name": "CGR Non Stop Classic Country",
+        "url": "http://s3.voscast.com:9578",
+        "info": "MP3 48k"
+      },
+      {
+        "slug": "cgr-50-plus",
+        "name": "CGR 50 Plus",
+        "url": "http://s3.voscast.com:10872",
+        "info": "MP3 48k"
+      }
+    ]
+  },
+  {
+    "name": "Cross Rhythms",
+    "slug": "cross-rhythms",
+    "stations": [
+      {
+        "slug": "cross-rhythms-plymouth",
+        "name": "Cross Rhythms Plymouth",
+        "url": "http://stream.crossrhythms.co.uk/plymouth/hq.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "cross-rhythms-stoke-on-trent",
+        "name": "Cross Rhythms Stoke-on-Trent",
+        "url": "http://stream.crossrhythms.co.uk/city/hq.mp3",
+        "info": "MP3 160k"
+      }
+    ]
+  },
+  {
+    "name": "Easy Radio",
+    "slug": "easy-radio",
+    "stations": [
+      {
+        "slug": "easy-radio-portsmouth",
+        "name": "Easy Radio Portsmouth",
+        "url": "http://listen-nation.sharp-stream.com/nationeasyportsdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "easy-radio-southampton",
+        "name": "Easy Radio Southampton",
+        "url": "http://listen-nation.sharp-stream.com/nationeasysotondab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "easy-radio-uk",
+        "name": "Easy Radio UK",
+        "url": "http://listen-nation.sharp-stream.com/breezyradioukdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "easy-radio-wales",
+        "name": "Easy Radio Wales",
+        "url": "http://listen-nation.sharp-stream.com/swanseabay.mp3",
+        "info": "MP3 320k"
+      }
+    ]
+  },
+  {
+    "name": "Nation Radio",
+    "slug": "nation-radio",
+    "stations": [
+      {
+        "slug": "nation-radio-00s",
+        "name": "Nation Radio 00s",
+        "url": "http://listen-nation.sharp-stream.com/nationradio00sdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-60s",
+        "name": "Nation Radio 60s",
+        "url": "http://listen-nation.sharp-stream.com/nation60sdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-70s",
+        "name": "Nation Radio 70s",
+        "url": "http://listen-nation.sharp-stream.com/nationradio70s-dab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-80s",
+        "name": "Nation Radio 80s",
+        "url": "http://listen-nation.sharp-stream.com/nationradio80s-dab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-90s",
+        "name": "Nation Radio 90s",
+        "url": "http://listen-nation.sharp-stream.com/nationradio90s-dab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "radio-ceredigion",
+        "name": "Radio Ceredigion",
+        "url": "http://listen-nation.sharp-stream.com/ceredigiondab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "club-nation",
+        "name": "Club Nation",
+        "url": "http://listen-nation.sharp-stream.com/clubnationdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-dorset",
+        "name": "Nation Radio Dorset",
+        "url": "http://listen-nation.sharp-stream.com/nationdorsetdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-east-yorkshire",
+        "name": "Nation Radio East Yorkshire",
+        "url": "http://listen-nation.sharp-stream.com/nationhulldab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-scotland",
+        "name": "Nation Radio Scotland",
+        "url": "http://listen-nation.sharp-stream.com/nationscotlanddab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-hits",
+        "name": "Nation Hits",
+        "url": "http://listen-nation.sharp-stream.com/nationhitsdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "love-nation",
+        "name": "Love Nation",
+        "url": "http://listen-nation.sharp-stream.com/lovenationdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-party",
+        "name": "Nation Party",
+        "url": "http://listen-nation.sharp-stream.com/nationpartydab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-rocks",
+        "name": "Nation Rocks",
+        "url": "http://listen-nation.sharp-stream.com/nationrocksdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-south-east-wales",
+        "name": "Nation Radio South East Wales",
+        "url": "http://listen-nation.sharp-stream.com/nationwalesdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-south-hampshire-and-isle-of-wight",
+        "name": "Nation Radio South Hampshire and Isle of Wight",
+        "url": "http://listen-nation.sharp-stream.com/nationhampshiredab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-south-west-wales",
+        "name": "Nation Radio South West Wales",
+        "url": "http://listen-nation.sharp-stream.com/nationwestdab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-suffolk",
+        "name": "Nation Radio Suffolk",
+        "url": "http://listen-nation.sharp-stream.com/nationsuffolk-dab.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "nation-radio-uk",
+        "name": "Nation Radio UK",
+        "url": "http://listen-nation.sharp-stream.com/nationukdab.mp3",
+        "info": "MP3 320k"
+      }
+    ]
+  },
+  {
+    "name": "Fun Kids",
+    "slug": "fun-kids",
+    "stations": [
+      {
+        "slug": "fun-kids-naps",
+        "name": "Fun Kids Naps",
+        "url": "http://n04a-eu.rcs.revma.com/pp2cg1z3tm0uv",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "fun-kids-pop-hits",
+        "name": "Fun Kids Pop Hits",
+        "url": "http://n22a-eu.rcs.revma.com/6m5ucmz3tm0uv",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "fun-kids-junior",
+        "name": "Fun Kids Junior",
+        "url": "http://listen-funkids.sharp-stream.com/funkidsjunior.aac?device=aggregator",
+        "info": "AAC 64k"
+      }
+    ]
+  },
+  {
+    "name": "Lyca Radio",
+    "slug": "lyca-radio",
+    "stations": [
+      {
+        "slug": "lyca-gold",
+        "name": "Lyca Gold",
+        "url": "http://listen-lycaradio.sharp-stream.com/1035.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "lyca-radio",
+        "name": "Lyca Radio",
+        "url": "http://listen-lycaradio.sharp-stream.com/1458.mp3",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "Manx Radio",
+    "slug": "manx-radio",
+    "stations": [
+      {
+        "slug": "manx-radio-am",
+        "name": "Manx Radio AM",
+        "url": "http://icy-e-01.sharp-stream.com/manxradioam.aac",
+        "info": "AAC 96k"
+      },
+      {
+        "slug": "manx-radio-fm",
+        "name": "Manx Radio FM",
+        "url": "http://icy-e-01.sharp-stream.com/manxradiofm.aac",
+        "info": "AAC 96k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Romania International",
+    "slug": "radio-romania-international",
+    "stations": [
+      {
+        "slug": "radio-romania-international-1",
+        "name": "Radio Romania International 1",
+        "url": "http://stream2.srr.ro:8052",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-romania-international-2",
+        "name": "Radio Romania International 2",
+        "url": "http://stream2.srr.ro:8062",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radio-romania-international-3",
+        "name": "Radio Romania International 3",
+        "url": "http://stream2.srr.ro:8072",
+        "info": "MP3 256k"
+      }
+    ]
+  },
+  {
+    "name": "Shine.FM",
+    "slug": "shine-fm",
+    "stations": [
+      {
+        "slug": "brilla-fm",
+        "name": "Brilla FM",
+        "url": "http://mist.olivet.edu:8000/brilla128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "shine-fm",
+        "name": "Shine FM",
+        "url": "http://mist.olivet.edu:8000/shine128",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "shine-rock",
+        "name": "Shine Rock",
+        "url": "http://mist.olivet.edu:8000/shinerock128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "shine-worship",
+        "name": "Shine Worship",
+        "url": "http://mist.olivet.edu:8000/shineworship128",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "Sunrise Radio Yorkshire",
+    "slug": "sunrise-radio-yorkshire",
+    "stations": [
+      {
+        "slug": "sunrise-radio-gold",
+        "name": "Sunrise Radio Gold",
+        "url": "http://streaming.radio.co/s6a51b5927/listen",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "sunrise-radio-yorkshire",
+        "name": "Sunrise Radio Yorkshire",
+        "url": "http://stream1.themediasite.co.uk:8070/mid",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "TSN Radio",
+    "slug": "tsn-radio",
+    "stations": [
+      {
+        "slug": "tsn-ottawa",
+        "name": "TSN Ottawa",
+        "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/CFGOAMAAC.aac",
+        "info": "AAC 40k"
+      },
+      {
+        "slug": "tsn-toronto",
+        "name": "TSN Toronto",
+        "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/CHUMAMAAC.aac",
+        "info": "AAC 64k"
+      }
+    ]
+  },
+  {
+    "name": "UrbanRadio.com",
+    "slug": "urbanradio",
+    "stations": [
+      {
+        "slug": "forever-motown-and-more",
+        "name": "Forever Motown and More",
+        "url": "http://hydra.cdnstream.com/1533_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "gospel",
+        "name": "Gospel",
+        "url": "http://hydra.cdnstream.com/1535_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "greatest-rnb",
+        "name": "Greatest RnB",
+        "url": "http://hydra.cdnstream.com/1534_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hip-hop-and-rnb",
+        "name": "Hip Hop and RnB",
+        "url": "http://hydra.cdnstream.com/1536_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hip-hop",
+        "name": "Hip Hop",
+        "url": "http://hydra.cdnstream.com/1525_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "lite-rnb",
+        "name": "Lite RnB",
+        "url": "http://hydra.cdnstream.com/1539_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "new-rnb",
+        "name": "New RnB",
+        "url": "http://hydra.cdnstream.com/1531_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "old-school-rap",
+        "name": "Old School Rap",
+        "url": "http://hydra.cdnstream.com/1537_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "old-school-rnb",
+        "name": "Old School RnB",
+        "url": "http://hydra.cdnstream.com/1540_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rnb-hits",
+        "name": "RnB Hits",
+        "url": "http://hydra.cdnstream.com/1538_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "slow-jams",
+        "name": "Slow Jams",
+        "url": "http://hydra.cdnstream.com/1532_128",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "smooth-rnb",
+        "name": "Smooth RnB",
+        "url": "http://hydra.cdnstream.com/1541_128",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "WMNF",
+    "slug": "wmnf",
+    "stations": [
+      {
+        "slug": "wmnf-hd4-the-extra",
+        "name": "WMNF HD4 The Extra",
+        "url": "http://stream.wmnf.org:8000/wmnf_hd4",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "wmnf-hd3-the-source",
+        "name": "WMNF HD3 The Source",
+        "url": "http://stream.wmnf.org:8000/wmnf_hd3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "wmnf-88-5",
+        "name": "WMNF 88.5",
+        "url": "http://stream.wmnf.org:8000/wmnf_high_quality",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "World Radio Network",
+    "slug": "world-radio-network",
+    "stations": [
+      {
+        "slug": "wrn-arabic",
+        "name": "WRN Arabic",
+        "url": "http://streaming.edmradio.online:8025/WRN-A",
+        "info": "MP3 64k"
+      },
+      {
+        "slug": "wrn-english-europe",
+        "name": "WRN English Europe",
+        "url": "http://streaming.edmradio.online:8025/WRN-E",
+        "info": "MP3 96k"
+      },
+      {
+        "slug": "wrn-english-north-america-caribbean-africa-asia-and-pacific",
+        "name": "WRN English North America, Caribbean, Africa, Asia and Pacific",
+        "url": "http://streaming.edmradio.online:8025/NAMAAP",
+        "info": "MP3 64k"
+      },
+      {
+        "slug": "wrn-persian",
+        "name": "WRN Persian",
+        "url": "http://streaming.edmradio.online:8025/vor",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wrn-russian",
+        "name": "WRN Russian",
+        "url": "http://streaming.edmradio.online:8025/WRN-R",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "WRMI Legends",
+    "slug": "wrmi-legends",
+    "stations": [
+      {
+        "slug": "radio-disclosure",
+        "name": "Radio Disclosure",
+        "url": "https://streaming2.tux-support.com:7012/",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "wrmi-the-big-one",
+        "name": "WRMI The Big One",
+        "url": "https://streaming2.tux-support.com:7008/",
+        "info": "MP3 256k"
+      }
+    ]
+  },
+  {
+    "name": "WWCR",
+    "slug": "wwcr",
+    "stations": [
+      {
+        "slug": "wwcr-1",
+        "name": "WWCR 1",
+        "url": "http://67.225.254.16:3763/;",
+        "info": "MP3 56k"
+      },
+      {
+        "slug": "wwcr-2",
+        "name": "WWCR 2",
+        "url": "http://67.225.254.16:3863/;",
+        "info": "MP3 56k"
+      },
+      {
+        "slug": "wwcr-3",
+        "name": "WWCR 3",
+        "url": "http://67.225.254.16:3963/;",
+        "info": "MP3 56k"
+      },
+      {
+        "slug": "wwcr-4",
+        "name": "WWCR 4",
+        "url": "http://67.225.254.16:4063/;",
+        "info": "MP3 56k"
+      }
+    ]
+  },
+  {
+    "name": "Z88.3",
+    "slug": "z883",
+    "stations": [
+      {
+        "slug": "g-106-3",
+        "name": "G 106.3",
+        "url": "https://ice.zradio.org/g/high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hot-95-9",
+        "name": "Hot 95.9",
+        "url": "https://ice.zradio.org/h/high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "the-rock",
+        "name": "The Rock",
+        "url": "https://ice.zradio.org/r/high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "z88-3",
+        "name": "Z88.3",
+        "url": "https://ice.zradio.org/z/high.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "ERR",
+    "slug": "err",
+    "language": "et",
+    "stations": [
+      {
+        "slug": "klassikaraadio",
+        "name": "Klassikaraadio",
+        "url": "http://icecast.err.ee/klassikaraadio.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "raadio-tallinn",
+        "name": "Raadio Tallinn",
+        "url": "http://icecast.err.ee/raadiotallinn.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "raadio-2",
+        "name": "Raadio 2",
+        "url": "http://icecast.err.ee/raadio2.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "raadio-4",
+        "name": "Raadio 4",
+        "url": "http://icecast.err.ee/raadio4.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "vikerraadio",
+        "name": "Vikerraadio",
+        "url": "http://icecast.err.ee/vikerraadio.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "J1 Radio",
+    "slug": "j1",
+    "language": "ja",
+    "stations": [
+      {
+        "slug": "j1-gold",
+        "name": "J1 Gold",
+        "url": "http://jenny.torontocast.com:8062/stream",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "j1-hits",
+        "name": "J1 Hits",
+        "url": "http://jenny.torontocast.com:8056/stream",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "RNE",
+    "slug": "rne",
+    "language": "es",
+    "stations": [
+      {
+        "slug": "rne-radio-3",
+        "name": "RNE Radio 3",
+        "url": "http://dispatcher.rndfnk.com/crtve/rner3/main/mp3/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rne-radio-4",
+        "name": "RNE Ràdio 4",
+        "url": "http://dispatcher.rndfnk.com/crtve/rner4/main/mp3/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rne-radio-5",
+        "name": "RNE Radio 5",
+        "url": "http://dispatcher.rndfnk.com/crtve/rne5/main/mp3/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rne-radio-clasica",
+        "name": "RNE Radio Clásica",
+        "url": "http://dispatcher.rndfnk.com/crtve/rnerc/main/mp3/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rne-radio-nacional",
+        "name": "RNE Radio Nacional",
+        "url": "https://dispatcher.rndfnk.com/crtve/rne1/main/mp3/high",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "RTHK",
+    "slug": "rthk",
+    "language": "zh",
+    "stations": [
+      {
+        "slug": "rthk-radio-1",
+        "name": "RTHK Radio 1",
+        "url": "http://stm1.rthk.hk/radio1",
+        "info": "MP3 32k"
+      },
+      {
+        "slug": "rthk-radio-2",
+        "name": "RTHK Radio 2",
+        "url": "http://stm1.rthk.hk/radio2",
+        "info": "MP3 32k"
+      },
+      {
+        "slug": "rthk-radio-3",
+        "name": "RTHK Radio 3",
+        "url": "http://stm1.rthk.hk/radio3",
+        "info": "MP3 32k"
+      },
+      {
+        "slug": "rthk-radio-4",
+        "name": "RTHK Radio 4",
+        "url": "http://stm1.rthk.hk/radio4",
+        "info": "MP3 32k"
+      },
+      {
+        "slug": "rthk-radio-5",
+        "name": "RTHK Radio 5",
+        "url": "http://stm1.rthk.hk/radio5",
+        "info": "MP3 32k"
+      }
+    ]
+  },
+  {
+    "name": "Radio France",
+    "slug": "radio-france",
+    "language": "fr",
+    "stations": [
+      {
+        "slug": "fip-autour-du-groove",
+        "name": "FIP autour du groove",
+        "url": "https://icecast.radiofrance.fr/fipgroove-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-autour-du-jazz",
+        "name": "FIP autour du jazz",
+        "url": "https://icecast.radiofrance.fr/fipjazz-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-autour-du-monde",
+        "name": "FIP autour du monde",
+        "url": "https://icecast.radiofrance.fr/fipworld-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip-autour-du-rock",
+        "name": "FIP autour du rock",
+        "url": "https://icecast.radiofrance.fr/fiprock-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "fip",
+        "name": "FIP",
+        "url": "https://icecast.radiofrance.fr/fip-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-alsace-france-bleu",
+        "name": "ici Alsace (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbalsace-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-auxerre-france-bleu",
+        "name": "ici Auxerre (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbauxerre-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-belfort-montbeliard-france-bleu",
+        "name": "ici Belfort-Montbéliard (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbbelfort-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-berry-france-bleu",
+        "name": "ici Berry (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbberry-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-besancon-france-bleu",
+        "name": "ici Besançon (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbbesancon-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-bourgogne-france-bleu",
+        "name": "ici Bourgogne (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbbourgogne-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-breizh-izel-france-bleu",
+        "name": "ici Breizh Izel (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbbreizizel-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-bearn-france-bleu",
+        "name": "ici Béarn (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbbearn-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-champagne-ardenne-france-bleu",
+        "name": "ici Champagne-Ardenne (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbchampagne-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-cotentin-france-bleu",
+        "name": "ici Cotentin (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbcotentin-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-creuse-france-bleu",
+        "name": "ici Creuse (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbcreuse-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-drome-ardeche-france-bleu",
+        "name": "ici Drôme Ardèche (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbdromeardeche-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-elsass-france-bleu",
+        "name": "ici Elsass (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbelsass-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-gard-lozere-france-bleu",
+        "name": "ici Gard Lozère (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbgardlozere-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-gascogne-france-bleu",
+        "name": "ici Gascogne (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbgascogne-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-gironde-france-bleu",
+        "name": "ici Gironde (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbgironde-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-herault-france-bleu",
+        "name": "ici Hérault (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbherault-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-isere-france-bleu",
+        "name": "ici Isère (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbisere-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-la-rochelle-france-bleu",
+        "name": "ici La Rochelle (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fblarochelle-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-limousin-france-bleu",
+        "name": "ici Limousin (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fblimousin-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-loire-ocean-france-bleu",
+        "name": "ici Loire Océan (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbloireocean-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-lorraine-nord-france-bleu",
+        "name": "ici Lorraine Nord (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fblorrainenord-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-maine-france-bleu",
+        "name": "ici Maine (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbmaine-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-mayenne-france-bleu",
+        "name": "ici Mayenne (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbmayenne-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-nord-france-bleu",
+        "name": "ici Nord (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbnord-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-normandie-calvados-orne-france-bleu",
+        "name": "ici Normandie (Calvados – Orne) (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbbassenormandie-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-normandie-seine-maritime-eure-france-bleu",
+        "name": "ici Normandie (Seine-Maritime – Eure) (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbhautenormandie-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-orleans-france-bleu",
+        "name": "ici Orléans (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fborleans-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-paris-france-bleu",
+        "name": "ici Paris (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fb1071-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ici-pays-basque-france-bleu",
+        "name": "ici Pays Basque (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbpaysbasque-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-pays-de-savoie-france-bleu",
+        "name": "ici Pays de Savoie (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbpaysdesavoie-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-pays-dauvergne-france-bleu",
+        "name": "ici Pays d’Auvergne (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbpaysdauvergne-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-perigord-france-bleu",
+        "name": "ici Perigord (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbperigord-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-picardie-france-bleu",
+        "name": "ici Picardie (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbpicardie-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-poitou-france-bleu",
+        "name": "ici Poitou (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbpoitou-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-provence-france-bleu",
+        "name": "ici Provence (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbprovence-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-roussillon-france-bleu",
+        "name": "ici Roussillon (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbroussillon-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-saint-etienne-loire-france-bleu",
+        "name": "ici Saint-Étienne-Loire (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbstetienne-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-sud-lorraine-france-bleu",
+        "name": "ici Sud Lorraine (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbsudlorraine-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-toulouse-france-bleu",
+        "name": "ici Toulouse (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbtoulouse-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-touraine-france-bleu",
+        "name": "ici Touraine (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbtouraine-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ici-vaucluse-france-bleu",
+        "name": "ici Vaucluse (France Bleu)",
+        "url": "https://icecast.radiofrance.fr/fbvaucluse-midfi.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "france-culture",
+        "name": "France Culture",
+        "url": "https://icecast.radiofrance.fr/franceculture-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-info",
+        "name": "France Info",
+        "url": "https://icecast.radiofrance.fr/franceinfo-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-inter",
+        "name": "France Inter",
+        "url": "https://icecast.radiofrance.fr/franceinter-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-classique-easy",
+        "name": "France Musique Classique Easy",
+        "url": "https://icecast.radiofrance.fr/francemusiqueeasyclassique-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-classique-plus",
+        "name": "France Musique Classique Plus",
+        "url": "https://icecast.radiofrance.fr/francemusiqueclassiqueplus-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-concerts-de-radio-france",
+        "name": "France musique Concerts de Radio France",
+        "url": "https://icecast.radiofrance.fr/francemusiqueconcertsradiofrance-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-la-contemporaine",
+        "name": "France Musique La Contemporaine",
+        "url": "https://icecast.radiofrance.fr/francemusiquelacontemporaine-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-la-jazzz",
+        "name": "France Musique La Jazzz",
+        "url": "https://icecast.radiofrance.fr/francemusiquelajazz-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique-musiques-du-monde-ocora",
+        "name": "France Musique Musiques du monde Ocora",
+        "url": "https://icecast.radiofrance.fr/francemusiqueocoramonde-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "france-musique",
+        "name": "France Musique",
+        "url": "https://icecast.radiofrance.fr/francemusique-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "mouv",
+        "name": "Mouv’",
+        "url": "https://icecast.radiofrance.fr/mouv-hifi.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "tout-nouveau-tout-fip",
+        "name": "Tout nouveau, tout FIP",
+        "url": "https://icecast.radiofrance.fr/fipnouveautes-hifi.aac",
+        "info": "AAC 192k"
       }
     ]
   }

@@ -27,7 +27,7 @@ wxdragon = { version = "*", default-features = false, features = ["wx-printing",
 wx-utils = { version = "*", features = ["shortcuts", "global-hotkeys"] }
 crossbeam-channel = "*"
 parking_lot = "*"
-tokio = { version = "*", features = ["rt"] }
+tokio = { version = "*", features = ["rt", "sync"] }
 serde_json = "*"
 live-region = { git = "https://github.com/trypsynth/live-region", version = "0.3.3" }
 flate2 = "*"

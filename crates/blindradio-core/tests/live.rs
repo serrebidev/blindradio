@@ -425,7 +425,7 @@ fn tunein_station_plays() {
 async fn live_search_jazz() {
 	use blindradio_core::sources::{Endpoints, SearchQuery, Sources};
 	use std::collections::HashSet;
-	let sources = Sources::new(blindradio_core::net::client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(blindradio_core::net::client(), Endpoints::default()));
 	let found = sources
 		.search(&SearchQuery {
 			name: "jazz".into(),
@@ -441,7 +441,7 @@ async fn live_search_jazz() {
 #[ignore = "network"]
 async fn live_browse_each_root() {
 	use blindradio_core::sources::{Endpoints, Node, Sources};
-	let sources = Sources::new(blindradio_core::net::client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(blindradio_core::net::client(), Endpoints::default()));
 	for root in Sources::roots() {
 		let Node::Folder { id, name } = root else {
 			panic!("root is not a folder")

@@ -96,6 +96,11 @@ impl Rstreams {
 		}
 	}
 
+	/// Ready before the first search asks.
+	pub(super) async fn warm(&self, client: &reqwest::Client) {
+		let _ = self.entries(client).await;
+	}
+
 	async fn entries(&self, client: &reqwest::Client) -> Result<Vec<PlaylistEntry>> {
 		let held = self.read.lock().ok().and_then(|r| r.clone());
 		if let Some((at, _, entries)) = &held
@@ -109,7 +114,7 @@ impl Rstreams {
 		};
 		// Only a copy we hold may be asked for by tag: without one a 304 leaves nothing.
 		let ask = entries.as_ref().and(tag.as_deref());
-		let (tag, entries) = match get_if_changed(client, &self.url, ask).await {
+		let (tag, entries) = match get_if_changed(client, &self.url, ask, Duration::from_secs(8)).await {
 			Ok(Some((body, new_tag))) => {
 				let body = String::from_utf8_lossy(&body).into_owned();
 				self.save(&body, new_tag.as_deref());

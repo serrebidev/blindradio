@@ -2,22 +2,32 @@
 //! bot as one NDJSON file per country in a GitHub repo, read live through
 //! raw URLs. One record per station with stable ids; streams are
 //! third-party addresses the dataset has not playback-checked, so records
-//! arrive unchecked exactly as Radio Browser's do.
+//! arrive unchecked exactly as Radio Browser's do. Browse reads one country's
+//! file; Search looks through a kept copy of the whole dataset.
 //! Data model: github.com/12moon-open/moonbase, docs/data-model.md.
 
-use super::{Node, SearchQuery};
-use crate::Result;
-use crate::station::{Details, Source, Station};
+use super::{Node, SearchQuery, holds_words};
+use crate::net::get_if_changed;
+use crate::station::{Details, Source, Station, known};
+use crate::{CoreError, Result};
+use flate2::Compression;
+use flate2::read::GzDecoder;
+use flate2::write::GzEncoder;
 use percent_encoding::percent_decode_str;
 use serde::Deserialize;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, RwLock};
+use std::time::{Duration, SystemTime};
+use tokio::sync::Mutex;
 
 const PAGE: usize = 500;
 
-/// Records per country file run into the thousands (the US file alone is
-/// over six thousand); a search scans this many of the largest files.
-const SEARCH_FILES: [&str; 12] = [
-	"US", "DE", "GB", "FR", "CA", "BR", "IT", "ES", "AU", "NL", "PL", "MX",
-];
+/// The whole dataset, about 10 MB, more than the usual 8 s allows.
+const FETCH_DEADLINE: Duration = Duration::from_secs(60);
+/// The dataset is published about daily.
+const CHECK_AGE: Duration = Duration::from_secs(24 * 60 * 60);
+const FILE: &str = "moondust.tsv.gz";
 
 fn folder(id: impl Into<String>, name: impl Into<String>) -> Node {
 	Node::Folder {
@@ -370,10 +380,11 @@ fn capitalized(tag: &str) -> String {
 /// One country's records as stations, in file order (the dataset sorts
 /// by id; names follow as they come).
 fn stations_of(country: &str, body: &str) -> Vec<Station> {
-	body.lines()
-		.filter_map(|line| serde_json::from_str::<Record>(line).ok())
-		.filter_map(|r| station_of(country, r))
-		.collect()
+	records(body).filter_map(|r| station_of(country, r)).collect()
+}
+
+fn records(body: &str) -> impl Iterator<Item = Record> {
+	body.lines().filter_map(|line| serde_json::from_str(line).ok())
 }
 
 /// One page of a country's stations, with a Load More row while more
@@ -397,12 +408,22 @@ fn page(country: &str, stations: &[Station], offset: usize) -> Vec<Node> {
 pub struct Moondust {
 	/// The dataset root, no trailing slash: `<base>/v1/stations/CA.ndjson`.
 	base: String,
+	/// The dataset in one file.
+	archive: String,
+	copy: Mutex<Option<Held>>,
+	checking: Mutex<()>,
+	/// Where the copy is kept between runs; None keeps it in memory only.
+	dir: RwLock<Option<PathBuf>>,
 }
 
 impl Moondust {
-	pub fn new(base: String) -> Moondust {
+	pub fn new(base: String, archive: String) -> Moondust {
 		Moondust {
 			base: base.trim_end_matches('/').to_owned(),
+			archive,
+			copy: Mutex::new(None),
+			checking: Mutex::new(()),
+			dir: RwLock::new(None),
 		}
 	}
 
@@ -439,25 +460,242 @@ impl Moondust {
 		}
 	}
 
-	/// By name across the largest country files; a query with a country
-	/// filter reads that country's file only.
-	pub async fn search(&self, client: &reqwest::Client, q: &SearchQuery) -> Result<Vec<Station>> {
-		let codes: Vec<&str> = match &q.country {
-			Some(want) => COUNTRIES
-				.iter()
-				.copied()
-				.filter(|c| country_name(c).eq_ignore_ascii_case(want))
-				.collect(),
-			None => SEARCH_FILES.to_vec(),
+	pub fn set_dir(&self, dir: PathBuf) {
+		if let Ok(mut d) = self.dir.write() {
+			*d = Some(dir);
+		}
+	}
+
+	fn file_path(&self) -> Option<PathBuf> {
+		self.dir.read().ok()?.as_ref().map(|d| d.join(FILE))
+	}
+
+	/// The whole dataset: the copy in memory, the one an earlier run kept, or a download.
+	async fn all(&self, client: &reqwest::Client) -> Result<Arc<str>> {
+		// Keep the lock through fetching so concurrent searches share one download.
+		let mut copy = self.copy.lock().await;
+		if let Some(held) = &*copy {
+			return Ok(held.rows.clone());
+		}
+		let path = self.file_path();
+		let saved = blocking(move || Held::read(&path?)).await;
+		let held = match saved {
+			Some(held) => held,
+			None => self
+				.download(client, None)
+				.await?
+				.ok_or_else(|| CoreError::Http("Bad reply".into()))?,
 		};
-		let mut out = Vec::new();
-		for code in codes {
-			if let Ok(body) = self.file(client, code).await {
-				out.extend(stations_of(code, &body));
+		let rows = held.rows.clone();
+		*copy = Some(held);
+		Ok(rows)
+	}
+
+	/// The dataset when it changed since `tag`, saved for the next run.
+	async fn download(&self, client: &reqwest::Client, tag: Option<&str>) -> Result<Option<Held>> {
+		let Some((archive, tag)) = get_if_changed(client, &self.archive, tag, FETCH_DEADLINE).await?
+		else {
+			return Ok(None);
+		};
+		let path = self.file_path();
+		blocking(move || {
+			let held = Held { checked: SystemTime::now(), tag, rows: rows_of(&archive)?.into() };
+			if let Some(path) = path {
+				held.write(&path);
+			}
+			Some(held)
+		})
+		.await
+		.map(Some)
+		.ok_or_else(|| CoreError::Decode("Invalid directory".into()))
+	}
+
+	/// Ready before the first search asks. A copy older than `CHECK_AGE` keeps answering while
+	/// a newer one downloads, and stays when that fails.
+	pub(super) async fn warm(&self, client: &reqwest::Client) {
+		if self.all(client).await.is_err() {
+			return;
+		}
+		// One check at a time.
+		let Ok(_checking) = self.checking.try_lock() else {
+			return;
+		};
+		let tag = match &*self.copy.lock().await {
+			Some(held) if held.checked.elapsed().is_ok_and(|age| age > CHECK_AGE) => held.tag.clone(),
+			_ => return,
+		};
+		let Ok(newer) = self.download(client, tag.as_deref()).await else {
+			return;
+		};
+		let mut copy = self.copy.lock().await;
+		match (newer, &mut *copy) {
+			(Some(newer), copy) => *copy = Some(newer),
+			(None, Some(held)) => {
+				held.checked = SystemTime::now();
+				if let Some(path) = self.file_path() {
+					let _ = std::fs::File::options()
+						.write(true)
+						.open(path)
+						.and_then(|f| f.set_modified(held.checked));
+				}
+			}
+			(None, None) => {}
+		}
+	}
+
+	/// By name over the whole dataset, or the part of the country asked for.
+	pub async fn search(&self, client: &reqwest::Client, q: &SearchQuery) -> Result<Vec<Station>> {
+		let rows = self.all(client).await?;
+		let q = q.clone();
+		// 65,000 names to look at: not on a thread the streams need.
+		Ok(blocking(move || Some(matching(&rows, &q))).await.unwrap_or_default())
+	}
+}
+
+async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Option<T> + Send + 'static) -> Option<T> {
+	tokio::task::spawn_blocking(work).await.ok().flatten()
+}
+
+/// The dataset as kept: one line per playable station, tabs between the fields.
+struct Held {
+	/// When the server was last asked: the saved file's time.
+	checked: SystemTime,
+	tag: Option<String>,
+	rows: Arc<str>,
+}
+
+impl Held {
+	/// The file is gzip: the ETag on the first line, then the rows.
+	fn read(path: &Path) -> Option<Held> {
+		let file = std::fs::File::open(path).ok()?;
+		let checked = file.metadata().ok()?.modified().ok()?;
+		let mut text = String::new();
+		GzDecoder::new(file).read_to_string(&mut text).ok()?;
+		let (tag, rows) = text.split_once('\n')?;
+		(!rows.is_empty()).then(|| Held {
+			checked,
+			tag: known(tag),
+			rows: rows.into(),
+		})
+	}
+
+	fn write(&self, path: &Path) {
+		let write = || -> std::io::Result<()> {
+			if let Some(dir) = path.parent() {
+				std::fs::create_dir_all(dir)?;
+			}
+			// Renamed when whole: a run that ends halfway leaves the old copy.
+			let part = path.with_extension("part");
+			let mut out = GzEncoder::new(std::fs::File::create(&part)?, Compression::fast());
+			writeln!(out, "{}", self.tag.as_deref().unwrap_or_default())?;
+			out.write_all(self.rows.as_bytes())?;
+			out.finish()?;
+			std::fs::rename(&part, path)
+		};
+		// Not saved means downloaded again next run.
+		let _ = write();
+	}
+}
+
+/// Every playable station in the published archive, a `.tar.gz` of `stations/<CC>.ndjson.gz`.
+/// None when it is damaged or holds no station.
+fn rows_of(archive: &[u8]) -> Option<String> {
+	const BLOCK: usize = 512;
+	let mut tar = GzDecoder::new(archive);
+	let mut rows = String::new();
+	let mut header = [0; BLOCK];
+	loop {
+		tar.read_exact(&mut header).ok()?;
+		// The archive ends with empty blocks.
+		if header[0] == 0 {
+			break;
+		}
+		let field = |at: std::ops::Range<usize>| {
+			let text = header[at].split(|b| *b == 0).next().unwrap_or_default();
+			std::str::from_utf8(text).ok().map(str::trim)
+		};
+		let name = field(0..100)?;
+		let size = u64::from_str_radix(field(124..136)?, 8).ok()?;
+		let mut body = Vec::new();
+		let padded = size.next_multiple_of(BLOCK as u64);
+		if (&mut tar).take(padded).read_to_end(&mut body).ok()? as u64 != padded {
+			return None;
+		}
+		body.truncate(size as usize);
+		let country = name
+			.rsplit_once("stations/")
+			.and_then(|(_, file)| file.strip_suffix(".ndjson.gz"));
+		if let Some(country) = country {
+			let mut lines = String::new();
+			GzDecoder::new(body.as_slice()).read_to_string(&mut lines).ok()?;
+			for record in records(&lines) {
+				if let Some(row) = row_of(country, &record) {
+					rows.push_str(&row);
+					rows.push('\n');
+				}
 			}
 		}
-		Ok(out)
 	}
+	(!rows.is_empty()).then_some(rows)
+}
+
+/// What a result row and the match need: country, genre, name, id, address, codec, bitrate,
+/// language, homepage.
+fn row_of(country: &str, r: &Record) -> Option<String> {
+	let stream = stream_of(r).filter(|_| r.status == "active")?;
+	let bitrate = stream.bitrate_kbps.map(|b| b.to_string()).unwrap_or_default();
+	let fields = [
+		country,
+		r.tags.first().map_or("", String::as_str),
+		&r.name,
+		&r.id,
+		&stream.url,
+		stream.codec.as_deref().unwrap_or_default(),
+		&bitrate,
+		r.languages.first().map_or("", String::as_str),
+		r.homepage.as_deref().unwrap_or_default(),
+	];
+	Some(fields.map(|f| f.replace(['\t', '\n', '\r'], " ")).join("\t"))
+}
+
+fn station_of_row(row: &str) -> Option<Station> {
+	let mut fields = row.split('\t');
+	let mut next = || fields.next();
+	let country = next()?;
+	let some = |f: &str| (!f.is_empty()).then(|| f.to_owned());
+	let tags = some(next()?).into_iter().collect();
+	let (name, id, url) = (next()?.to_owned(), next()?.to_owned(), next()?.to_owned());
+	let (codec, bitrate_kbps) = (some(next()?), next()?.parse().ok());
+	let languages = some(next()?).into_iter().collect();
+	let homepage = some(next()?);
+	station_of(
+		country,
+		Record {
+			id,
+			name,
+			status: "active".into(),
+			tags,
+			languages,
+			homepage,
+			streams: vec![StreamRec { url, codec, bitrate_kbps, role: None }],
+		},
+	)
+}
+
+/// The stations whose name and genre hold every word asked for.
+fn matching(rows: &str, q: &SearchQuery) -> Vec<Station> {
+	rows.lines()
+		.filter(|row| {
+			let mut fields = row.splitn(4, '\t');
+			let (Some(country), Some(genre), Some(name)) = (fields.next(), fields.next(), fields.next())
+			else {
+				return false;
+			};
+			q.country.as_deref().is_none_or(|want| country_name(country).eq_ignore_ascii_case(want))
+				&& holds_words(&format!("{name} {genre}"), &q.name)
+		})
+		.filter_map(station_of_row)
+		.collect()
 }
 
 #[cfg(test)]
@@ -485,6 +723,60 @@ mod tests {
 		assert_eq!(s.source, Source::Moondust);
 		assert_eq!(s.info.as_deref(), Some("Jazz, Canada, MP3 128k"));
 		assert_eq!(s.details.homepage.as_deref(), Some("https://alpha.example"));
+	}
+
+	/// A `.tar.gz` of these files, as the dataset is published.
+	fn archive(files: &[(&str, &str)]) -> Vec<u8> {
+		let gz = |bytes: &[u8]| {
+			let mut out = GzEncoder::new(Vec::new(), Compression::fast());
+			out.write_all(bytes).unwrap();
+			out.finish().unwrap()
+		};
+		let mut tar = Vec::new();
+		for (name, text) in files {
+			let body = gz(text.as_bytes());
+			let mut header = [0u8; 512];
+			header[..name.len()].copy_from_slice(name.as_bytes());
+			header[124..135].copy_from_slice(format!("{:011o}", body.len()).as_bytes());
+			tar.extend(header);
+			tar.extend(&body);
+			tar.resize(tar.len().next_multiple_of(512), 0);
+		}
+		tar.resize(tar.len() + 1024, 0);
+		gz(&tar)
+	}
+
+	#[test]
+	fn the_whole_dataset_is_searched() {
+		let zm = r#"{"id":"st_z","name":"Jazz\tLusaka","status":"active","streams":[{"url":"https://z.example/"}]}"#;
+		let whole = archive(&[
+			("v1/redirects.ndjson.gz", CA),
+			("v1/stations/CA.ndjson.gz", CA),
+			("v1/stations/ZM.ndjson.gz", zm),
+		]);
+		let rows = rows_of(&whole).unwrap();
+		let find = |name: &str, country: Option<&str>| {
+			let q = SearchQuery { name: name.into(), country: country.map(Into::into), ..Default::default() };
+			matching(&rows, &q)
+		};
+		assert_eq!(find("alpha", None), stations_of("CA", CA), "a row keeps all a station shows");
+		let ids = |found: Vec<Station>| found.into_iter().map(|s| s.id).collect::<Vec<_>>();
+		assert_eq!(ids(find("jazz", None)), ["moondust:st_aaa", "moondust:st_z"], "genre and name, small countries too");
+		assert_eq!(ids(find("jazz", Some("zambia"))), ["moondust:st_z"]);
+		assert!(rows_of(&whole[..whole.len() / 2]).is_none(), "cut short");
+		assert!(rows_of(&archive(&[])).is_none(), "an empty dataset never replaces a copy");
+	}
+
+	#[test]
+	fn a_copy_is_kept_between_runs() {
+		let dir = tempfile::tempdir().unwrap();
+		let path = dir.path().join("new").join(FILE);
+		let held = Held { checked: SystemTime::now(), tag: Some("\"v1\"".into()), rows: "a\tb\n".into() };
+		held.write(&path);
+		let read = Held::read(&path).unwrap();
+		assert_eq!((read.tag, read.rows), (held.tag, held.rows));
+		std::fs::write(&path, b"damaged").unwrap();
+		assert!(Held::read(&path).is_none());
 	}
 
 	#[test]

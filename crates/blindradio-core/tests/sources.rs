@@ -5,6 +5,7 @@ use blindradio_core::net::client;
 use blindradio_core::sources::{Endpoints, Filters, Node, SearchQuery, Sort, Sources};
 use blindradio_core::station::{Source, Station};
 use common::{Route, TestServer, serve};
+use std::sync::Arc;
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
 fn json(path: &str, body: &str) -> Route {
@@ -23,7 +24,7 @@ const IH_LIVE: &str = r#"{"total":1,"hits":[{"id":6655,"name":"Salad Classic IH"
 const IH_HISTORY: &str = r#"{"data":[{"title":"Song","artist":"Band","startTime":1793122765}]}"#;
 const SOMA: &str = r#"{"id":"groovesalad","songs":[{"title":"Tune","artist":"Soma","album":"A","date":"1793122407"},{"title":"  ","artist":"X","date":"1"},{"title":"Bare","artist":"","date":"x"}]}"#;
 
-fn sources(mut routes: Vec<Route>) -> (TestServer, Sources) {
+fn sources(mut routes: Vec<Route>) -> (TestServer, Arc<Sources>) {
 	routes.push(json("/json/stations/search", RB));
 	routes.push(json("/api/v3/search/all", IH_SEARCH));
 	routes.push(json("/api/v2/content/liveStations", IH_LIVE));
@@ -47,6 +48,7 @@ fn sources(mut routes: Vec<Route>) -> (TestServer, Sources) {
 		directory: s.base.clone(),
 		recommended: s.base.clone(),
 		moondust: s.base.clone(),
+		moondust_archive: format!("{}/dist.tar.gz", s.base),
 		triton: s.base.clone(),
 		live365_api: s.base.clone(),
 		laut_fm: s.base.clone(),
@@ -55,7 +57,7 @@ fn sources(mut routes: Vec<Route>) -> (TestServer, Sources) {
 		radio_paradise: s.base.clone(),
 		rstreams: format!("{}/Polska.m3u", s.base),
 	};
-	let src = Sources::new(client(), e);
+	let src = Arc::new(Sources::new(client(), e));
 	(s, src)
 }
 
@@ -367,10 +369,21 @@ async fn children_dispatch_by_prefix() {
 	);
 	assert_eq!(
 		src.children("net", Sort::default()).await.unwrap(),
-		vec![folder("net/en", "English"), folder("net/pl", "Polish"), folder("net/ru", "Russian")]
+		vec![
+			folder("net/zh", "Chinese"),
+			folder("net/en", "English"),
+			folder("net/et", "Estonian"),
+			folder("net/fr", "French"),
+			folder("net/ja", "Japanese"),
+			folder("net/pl", "Polish"),
+			folder("net/ru", "Russian"),
+			folder("net/es", "Spanish"),
+		]
 	);
 	let russian = src.children("net/ru", Sort::default()).await.unwrap();
 	assert!(russian.contains(&folder("net/radio-record", "Radio Record")));
+	let french = src.children("net/fr", Sort::default()).await.unwrap();
+	assert!(french.contains(&folder("net/radio-france", "Radio France")));
 	let nets = src.children("net/en", Sort::default()).await.unwrap();
 	assert!(!nets.contains(&folder("net/radio-record", "Radio Record")));
 	let names: Vec<&str> = nets.iter().map(|n| n.name()).collect();
@@ -518,6 +531,47 @@ async fn search_survives_dead_directory() {
 	assert!(started.elapsed() < Duration::from_secs(9));
 	let labels: Vec<_> = found.iter().map(|s| s.source.label().to_owned()).collect();
 	assert_eq!(labels, ["Radio Browser", "iHeartRadio", "SomaFM"]);
+}
+
+/// One directory that never answers holds up nothing the others found.
+#[tokio::test]
+async fn answers_come_as_directories_are_ready() {
+	let (_s, src) = sources(vec![Route::Silent {
+		path: "/Search.ashx".into(),
+	}]);
+	let started = Instant::now();
+	let mut got = Vec::new();
+	src.search_each(&q("salad classic"), |stations| {
+		got.extend(stations.into_iter().map(|s| s.source.label().to_owned()));
+		got.len() < 3
+	})
+	.await;
+	assert!(started.elapsed() < Duration::from_secs(6), "{:?}", started.elapsed());
+	assert_eq!(got[0], "SomaFM", "the networks need no download");
+	got[1..].sort();
+	assert_eq!(got[1..], ["Radio Browser", "iHeartRadio"]);
+}
+
+/// The copy an earlier run kept answers with the server gone, and one address comes once.
+#[tokio::test]
+async fn moondust_searches_its_saved_copy() {
+	let dir = tempfile::tempdir().unwrap();
+	let file = std::fs::File::create(dir.path().join("moondust.tsv.gz")).unwrap();
+	let mut gz = flate2::write::GzEncoder::new(file, flate2::Compression::fast());
+	let row = "ZM\tjazz\tLusaka Nights\tst_z\thttps://z.example/live\tmp3\t128\ten\t\n";
+	std::io::Write::write_all(&mut gz, format!("\"v1\"\n{row}{row}").as_bytes()).unwrap();
+	gz.finish().unwrap();
+	let (_s, src) = sources(vec![]);
+	src.set_cache_dir(dir.path().to_path_buf());
+	let mut got = Vec::new();
+	src.search_each(&q("lusaka jazz"), |stations| {
+		got.extend(stations);
+		true
+	})
+	.await;
+	let [station] = got.as_slice() else { panic!("{got:?}") };
+	assert_eq!(station.id, "moondust:st_z");
+	assert_eq!(station.info.as_deref(), Some("Jazz, Zambia, MP3 128k"));
 }
 
 #[tokio::test]

@@ -4,7 +4,7 @@ use blindradio_core::sources::{Endpoints, Node, SearchQuery, Sort, Sources};
 use blindradio_core::station::{Source, Station};
 
 async fn check(root: &str, branch: &str, name: &str, source: Source) {
-	let sources = Sources::new(client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
 	let folders = sources.children(root, Sort::default()).await.unwrap();
 	assert!(!folders.is_empty());
 	let stations = sources.children(branch, Sort::default()).await.unwrap();
@@ -27,7 +27,7 @@ async fn check(root: &str, branch: &str, name: &str, source: Source) {
 #[ignore = "network"]
 async fn orb_live_browse_search_and_week() {
 	check("orb", "orb/country/ca", "jazz", Source::OnlineRadioBox).await;
-	let sources = Sources::new(client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
 	let genres = sources.children("orb/genres", Sort::default()).await.unwrap();
 	assert!(genres.len() > 200, "{}", genres.len());
 	let countries = sources.children("orb/region/Europe", Sort::default()).await.unwrap();
@@ -58,7 +58,7 @@ async fn orb_live_browse_search_and_week() {
 #[tokio::test]
 #[ignore = "network"]
 async fn song_history_live_from_stream_addresses() {
-	let sources = Sources::new(client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
 	for url in [
 		"https://playerservices.streamtheworld.com/api/livestream-redirect/977_HITS_SC.mp3",
 		"https://streaming.live365.com/a62479",
@@ -111,7 +111,7 @@ async fn internet_radio_live_browse_and_search() {
 #[ignore = "network"]
 async fn iprd_live_browse_and_search() {
 	check("iprd", "iprd/genre/jazz", "jazz", Source::Iprd).await;
-	let sources = Sources::new(client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
 	let countries = sources.children("iprd/countries", Sort::default()).await.unwrap();
 	assert!(countries.len() > 100, "{}", countries.len());
 	let genres = sources.children("iprd/genres", Sort::default()).await.unwrap();
@@ -139,7 +139,7 @@ async fn walk(sources: &Sources, id: &str, pages: usize) -> usize {
 #[tokio::test]
 #[ignore = "network"]
 async fn tunein_live_categories_and_more_stations() {
-	let sources = Sources::new(client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
 	for id in ["tunein/c=music", "tunein/c=talk", "tunein/c=sports", "tunein/r0"] {
 		let kids = sources.children(id, Sort::default()).await.unwrap();
 		assert!(kids.iter().any(|n| matches!(n, Node::Folder { .. })), "{id}: {kids:?}");
@@ -153,7 +153,7 @@ async fn tunein_live_categories_and_more_stations() {
 #[tokio::test]
 #[ignore = "network"]
 async fn radionet_live_tags() {
-	let sources = Sources::new(client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
 	for kind in ["genres", "countries", "languages", "topics"] {
 		let kids = sources
 			.children(&format!("radionet/tags/{kind}"), Sort::default())
@@ -174,7 +174,7 @@ async fn radionet_live_tags() {
 #[tokio::test]
 #[ignore = "network"]
 async fn iheart_live_cities() {
-	let sources = Sources::new(client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
 	let cities = sources.children("iheart/markets", Sort::default()).await.unwrap();
 	assert!(cities.len() > 100, "{}", cities.len());
 	let Node::Folder { id, name } = &cities[cities.len() / 2] else {
@@ -189,7 +189,7 @@ async fn iheart_live_cities() {
 #[ignore = "network"]
 async fn live365_live_browse_and_search() {
 	check("live365", "live365/genre/jazz-music-radio", "jazz", Source::Live365).await;
-	let sources = Sources::new(client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
 	let genres = sources.children("live365", Sort::default()).await.unwrap();
 	assert_eq!(genres.len(), 22, "{genres:?}");
 	let jazz = sources
@@ -203,7 +203,7 @@ async fn live365_live_browse_and_search() {
 #[tokio::test]
 #[ignore = "network"]
 async fn recommended_live_browse() {
-	let sources = Sources::new(client(), Endpoints::default());
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
 	let folders = sources.children("recommended", Sort::default()).await.unwrap();
 	assert!(folders.iter().any(|n| n.name() == "Jazz Blues"), "{folders:?}");
 	let stations = sources
@@ -214,4 +214,17 @@ async fn recommended_live_browse() {
 		stations.iter().any(|n| matches!(n, Node::Station(s) if s.source == Source::Recommended)),
 		"{stations:?}"
 	);
+}
+
+/// The published archive reads, and holds small countries too.
+#[tokio::test]
+#[ignore = "network"]
+async fn moondust_searches_every_country() {
+	let sources = std::sync::Arc::new(Sources::new(client(), Endpoints::default()));
+	sources.warm().await;
+	let query = SearchQuery { name: "jazz".into(), ..Default::default() };
+	let found = sources.search(&query).await;
+	let moondust = found.iter().filter(|s| s.source == Source::Moondust);
+	let countries: std::collections::HashSet<_> = moondust.map(|s| s.details.country.clone()).collect();
+	assert!(countries.len() > 20, "{countries:?}");
 }

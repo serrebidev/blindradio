@@ -639,6 +639,12 @@ msgstr ""
 msgid "No results"
 msgstr ""
 
+msgid "1 result"
+msgstr ""
+
+msgid "{n} results"
+msgstr ""
+
 msgid "Any"
 msgstr ""
 

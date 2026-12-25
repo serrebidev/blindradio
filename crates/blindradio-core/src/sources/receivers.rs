@@ -2,7 +2,7 @@
 //! OpenWebRX. Playing one is `receiver.rs`.
 
 use super::{Node, answers};
-use crate::net::get_bytes;
+use crate::net::get_bytes_within;
 use crate::receiver::Kind;
 use crate::station::{Details, Source, Station, known};
 use crate::{CoreError, Result};
@@ -124,6 +124,11 @@ impl Receivers {
 		Self { lists: [fmdx, kiwi, receiverbook].map(|url| (url, Mutex::new(None))) }
 	}
 
+	/// Ready before the first search asks.
+	pub(super) async fn warm(&self, client: &Client) {
+		let _ = tokio::join!(self.list(client, 0), self.list(client, 1), self.list(client, 2));
+	}
+
 	async fn list(&self, client: &Client, at: usize) -> Result<Arc<Vec<Station>>> {
 		let (url, cache) = &self.lists[at];
 		let mut cache = cache.lock().await;
@@ -132,7 +137,7 @@ impl Receivers {
 		{
 			return Ok(rows.clone());
 		}
-		let body = get_bytes(client, url).await?;
+		let body = get_bytes_within(client, url, Duration::from_secs(30)).await?;
 		let mut rows = match KINDS[at].1 {
 			Kind::OpenWebRx => open_web_rx(&String::from_utf8_lossy(&body)),
 			kind => {

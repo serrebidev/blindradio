@@ -5,6 +5,15 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.38
+
+- Search shows results as each directory answers. The first result plays right away, and the rest are added below it without moving you. Before, nothing appeared until the slowest directory was done, which took up to 8 seconds. When all have answered, BlindRadio says how many results there are.
+- Opening Search gets the big station lists ready while you type. A list that takes too long for one search is kept for the next.
+- Search looks through all of Moondust, about 65,000 stations in every country. Before, it covered 12 countries and often ran out of time. BlindRadio keeps a copy, so this part also works when Moondust cannot be reached.
+- Networks has 27 new networks, among them Radio France, BFBS, Nation Radio, UrbanRadio.com, CBN Radio, RNE, RTHK, ERR and WWCR, and new language folders: Chinese, Estonian, French, Japanese and Spanish.
+- More stations in Party Vibe, 181.fm, NPR, WFUV, Boom Radio and Minnesota Public Radio.
+- Better sound from SomaFM, K-LOVE, Air1, KEXP, WFMU and some Triple M stations. KEXP and WBAI play again. A station you saved earlier keeps its old address; add it again from Networks to get the new one.
+
 ## 0.3.37
 
 - Locus Sonus opens again in Browse, and its microphones are back in Search. The site changed its list.

@@ -1,6 +1,7 @@
 //! Find alternative stream addresses for a saved station. The caller chooses what to replace.
 
 use std::collections::HashSet;
+use std::sync::Arc;
 use std::time::Duration;
 
 use reqwest::Url;
@@ -13,7 +14,7 @@ use crate::station::Station;
 const MAX_RESULTS: usize = 8;
 
 /// Look up the saved station, rescan its page, and offer alternatives for confirmation.
-pub async fn find(sources: &Sources, station: &Station) -> Vec<Station> {
+pub async fn find(sources: &Arc<Sources>, station: &Station) -> Vec<Station> {
 	let client = crate::net::client();
 	let mut seen = HashSet::from([crate::net::clean_url(&station.url)]);
 	if let Some(candidate) = sources.radio_browser_station(&station.id).await

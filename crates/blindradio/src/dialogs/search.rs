@@ -1,10 +1,11 @@
-//! Search (Ctrl+F): every directory at once; the first result plays.
+//! Search (Ctrl+F): every directory at once; the first result plays, the others' follow.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use blindradio_core::sources::{Filters, SearchQuery, Sort};
 use blindradio_core::station::Station;
+use tokio::sync::mpsc::UnboundedReceiver;
 use wxdragon::prelude::*;
 
 use crate::action::Action;
@@ -40,6 +41,46 @@ impl Fields {
 fn filter(value: String) -> Option<String> {
 	let value = value.trim();
 	(!value.is_empty() && value != s::any()).then(|| value.to_string())
+}
+
+/// Where the answers of one search go.
+struct Hits {
+	token: WindowToken,
+	/// The newest search; another number means this one is over.
+	generation: Rc<Cell<u64>>,
+	mine: u64,
+	list: StationList,
+	favorite: Button,
+}
+
+impl Hits {
+	/// Shows each answer as it comes. The first takes the focus and plays; the rest go below
+	/// it without a word.
+	fn follow(self, app: &App, mut answers: UnboundedReceiver<Vec<Station>>) {
+		app.bridge.spawn(
+			self.token.clone(),
+			async move { (answers.recv().await, answers) },
+			move |app: &mut App, (found, answers)| {
+				if self.generation.get() != self.mine {
+					return;
+				}
+				let shown = self.list.stations().len();
+				match found {
+					Some(found) if shown == 0 => {
+						app.clear_message();
+						self.list.set_stations(found, 0);
+						self.list.list.set_focus();
+						self.list.land(app);
+						self.favorite.set_label(&favorite_label_of(app, &self.list));
+					}
+					Some(found) => self.list.append(&found),
+					None if shown == 0 => return app.say(&s::no_results()),
+					None => return app.say(&s::results_found(shown)),
+				}
+				self.follow(app, answers);
+			},
+		);
+	}
 }
 
 pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
@@ -133,6 +174,12 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		}
 	}
 
+	{
+		let a = app.borrow();
+		let sources = a.sources.clone();
+		a.bridge.spawn(token.clone(), async move { sources.warm().await }, |_, ()| {});
+	}
+
 	// A newer search wins over one still in flight.
 	let generation = Rc::new(Cell::new(0u64));
 	let (a, list, tok) = (app.clone(), results.clone(), token.clone());
@@ -156,24 +203,16 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		}
 		app.say(&s::searching());
 		let sources = app.sources.clone();
+		list.set_stations(Vec::new(), 0);
+		let (send, answers) = tokio::sync::mpsc::unbounded_channel();
 		app.bridge.spawn(
 			tok.clone(),
-			async move { sources.search(&q).await },
-			move |app: &mut App, found: Vec<Station>| {
-				if generation.get() != mine {
-					return;
-				}
-				if found.is_empty() {
-					list.set_stations(Vec::new(), 0);
-					return app.say(&s::no_results());
-				}
-				app.clear_message();
-				list.set_stations(found, 0);
-				list.list.set_focus();
-				list.land(app);
-				favorite.set_label(&favorite_label_of(app, &list));
-			},
+			// A closed window or a newer search drops the receiver, which ends this one.
+			async move { sources.search_each(&q, |found| send.send(found).is_ok()).await },
+			|_, ()| {},
 		);
+		let hits = Hits { token: tok.clone(), generation, mine, list, favorite };
+		hits.follow(&app, answers);
 	});
 
 	let a = app.clone();

@@ -63,15 +63,18 @@ It has no shortcut of its own; give it one in File > Keyboard Shortcuts.
 ## Searching
 
 Ctrl+F opens Search: Name, Genre, Country and Language. Every box starts on Any. Enter in the
-Name box starts the search; the results replace the list and the first result plays.
+Name box starts the search. Results appear as each directory answers: the first one plays, and
+the rest are added below it while you listen. When every directory is done, BlindRadio says how
+many results there are.
 The Name box keeps your last 10 names: Down goes through them and Enter searches again.
 Clear Recent Searches forgets them.
 
 Search combines Radio Browser, TuneIn, iHeartRadio, Icecast, SHOUTcast, Internet-Radio,
-IPRD, Radio.net, Live365, Online Radio Box, radio receivers and the curated networks. Genre, Country and Language filters apply to Radio
+IPRD, Radio.net, Live365, Moondust, Online Radio Box, Locus Sonus, radio receivers and the curated networks. Genre, Country and Language filters apply to Radio
 Browser; Icecast also matches Genre when a Name is given. Other directories use the Name
 box. With Name empty, only Radio Browser searches the selected filters. A directory that
-fails or takes too long is skipped so the others can still return results.
+fails or takes too long is skipped so the others can still return results. Some directories
+publish one big list. Opening Search gets those ready, so the first search does not wait for them.
 
 TuneIn lists some stations it says will not play here. They stay in the list with TuneIn's
 reason beside the name, and BlindRadio still tries them when you play one. If it fails, the
@@ -91,7 +94,8 @@ Radio.net, Live365, Moondust, Online Radio Box, the Locus Sonus Soundmap and Rad
 The Soundmap carries live environmental audio. Credit [Locus Sonus Vitae](https://locusonus.org/)
 if you reuse its sounds. Moondust is the open station dataset from
 12moon commons (CC0), read live from its GitHub repo and filed by country; its streams are
-published unchecked, so a silent one may be dead at the source. The BlindRadio Directory is the community's own submitted stations,
+published unchecked, so a silent one may be dead at the source. Search covers every country: it
+keeps a copy of the whole dataset, about 10 MB to download, and checks for a newer one once a day. The BlindRadio Directory is the community's own submitted stations,
 kept as playlist files in the BlindRadio-directory repository on Forgejo at git.serrebiradio.com: each file is a
 folder (a country or a category), each playlist's groups are its subfolders, and the
 app reads the repository live, so new
@@ -158,13 +162,14 @@ offers one folder per genre, with its sub-genres inside. Online Radio Box offers
 one folder per region of the world, with that region's countries inside. Radio
 Browser offers By Genre, By Country, By Language, By State and Top Stations. A listed station may be offline or unavailable in your region.
 
-Networks is sorted by language: English, Polish and Russian. English holds the English-language
+Networks is sorted by language: Chinese, English, Estonian, French, Japanese, Polish, Russian and Spanish. English holds the English-language
 broadcasters and internet networks, among them BBC, NPR, CBC, ABC Australia, RTÉ, RNZ, KCRW, WNYC,
 181.fm, .977, Big R Radio, 1.FM, Global, Heart, Smooth, LBC, Virgin Radio UK, Triple M, NZME, SABC,
 K-LOVE, Pacifica, Nightride FM, Power Hitz, WHFF, Radio Paradise, NTS and WFMU, and the services for
 blind listeners: ACB Media, Mushroom FM, Vision Australia Radio, The Global Voice, Radio Udaan,
 Treehouse Radio, Dodge Radio, 2020 The Beacon, AMI Audio, RNIB Connect Radio, NFBRN, WRBH and
-Double Tap Live. Russian holds Radio Record. Polish holds Polska (rstreams.ovh), the licensed Polish
+Double Tap Live. It also holds BFBS, Nation Radio, CBN Radio, UrbanRadio.com, World Radio Network and
+WWCR. French holds Radio France, Spanish RNE, Chinese RTHK, Estonian ERR and Japanese J1 Radio. Russian holds Radio Record. Polish holds Polska (rstreams.ovh), the licensed Polish
 stations on air, grouped as their author groups them: Akademickie, Lokalne, Ogólnopolskie,
 Radio publiczne, Lokalne stacje radia publicznego and Wyznaniowe. Its list is one file its author
 updates every month or two. BlindRadio keeps a copy and downloads the file again only when it

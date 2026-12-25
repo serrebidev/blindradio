@@ -332,7 +332,7 @@ pub async fn fetch_starter(client: &reqwest::Client) -> Result<String> {
 /// The SerrebiRadio list only when it changed since the copy whose ETag is `tag`: None when
 /// it did not. The body comes with its new ETag, to keep for the next check.
 pub async fn fetch_starter_if_changed(client: &reqwest::Client, tag: Option<&str>) -> Result<Option<(String, Option<String>)>> {
-	Ok(net::get_if_changed(client, STARTER_PLAYLIST_URL, tag)
+	Ok(net::get_if_changed(client, STARTER_PLAYLIST_URL, tag, std::time::Duration::from_secs(8))
 		.await?
 		.map(|(body, tag)| (decode(body.to_vec()), tag)))
 }

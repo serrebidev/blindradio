@@ -227,6 +227,11 @@ impl Iprd {
 		}
 	}
 
+	/// Ready before the first search asks.
+	pub(super) async fn warm(&self, client: &reqwest::Client) {
+		let _ = self.entries(client).await;
+	}
+
 	async fn entries(&self, client: &reqwest::Client) -> Result<Arc<Vec<Entry>>> {
 		// Keep the lock through fetching so concurrent browse/search calls share one download.
 		let mut cache = self.cache.lock().await;
@@ -260,9 +265,15 @@ impl Iprd {
 			}
 			body.extend_from_slice(&chunk);
 		}
-		let catalog: Catalog = serde_json::from_slice(&body)
-			.map_err(|_| CoreError::Decode("Invalid directory".into()))?;
-		let entries = Arc::new(entries_of(catalog));
+		// 18 MB of JSON: not on a thread the streams need.
+		let entries = tokio::task::spawn_blocking(move || {
+			serde_json::from_slice::<Catalog>(&body).ok().map(entries_of)
+		})
+		.await
+		.ok()
+		.flatten()
+		.ok_or_else(|| CoreError::Decode("Invalid directory".into()))?;
+		let entries = Arc::new(entries);
 		*cache = Some((Instant::now(), entries.clone()));
 		Ok(entries)
 	}

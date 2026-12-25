@@ -666,10 +666,19 @@ const DIPS_FILE: &str = "dips.json";
 
 /// Fetches the body of `url`, all within 8 s.
 pub async fn get_bytes(client: &reqwest::Client, url: &str) -> Result<bytes::Bytes> {
+	get_bytes_within(client, url, Duration::from_secs(8)).await
+}
+
+/// Fetches the body of `url`, all within `deadline`.
+pub async fn get_bytes_within(
+	client: &reqwest::Client,
+	url: &str,
+	deadline: Duration,
+) -> Result<bytes::Bytes> {
 	let response = client
 		.get(url)
 		.header("User-Agent", user_agent_for(url))
-		.timeout(Duration::from_secs(8))
+		.timeout(deadline)
 		.send()
 		.await
 		.map_err(http_err)?;
@@ -682,15 +691,17 @@ pub async fn get_bytes(client: &reqwest::Client, url: &str) -> Result<bytes::Byt
 
 /// `url` only when it changed since the copy whose ETag is `tag`: None on 304 Not Modified.
 /// The body comes with the server's new ETag. A server without ETags sends the whole file.
+/// All within `deadline`.
 pub async fn get_if_changed(
 	client: &reqwest::Client,
 	url: &str,
 	tag: Option<&str>,
+	deadline: Duration,
 ) -> Result<Option<(bytes::Bytes, Option<String>)>> {
 	let mut get = client
 		.get(url)
 		.header("User-Agent", user_agent_for(url))
-		.timeout(Duration::from_secs(8));
+		.timeout(deadline);
 	if let Some(tag) = tag {
 		get = get.header(reqwest::header::IF_NONE_MATCH, tag);
 	}

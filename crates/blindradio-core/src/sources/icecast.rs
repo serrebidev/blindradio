@@ -14,6 +14,9 @@ const PAGE: usize = 100;
 const MAX_BODY: usize = 16 * 1024 * 1024;
 const CACHE_AGE: Duration = Duration::from_secs(15 * 60);
 
+/// The list is about 9 MB, more than the usual 8 s allows on a slow line.
+const FETCH_DEADLINE: Duration = Duration::from_secs(30);
+
 pub struct Icecast {
 	base: String,
 	cache: Mutex<Option<(Instant, Arc<Vec<Entry>>)>>,
@@ -122,6 +125,11 @@ impl Icecast {
 		}
 	}
 
+	/// Ready before the first search asks.
+	pub(super) async fn warm(&self, client: &reqwest::Client) {
+		let _ = self.entries(client).await;
+	}
+
 	async fn entries(&self, client: &reqwest::Client) -> Result<Arc<Vec<Entry>>> {
 		// Keep the lock through fetching so concurrent browse/search calls share one download.
 		let mut cache = self.cache.lock().await;
@@ -133,7 +141,7 @@ impl Icecast {
 		}
 		let mut response = client
 			.get(format!("{}/yp.xml", self.base.trim_end_matches('/')))
-			.timeout(Duration::from_secs(8))
+			.timeout(FETCH_DEADLINE)
 			.send()
 			.await
 			.map_err(crate::net::http_err)?;
@@ -156,15 +164,23 @@ impl Icecast {
 			}
 			body.extend_from_slice(&chunk);
 		}
-		let directory: Directory = quick_xml::de::from_reader(body.as_slice())
-			.map_err(|_| CoreError::Decode("Invalid directory".into()))?;
-		let mut seen = HashSet::new();
-		let entries: Vec<_> = directory
-			.entry
-			.into_iter()
-			.filter_map(to_entry)
-			.filter(|e| seen.insert(e.station.url.clone()))
-			.collect();
+		// Megabytes of XML: not on a thread the streams need.
+		let entries = tokio::task::spawn_blocking(move || {
+			let directory: Directory = quick_xml::de::from_reader(body.as_slice()).ok()?;
+			let mut seen = HashSet::new();
+			Some(
+				directory
+					.entry
+					.into_iter()
+					.filter_map(to_entry)
+					.filter(|e| seen.insert(e.station.url.clone()))
+					.collect::<Vec<_>>(),
+			)
+		})
+		.await
+		.ok()
+		.flatten()
+		.ok_or_else(|| CoreError::Decode("Invalid directory".into()))?;
 		let entries = Arc::new(entries);
 		*cache = Some((Instant::now(), entries.clone()));
 		Ok(entries)

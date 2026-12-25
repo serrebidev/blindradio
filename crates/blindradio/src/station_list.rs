@@ -94,18 +94,31 @@ impl StationList {
 	pub fn set_stations(&self, stations: Vec<Station>, focus: usize) {
 		self.quiet.set(true);
 		self.list.delete_all_items();
-		for (i, st) in stations.iter().enumerate() {
-			let i = i as i64;
-			self.list.insert_item(i, &st.name, None);
-			self.list
-				.set_item_text_by_column(i, 1, st.info.as_deref().unwrap_or_default());
-			self.list.set_item_text_by_column(i, 2, st.source.label());
-		}
+		self.show_rows(0, &stations);
 		let len = stations.len();
 		*self.stations.borrow_mut() = stations.into();
 		self.quiet.set(false);
 		if len > 0 {
 			self.select(focus.min(len - 1), false);
+		}
+	}
+
+	/// Adds rows at the end; focus and selection stay.
+	pub fn append(&self, stations: &[Station]) {
+		self.quiet.set(true);
+		let all: Rc<[Station]> = self.stations().iter().chain(stations).cloned().collect();
+		self.show_rows(all.len() - stations.len(), stations);
+		*self.stations.borrow_mut() = all;
+		self.quiet.set(false);
+	}
+
+	fn show_rows(&self, from: usize, stations: &[Station]) {
+		for (i, st) in stations.iter().enumerate() {
+			let i = (from + i) as i64;
+			self.list.insert_item(i, &st.name, None);
+			self.list
+				.set_item_text_by_column(i, 1, st.info.as_deref().unwrap_or_default());
+			self.list.set_item_text_by_column(i, 2, st.source.label());
 		}
 	}
 

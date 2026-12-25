@@ -66,7 +66,8 @@ impl Drop for Engine {
 impl Engine {
 	pub fn new(cache_path: &Path, out_rate: u32) -> Result<Engine> {
 		let rt = tokio::runtime::Builder::new_multi_thread()
-			.worker_threads(2)
+			// A search asks every directory at once, beside the streams.
+			.worker_threads(std::thread::available_parallelism().map_or(2, |n| n.get().clamp(2, 4)))
 			.enable_all()
 			.build()?;
 		let ctx = EngineCtx {

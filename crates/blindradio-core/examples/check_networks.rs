@@ -65,9 +65,17 @@ async fn refresh_somafm(client: &reqwest::Client) -> Result<(), Box<dyn std::err
 	let list: Channels = net::get_json(client, "https://api.somafm.com/channels.json").await?;
 	let mut stations = Vec::new();
 	for c in list.channels {
-		let direct = format!("https://ice1.somafm.com/{}-128-mp3", c.id);
-		let url = match check(client, &direct).await {
-			Ok(()) => direct,
+		// Not in its channel list: some channels have MP3 256k, the others AAC 128k at best.
+		let mut direct = Err("no stream".to_owned());
+		for (mount, sound) in [("256-mp3", "MP3 256k"), ("128-aac", "AAC 128k")] {
+			let url = format!("https://ice1.somafm.com/{}-{mount}", c.id);
+			direct = check(client, &url).await.map(|()| (url, sound));
+			if direct.is_ok() {
+				break;
+			}
+		}
+		let (url, sound) = match direct {
+			Ok(found) => found,
 			Err(e) => {
 				let Some(p) = c
 					.playlists
@@ -77,14 +85,14 @@ async fn refresh_somafm(client: &reqwest::Client) -> Result<(), Box<dyn std::err
 					eprintln!("skip somafm/{}: {e}, no mp3 playlist", c.id);
 					continue;
 				};
-				p.url.clone()
+				(p.url.clone(), "MP3 128k")
 			}
 		};
 		stations.push(NetStation {
 			slug: c.id.clone(),
 			name: c.title,
 			url,
-			info: Some(format!("{}, MP3 128k", genre(&c.genre))),
+			info: Some(format!("{}, {sound}", genre(&c.genre))),
 			history: Some(format!("somafm:{}", c.id)),
 		});
 	}

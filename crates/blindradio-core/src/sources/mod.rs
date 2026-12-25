@@ -5,8 +5,9 @@ use crate::library::Folder;
 use crate::station::{Source, Station};
 use serde::Deserialize;
 use std::collections::{BTreeSet, HashSet};
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 use std::time::{Duration, UNIX_EPOCH};
+use tokio::task::JoinSet;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
@@ -320,6 +321,8 @@ pub struct Endpoints {
 	pub orb: String,
 	pub directory: String,
 	pub moondust: String,
+	/// The whole Moondust dataset in one file, for Search.
+	pub moondust_archive: String,
 	pub recommended: String,
 	pub triton: String,
 	pub live365_api: String,
@@ -351,6 +354,7 @@ impl Default for Endpoints {
 			orb: "https://onlineradiobox.com".into(),
 			directory: "https://git.serrebiradio.com/api/v1/repos/serrebi/BlindRadio-directory".into(),
 			moondust: "https://raw.githubusercontent.com/12moon-open/moondust/main".into(),
+			moondust_archive: "https://github.com/12moon-open/moondust/releases/latest/download/dist.tar.gz".into(),
 			recommended: "https://api.github.com/repos/deroverda/recommended-radio-streams".into(),
 			triton: "https://np.tritondigital.com".into(),
 			live365_api: "https://api.live365.com".into(),
@@ -396,6 +400,24 @@ pub struct Sources {
 }
 
 const SEARCH_TIMEOUT: Duration = Duration::from_secs(8);
+
+/// The directories Search asks, by browse id, best first. Receivers stay last.
+const SEARCHED: [&str; 14] = [
+	"rb",
+	"tunein",
+	"iheart",
+	"icecast",
+	"shoutcast",
+	"internet-radio",
+	"iprd",
+	"radionet",
+	"live365",
+	"orb",
+	"moondust",
+	rstreams::ROOT,
+	locus::ROOT,
+	receivers::ROOT,
+];
 
 /// Lowercase letters and digits only, accents gone, with the offsets where words begin.
 /// The end of the text counts as an edge too.
@@ -463,6 +485,13 @@ fn older_rows_follow(
 	Some(own)
 }
 
+/// `groovesalad` of `https://ice1.somafm.com/groovesalad-128-mp3`.
+fn soma_channel(url: &str) -> Option<&str> {
+	let (host, mount) = url.split_once("://")?.1.split_once('/')?;
+	let channel = mount.split_once('-')?.0;
+	(host.starts_with("ice") && host.ends_with(".somafm.com")).then_some(channel)
+}
+
 #[derive(Deserialize)]
 struct SomaSongs {
 	#[serde(default)]
@@ -497,7 +526,7 @@ impl Sources {
 			locus: locus::Locus::new(endpoints.locus),
 			receivers: receivers::Receivers::new(endpoints.fmdx, endpoints.kiwi, endpoints.receiverbook),
 			directory: directory::Directory::new(endpoints.directory),
-			moondust: moondust::Moondust::new(endpoints.moondust),
+			moondust: moondust::Moondust::new(endpoints.moondust, endpoints.moondust_archive),
 			rstreams: rstreams::Rstreams::new(endpoints.rstreams),
 			recommended: directory::Directory::recommended(endpoints.recommended),
 			somafm_base: endpoints.somafm,
@@ -518,7 +547,8 @@ impl Sources {
 	/// and Search. Saved stations keep playing.
 	/// Where downloaded directory files are kept between runs, such as Polska's playlist.
 	pub fn set_cache_dir(&self, dir: std::path::PathBuf) {
-		self.rstreams.set_dir(dir);
+		self.rstreams.set_dir(dir.clone());
+		self.moondust.set_dir(dir);
 	}
 
 	pub fn set_disabled(&self, ids: BTreeSet<String>) {
@@ -670,140 +700,125 @@ impl Sources {
 		})
 	}
 
-	/// A directory that fails or is slow is left out. Without a name only Radio Browser can
-	/// apply the filters; the others would return unrelated stations.
-	pub async fn search(&self, q: &SearchQuery) -> Vec<Station> {
-		async fn bounded(f: impl Future<Output = Result<Vec<Station>>>) -> Vec<Station> {
-			tokio::time::timeout(SEARCH_TIMEOUT, f)
-				.await
-				.ok()
-				.and_then(|r| r.ok())
-				.unwrap_or_default()
+	/// One directory's answer.
+	async fn ask_one(&self, id: &str, q: &SearchQuery) -> Result<Vec<Station>> {
+		let client = &self.client;
+		match id {
+			"rb" => self.rb.search(client, q).await,
+			"tunein" => self.tunein.search(client, q).await,
+			"iheart" => self.iheart.search(client, q).await,
+			"icecast" => self.icecast.search(client, q).await,
+			"shoutcast" => self.shoutcast.search(client, q).await,
+			"internet-radio" => self.internet_radio.search(client, q).await,
+			"iprd" => self.iprd.search(client, q).await,
+			"radionet" => self.radionet.search(client, q).await,
+			"live365" => self.live365.search(client, q).await,
+			"orb" => self.orb.search(client, q).await,
+			"moondust" => self.moondust.search(client, q).await,
+			rstreams::ROOT => self.rstreams.search(client, &q.name).await,
+			locus::ROOT => self.locus.search(client, q).await,
+			receivers::ROOT => self.receivers.search(client, &q.name).await,
+			_ => Ok(vec![]),
 		}
+	}
+
+	/// Asks every directory at once, each in a task of its own. The answers come as they are
+	/// ready, with the directory's place in `SEARCHED`; one that fails or is slow answers empty.
+	/// Without a name only Radio Browser can apply the filters; the others would return
+	/// unrelated stations.
+	fn ask(self: &Arc<Self>, q: &SearchQuery) -> JoinSet<(usize, Vec<Station>)> {
 		let name_given = !q.name.trim().is_empty();
-		let (rb, tunein, iheart, icecast, shoutcast, internet_radio, iprd, radionet, live365, orb, moondust, rstreams, locus, receivers) = tokio::join!(
-			async {
-				if self.on("rb") {
-					bounded(self.rb.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("tunein") {
-					bounded(self.tunein.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("iheart") {
-					bounded(self.iheart.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("icecast") {
-					bounded(self.icecast.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("shoutcast") {
-					bounded(self.shoutcast.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("internet-radio") {
-					bounded(self.internet_radio.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("iprd") {
-					bounded(self.iprd.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("radionet") {
-					bounded(self.radionet.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("live365") {
-					bounded(self.live365.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("orb") {
-					bounded(self.orb.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on("moondust") {
-					bounded(self.moondust.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on(rstreams::ROOT) && self.on("net/pl") {
-					bounded(self.rstreams.search(&self.client, &q.name)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on(locus::ROOT) {
-					bounded(self.locus.search(&self.client, q)).await
-				} else {
-					vec![]
-				}
-			},
-			async {
-				if name_given && self.on(receivers::ROOT) {
-					bounded(self.receivers.search(&self.client, &q.name)).await
-				} else {
-					vec![]
-				}
-			},
-		);
-		let mut seen = HashSet::new();
-		rb.into_iter()
-			.chain(tunein)
-			.chain(iheart)
-			.chain(icecast)
-			.chain(shoutcast)
-			.chain(internet_radio)
-			.chain(iprd)
-			.chain(radionet)
-			.chain(live365)
-			.chain(orb)
-			.chain(moondust)
-			.chain(rstreams)
-			.chain(locus)
-			.chain(networks::search(q).into_iter().filter(|s| {
+		let mut asked = JoinSet::new();
+		for (rank, id) in SEARCHED.into_iter().enumerate() {
+			let on = self.on(id) && (id != rstreams::ROOT || self.on("net/pl"));
+			if !on || !(name_given || id == "rb") {
+				continue;
+			}
+			let (sources, q) = (Arc::clone(self), q.clone());
+			let work = tokio::spawn(async move {
+				let mut found = sources.ask_one(id, &q).await.unwrap_or_default();
+				found.retain(|s| answers(s, &q.name));
+				found
+			});
+			asked.spawn(async move {
+				// A late one is let go, not stopped: the catalogue it is downloading then
+				// serves the next search.
+				let found = tokio::time::timeout(SEARCH_TIMEOUT, work).await;
+				(rank, found.ok().and_then(|r| r.ok()).unwrap_or_default())
+			});
+		}
+		asked
+	}
+
+	fn in_networks(&self, q: &SearchQuery) -> Vec<Station> {
+		networks::search(q)
+			.into_iter()
+			.filter(|s| {
 				s.id.split(':')
 					.nth(1)
 					.is_none_or(|slug| self.on(&format!("net/{slug}")))
-			}))
-			// Last: somebody asking for a station by name rarely wants a receiver near it.
-			.chain(receivers)
-			.filter(|s| answers(s, &q.name) && seen.insert(s.url.clone()))
+			})
+			.filter(|s| answers(s, &q.name))
 			.collect()
+	}
+
+	/// Every answer together, in directory order, once the last directory is done.
+	pub async fn search(self: &Arc<Self>, q: &SearchQuery) -> Vec<Station> {
+		let mut answers = self.ask(q).join_all().await;
+		// Before the receivers, the last of `SEARCHED`.
+		answers.push((SEARCHED.len() - 2, self.in_networks(q)));
+		answers.sort_by_key(|(rank, _)| *rank);
+		let mut seen = HashSet::new();
+		answers
+			.into_iter()
+			.flat_map(|(_, stations)| stations)
+			.filter(|s| seen.insert(s.url.clone()))
+			.collect()
+	}
+
+	/// Hands over the stations as directories answer, never one address twice, never an empty
+	/// list. The networks need no download and come first. Stops when `found` returns false.
+	pub async fn search_each(
+		self: &Arc<Self>,
+		q: &SearchQuery,
+		mut found: impl FnMut(Vec<Station>) -> bool + Send,
+	) {
+		let mut asked = self.ask(q);
+		let mut seen = HashSet::new();
+		// Somebody asking for a station by name rarely wants a receiver near it: those wait
+		// until there is something else to land on, or nothing else to come.
+		let mut receivers = Vec::new();
+		let mut next = Some(self.in_networks(q));
+		while let Some(mut stations) = next {
+			if !seen.is_empty() || asked.is_empty() {
+				stations.append(&mut receivers);
+			}
+			stations.retain(|s| seen.insert(s.url.clone()));
+			if !stations.is_empty() && !found(stations) {
+				return;
+			}
+			next = match asked.join_next().await {
+				Some(Ok((rank, stations))) if SEARCHED[rank] == receivers::ROOT => {
+					receivers = stations;
+					Some(Vec::new())
+				}
+				Some(answer) => Some(answer.map(|(_, stations)| stations).unwrap_or_default()),
+				None => None,
+			};
+		}
+	}
+
+	/// Gets the lists Search looks through whole, so the first search need not wait for them.
+	pub async fn warm(self: &Arc<Self>) {
+		let client = &self.client;
+		tokio::join!(
+			async { if self.on("icecast") { self.icecast.warm(client).await } },
+			async { if self.on("iprd") { self.iprd.warm(client).await } },
+			async { if self.on("moondust") { self.moondust.warm(client).await } },
+			async { if self.on(rstreams::ROOT) && self.on("net/pl") { self.rstreams.warm(client).await } },
+			async { if self.on(locus::ROOT) { self.locus.warm(client).await } },
+			async { if self.on(receivers::ROOT) { self.receivers.warm(client).await } },
+		);
 	}
 
 	pub async fn filters(&self) -> Filters {
@@ -878,8 +893,12 @@ impl Sources {
 			.find(|(n, s)| {
 				station.id == format!("net:{}:{}", n.slug, s.slug) || station.url == s.url
 			})
-			.and_then(|(_, s)| s.history.as_deref())?;
-		let soma = key.strip_prefix("somafm:")?;
+			.and_then(|(_, s)| s.history.as_deref());
+		// Other directories list its channels at other bitrates.
+		let soma = match key {
+			Some(key) => key.strip_prefix("somafm:")?,
+			None => soma_channel(&station.url)?,
+		};
 		let url = format!(
 			"{}/songs/{soma}.json",
 			self.somafm_base.trim_end_matches('/')

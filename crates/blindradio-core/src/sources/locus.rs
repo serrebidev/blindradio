@@ -1,8 +1,8 @@
 //! Live microphones from the Locus Sonus sound map.
 
 use super::{Node, SearchQuery, Sort, Sortable, holds_words, sort_rows};
-use crate::Result;
-use crate::net::get_json;
+use crate::{CoreError, Result};
+use crate::net::get_bytes_within;
 use crate::station::{Details, Source, Station};
 use reqwest::{Client, Url};
 use serde::Deserialize;
@@ -16,6 +16,8 @@ pub(super) const ROOT: &str = "locus";
 const HOMEPAGE: &str = "https://locusonus.org/soundmap/";
 const CREDIT: &str = "Locus Sonus Vitae";
 const CACHE_AGE: Duration = Duration::from_secs(5 * 60);
+/// The site alone takes over 5 s to answer.
+const FETCH_DEADLINE: Duration = Duration::from_secs(30);
 
 pub(super) struct Locus {
 	base: String,
@@ -82,6 +84,11 @@ impl Locus {
 		}
 	}
 
+	/// Ready before the first search asks.
+	pub(super) async fn warm(&self, client: &Client) {
+		let _ = self.catalogue(client).await;
+	}
+
 	async fn catalogue(&self, client: &Client) -> Result<Arc<Vec<Station>>> {
 		let mut cache = self.cache.lock().await;
 		if let Some((at, rows)) = &*cache
@@ -93,7 +100,9 @@ impl Locus {
 			"{}/soundmap/list/active/json/name",
 			self.base.trim_end_matches('/')
 		);
-		let raw: Vec<Microphone> = get_json(client, &address).await?;
+		let body = get_bytes_within(client, &address, FETCH_DEADLINE).await?;
+		let raw: Vec<Microphone> =
+			serde_json::from_slice(&body).map_err(|_| CoreError::Http("Bad reply".into()))?;
 		let mut ids = HashSet::new();
 		let mut urls = HashSet::new();
 		let rows = Arc::new(
