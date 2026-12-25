@@ -4,7 +4,7 @@ use reqwest::{Url, header::HeaderMap};
 use scraper::Html;
 use serde_json::Value;
 
-use super::{Candidate, MAX_CANDIDATES, Rank, is_web, selector};
+use super::{Candidate, Rank, is_web, selector};
 use crate::station::known;
 
 const ICECAST: &str = "/status-json.xsl";
@@ -138,7 +138,6 @@ pub(super) fn json(body: &str, page: &Url) -> Option<Vec<Candidate>> {
 				))
 			}
 		})
-		.take(MAX_CANDIDATES)
 		.collect();
 	Some(found)
 }
@@ -183,6 +182,5 @@ pub(super) fn html(document: &Html, page: &Url) -> Vec<Candidate> {
 			}
 			Some(row(url, name.as_deref(), bitrate))
 		})
-		.take(MAX_CANDIDATES)
 		.collect()
 }

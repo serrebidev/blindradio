@@ -27,19 +27,18 @@ const MAX_FRAMES: usize = 4;
 /// Listen pages the typed page links to, read one level deep.
 const MAX_PLAYERS: usize = 3;
 const MAX_SCRIPTS: usize = 7;
-/// Mounts taken from one Triton station's list.
-const MAX_TRITON_MOUNTS: usize = 8;
 const TRITON: &str = "https://playerservices.streamtheworld.com/api/";
 const IHEART: &str = "https://api.iheart.com";
 /// A page is read this far: player addresses sit in the source, not in megabytes of data.
 const MAX_BYTES: usize = 2 * 1024 * 1024;
 const FETCH_DEADLINE: Duration = Duration::from_secs(10);
-/// Addresses opened to see whether they play, best guesses first.
-const MAX_CANDIDATES: usize = 40;
+/// Addresses opened to see whether they play, best guesses first. All of them: a stream server
+/// can list hundreds.
 const CHECKS_AT_ONCE: usize = 8;
 const CHECK_DEADLINE: Duration = Duration::from_secs(8);
-const ALL_CHECKS_DEADLINE: Duration = Duration::from_secs(30);
-/// The whole search. A YouTube lookup that fails waits on a yt-dlp update with a 10 minute
+/// Checking stops when no stream turned up for this long: what is left is a page's dead links.
+const CHECKS_QUIET: Duration = Duration::from_secs(30);
+/// Reading the page. A YouTube lookup that fails waits on a yt-dlp update with a 10 minute
 /// download limit; nobody waits that long on a silent dialog.
 const DETECT_DEADLINE: Duration = Duration::from_secs(90);
 
@@ -443,7 +442,6 @@ fn triton_mounts_named(body: &str, page: &Url) -> Vec<Url> {
 			out.push(url);
 		}
 	}
-	out.truncate(MAX_FRAMES);
 	out
 }
 
@@ -506,7 +504,6 @@ fn triton_streams(body: &str, page: &Url) -> Vec<Url> {
 			};
 			Url::parse(&format!("{TRITON}livestream-redirect/{}.{extension}", m.mount.trim())).ok()
 		})
-		.take(MAX_TRITON_MOUNTS)
 		.collect()
 }
 
@@ -641,7 +638,6 @@ fn shortlist(mut found: Vec<Candidate>, page: &Url) -> Vec<Candidate> {
 		let plain = c.url.as_str().split_once("://").map_or("", |(_, rest)| rest);
 		seen.insert(plain.to_owned()) && (is_local(page) || !is_local(&c.url))
 	});
-	found.truncate(MAX_CANDIDATES);
 	found
 }
 
@@ -667,7 +663,17 @@ async fn iheart_station(client: &reqwest::Client, page: &Url) -> Option<Station>
 /// the page cannot be read, the search breaks, or it runs past its deadline: it always answers.
 pub async fn detect(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
 	let (client, page) = (client.clone(), crate::net::clean_url(page));
-	guarded(DETECT_DEADLINE, async move { search(&client, &page).await }).await
+	let reader = client.clone();
+	match guarded(DETECT_DEADLINE, async move { read(&reader, &page).await }).await? {
+		Read::Answer(stations) => Ok(stations),
+		Read::Named { found, title, page } => Ok(check_all(&client, found, title.as_deref(), &page).await),
+	}
+}
+
+/// What reading a page gave: the answer itself, or addresses to open.
+enum Read {
+	Answer(Vec<Station>),
+	Named { found: Vec<Candidate>, title: Option<String>, page: Url },
 }
 
 /// Runs `search` as its own task: a panic answers "Detection failed" instead of nothing, and a
@@ -685,19 +691,19 @@ async fn guarded<T: Send + 'static>(
 	}
 }
 
-async fn search(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
+async fn read(client: &reqwest::Client, page: &str) -> Result<Read> {
 	let typed_bare = !page.contains("://");
 	let page = page_url(page)?;
 	if crate::live::is_page(page.as_str()) {
 		let live = crate::live::lookup(client, page.as_str()).await?;
-		return Ok(vec![Station {
+		return Ok(Read::Answer(vec![Station {
 			id: format!("url:{page}"),
 			name: live.name,
 			url: page.to_string(),
 			source: Source::Custom,
 			info: None,
 			details: Details::default(),
-		}]);
+		}]));
 	}
 	let direct = Candidate {
 		url: page.clone(),
@@ -709,23 +715,23 @@ async fn search(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
 		let sound = check(client, &page, false).await
 			.filter(|sound| sound.codec.as_deref() == Some("HLS"))
 			.ok_or_else(crate::net::not_a_stream)?;
-		return Ok(vec![station_of(&direct, sound, None, &page)]);
+		return Ok(Read::Answer(vec![station_of(&direct, sound, None, &page)]));
 	}
 	if let Some(station) = iheart_station(client, &page).await {
-		return Ok(if verifies(client, &station.url).await { vec![station] } else { Vec::new() });
+		return Ok(Read::Answer(if verifies(client, &station.url).await { vec![station] } else { Vec::new() }));
 	}
 	if !xspf_address(&page) && let Some(sound) = check(client, &page, false).await {
-		return Ok(vec![station_of(&direct, sound, None, &page)]);
+		return Ok(Read::Answer(vec![station_of(&direct, sound, None, &page)]));
 	}
 	let mut title = None;
 	let mut found = Vec::new();
 	let mut queue = VecDeque::from([(page.clone(), None)]);
-	let mut read = HashSet::new();
+	let mut fetched = HashSet::new();
 	let public_only = !is_local(&page);
 	let nested_client = if public_only { crate::net::public_client() } else { client.clone() };
 	while let Some((url, parent)) = queue.pop_front() {
 		let first = parent.is_none();
-		if read.len() >= MAX_FETCHES || !read.insert(url.clone()) {
+		if fetched.len() >= MAX_FETCHES || !fetched.insert(url.clone()) {
 			continue;
 		}
 		if !first && public_only && is_local(&url) {
@@ -762,8 +768,13 @@ async fn search(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
 			queue.push_front((listing, Some(base)));
 		}
 	}
+	Ok(Read::Named { found, title, page })
+}
 
-	let candidates = Arc::new(shortlist(found, &page));
+/// The addresses that play, best guesses first.
+async fn check_all(client: &reqwest::Client, found: Vec<Candidate>, title: Option<&str>, page: &Url) -> Vec<Station> {
+	let public_only = !is_local(page);
+	let candidates = Arc::new(shortlist(found, page));
 	let permits = Arc::new(Semaphore::new(CHECKS_AT_ONCE));
 	let mut checks = JoinSet::new();
 	for i in 0..candidates.len() {
@@ -775,19 +786,22 @@ async fn search(client: &reqwest::Client, page: &str) -> Result<Vec<Station>> {
 			Some((i, sound))
 		});
 	}
-	let deadline = tokio::time::Instant::now() + ALL_CHECKS_DEADLINE;
+	let mut last = tokio::time::Instant::now();
 	let mut sounds = Vec::new();
-	// What answered by the deadline is the answer; dropping the set cancels the rest.
-	while let Ok(Some(done)) = tokio::time::timeout_at(deadline, checks.join_next()).await {
-		sounds.extend(done.ok().flatten());
+	// Dropping the set cancels the rest.
+	while let Ok(Some(done)) = tokio::time::timeout_at(last + CHECKS_QUIET, checks.join_next()).await {
+		if let Ok(Some(sound)) = done {
+			sounds.push(sound);
+			last = tokio::time::Instant::now();
+		}
 	}
 	sounds.sort_by_key(|(i, _)| *i);
 	let mut stations: Vec<Station> = sounds
 		.into_iter()
-		.map(|(i, sound)| station_of(&candidates[i], sound, title.as_deref(), &page))
+		.map(|(i, sound)| station_of(&candidates[i], sound, title, page))
 		.collect();
 	tell_apart(&mut stations);
-	Ok(stations)
+	stations
 }
 
 #[cfg(test)]

@@ -13,6 +13,7 @@ taken from this file by the release workflow.
 - Networks has 29 new networks, among them Radio France, Radio-Canada, Radio România, BFBS, Nation Radio, UrbanRadio.com, CBN Radio, RNE, RTHK, ERR and WWCR, and new language folders: Chinese, Estonian, French, Japanese, Romanian and Spanish.
 - More stations in existing networks: classical, jazz and music stations in NPR, 16 in ABC Australia, 12 in SABC, 9 each in Rova and ARN Australia, Velvet and ParaSoul in Radio Paradise, Kool FM, SWU.FM and Rinse France in Rinse FM, and more in Party Vibe, 181.fm, KCRW, 1.FM, Moody Radio, Boom Radio and Minnesota Public Radio.
 - Better sound: nearly all BBC stations, Radio Paradise and KEXP play at 320k, and KCRW, GBH and Maine Public at 256k. SomaFM, K-LOVE, Air1, RNZ, ARN Australia, WFMU and some Triple M stations are better too. These use more data. KEXP, WFUV and WBAI play again. A station you saved earlier keeps its old address; add it again from Networks to get the new one.
+- Detect Audio Stream on Page lists every stream a page or server has. Before, it stopped at 40, so a big server such as Global's showed only part of its nearly 300.
 
 ## 0.3.37
 

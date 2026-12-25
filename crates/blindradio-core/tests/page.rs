@@ -152,6 +152,20 @@ async fn lists_icecast_and_shoutcast_mounts_by_name() {
 }
 
 #[tokio::test]
+async fn lists_every_mount_of_a_large_server() {
+	const MOUNTS: usize = 60;
+	let sources: Vec<String> = (0..MOUNTS)
+		.map(|i| format!(r#"{{"listenurl":"http://unreachable.invalid/m{i}","server_name":"Mount {i}"}}"#))
+		.collect();
+	let status = format!(r#"{{"icestats":{{"source":[{}]}}}}"#, sources.join(","));
+	let mut routes = vec![text("/status-json.xsl", "application/json", &status)];
+	routes.extend((0..MOUNTS).map(|i| stream(&format!("/m{i}"))));
+	let s = serve(routes);
+	let found = detect(&client(), &s.url("/status-json.xsl")).await.unwrap();
+	assert_eq!(found.len(), MOUNTS);
+}
+
+#[tokio::test]
 async fn follows_a_named_relative_xspf_entry() {
 	let s = serve(vec![
 		text("/page", "text/html", r#"<a href="/lists/radio.xspf">Listen</a>"#),

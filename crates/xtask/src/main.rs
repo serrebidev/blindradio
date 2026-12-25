@@ -163,7 +163,8 @@ fn minisign_key(args: &[String]) -> Result<(), String> {
 	let dir = args
 		.first()
 		.ok_or("minisign-key needs a folder, such as ~/.minisign")?;
-	let pair = minisign::KeyPair::generate_unencrypted_keypair()
+	// Ed25519: installed copies and minisign 0.12 verify nothing newer.
+	let pair = minisign::KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519)
 		.map_err(|e| format!("generating the key: {e}"))?;
 	std::fs::create_dir_all(dir).map_err(|e| format!("{dir}: {e}"))?;
 	let secret = pair
@@ -363,7 +364,7 @@ mod tests {
 		let asset = dir.join("BlindRadio.zip");
 		std::fs::write(&asset, b"release contents").unwrap();
 
-		let pair = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
+		let pair = minisign::KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).unwrap();
 		let secret = pair.sk.to_box(None).unwrap().into_string();
 		let public = pair.pk.to_box().unwrap().into_string();
 		// SAFETY: the only test in this binary.

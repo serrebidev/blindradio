@@ -314,7 +314,7 @@ the last results visible and returning to the selected stream when it is still a
 first one plays, as in Search. Enter plays, and the Applications key offers the usual station menu,
 so a stream can be favorited, filed in a collection or copied with Copy Stream URL. If what you
 paste is already a stream, it is listed alone. BlindRadio reads the page without running it, so a
-player that only builds its address while running in a browser says `No audio streams found on this page`. A search that has not finished after 90 seconds stops and says "Timed out".
+player that only builds its address while running in a browser says `No audio streams found on this page`. A page that cannot be read within 90 seconds says "Timed out". Every stream that plays is listed, however many there are: a server with 300 takes about half a minute.
 
 ## Flat playlist view
 
