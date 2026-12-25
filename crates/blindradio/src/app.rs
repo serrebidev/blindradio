@@ -14,7 +14,7 @@ use blindradio_core::sleep::SleepTimer;
 use blindradio_core::sources::{Endpoints, Filters, Sources};
 use blindradio_core::station::Station;
 use blindradio_core::tuner::{LiveFactory, Sink, Tuner, TunerEvent};
-use blindradio_core::{Engine, import, store};
+use blindradio_core::{Engine, import, store, sync};
 use crossbeam_channel::Receiver;
 use ship_shape::ui::CheckTrigger;
 use wx_utils::{confirm, set_menu_item_label};
@@ -55,6 +55,9 @@ const SETTINGS_REST: Duration = Duration::from_secs(1);
 const UPDATE_DELAY: Duration = Duration::from_secs(10);
 /// The SerrebiRadio list is asked about this often; it downloads only when it changed.
 const STARTER_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
+/// How often other devices' favorites are looked for, and how soon ours go out after a change.
+const SYNC_EVERY: Duration = Duration::from_secs(60);
+const SYNC_SOON: Duration = Duration::from_secs(2);
 /// Audio this long makes a play: moving along the dial hears a station without choosing it.
 const PLAY_COUNTS: Duration = Duration::from_secs(10);
 
@@ -454,6 +457,10 @@ pub struct App {
 	update_due: Option<Instant>,
 	/// When to ask whether the SerrebiRadio list changed.
 	starter_due: Instant,
+	/// When the favorites next meet the shared folder's; `None` while they do.
+	sync_due: Option<Instant>,
+	/// The last sync failed, and that was said.
+	sync_failed: bool,
 	/// Scheduled recordings already started: (entry id, occurrence).
 	sched_fired: std::collections::HashSet<(String, u64)>,
 	/// The scheduled recording on air now: (entry id, occurrence).
@@ -574,6 +581,8 @@ impl App {
 			last_device_poll: Instant::now(),
 			update_due: None,
 			starter_due: Instant::now() + UPDATE_DELAY,
+			sync_due: Some(Instant::now() + SYNC_SOON),
+			sync_failed: false,
 			sched_fired: std::collections::HashSet::new(),
 			sched_active: None,
 			last_sched_poll: Instant::now(),
@@ -1036,6 +1045,10 @@ impl App {
 			self.starter_due = now + STARTER_EVERY;
 			self.refresh_starter();
 		}
+		// Not under an open window: it may show the favorites being changed.
+		if !self.dialog_open && self.sync_due.is_some_and(|due| now >= due) {
+			self.sync_favorites();
+		}
 		if let Some(due) = self.update_due
 			&& now >= due
 		{
@@ -1420,6 +1433,69 @@ impl App {
 		);
 	}
 
+	/// The favorites changed, or the folder they are shared through.
+	pub fn sync_soon(&mut self) {
+		if self.sync_due.is_some() {
+			self.sync_due = Some(Instant::now() + SYNC_SOON);
+		}
+	}
+
+	/// Takes in what other devices changed in the shared folder, and leaves our changes there.
+	/// The folder can be on a slow network: only the library itself is touched here.
+	fn sync_favorites(&mut self) {
+		self.sync_due = Some(Instant::now() + SYNC_EVERY);
+		let Some(folder) = self.settings.sync_dir.clone().map(PathBuf::from).filter(|_| !self.readonly) else {
+			return;
+		};
+		self.sync_due = None;
+		let (data, shared) = (self.data.clone(), folder.clone());
+		let (favorites, folders) = (self.library.favorites.clone(), self.library.fav_folders.clone());
+		self.bridge.spawn(
+			WindowToken::new(),
+			async move {
+				tokio::task::spawn_blocking(move || sync::merge(&data, &shared, &favorites, &folders)).await
+			},
+			move |app: &mut App, merged| {
+				let merged = match merged {
+					Ok(Ok(merged)) => merged,
+					Ok(Err(e)) => return app.synced(Some(e.to_string())),
+					Err(_) => return app.synced(None),
+				};
+				if merged.news() {
+					merged.apply(&mut app.library);
+					if let Err(e) = app.library.save(&app.data) {
+						return app.synced(Some(e.to_string()));
+					}
+					app.refresh_dial();
+				}
+				let data = app.data.clone();
+				app.bridge.spawn(
+					WindowToken::new(),
+					async move { tokio::task::spawn_blocking(move || merged.save(&data, &folder)).await },
+					|app: &mut App, saved| app.synced(saved.ok().and_then(|s| s.err()).map(|e| e.to_string())),
+				);
+			},
+		);
+	}
+
+	/// A sync is over. Says a failure once, not every minute.
+	fn synced(&mut self, failed: Option<String>) {
+		self.sync_due = Some(Instant::now() + SYNC_EVERY);
+		if let Some(why) = &failed
+			&& !self.sync_failed
+		{
+			self.say(&format!("{}{why}", s::sync_failed()));
+		}
+		self.sync_failed = failed.is_some();
+	}
+
+	/// The sound for a finished search, when it is on.
+	pub fn chime(&self) {
+		if self.settings.search_sound {
+			self.mixer(MixerCmd::Chime);
+		}
+	}
+
 	fn volume(&self) -> i32 {
 		(self.settings.volume * 100.0).round() as i32
 	}
@@ -1600,6 +1676,7 @@ impl App {
 			eprintln!("library: {e}");
 			self.say(&s::not_saved());
 		}
+		self.sync_soon();
 	}
 }
 

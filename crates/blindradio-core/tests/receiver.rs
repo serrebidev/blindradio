@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use blindradio_core::Engine;
-use blindradio_core::receiver::{self, State};
+use blindradio_core::receiver::{self, Change, State};
 use blindradio_core::station::{Source, Station};
 use blindradio_core::stream::{StationStream, start};
 use futures_util::{SinkExt, StreamExt};
@@ -17,7 +17,8 @@ use tokio_tungstenite::tungstenite::protocol::Role;
 
 const WAIT: Duration = Duration::from_secs(15);
 const FM: &str = r#"<title>Hill - FM-DX Webserver</title><script src="js/3las/3las.js"></script>
-	<button class="playbutton"></button><input id="commandinput">"#;
+	<button class="playbutton"></button><input id="commandinput">
+	<div class="stereo-container" role="button"></div>"#;
 const KIWI: &str = r#"<script src="kiwisdr.min.js"></script>"#;
 const STATUS: &str = "status=active\noffline=no\nname=Hill\nusers=0\nusers_max=4\next_api=4\nbands=0-30000000\nfreq_offset=0\n";
 
@@ -26,6 +27,7 @@ const STATUS: &str = "status=active\noffline=no\nname=Hill\nusers=0\nusers_max=4
 struct Told {
 	commands: Vec<String>,
 	khz: u32,
+	mono: bool,
 }
 type Shared = Arc<Mutex<Told>>;
 
@@ -40,9 +42,9 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 	let key = head.lines().filter_map(|l| l.split_once(": "))
 		.find(|(k, _)| k.eq_ignore_ascii_case("sec-websocket-key")).map(|(_, v)| v.trim());
 	let Some(key) = key else {
-		let khz = told.lock().unwrap().khz;
+		let (khz, mono) = { let told = told.lock().unwrap(); (told.khz, u8::from(told.mono)) };
 		let (kind, body) = match path.as_str() {
-			"/api" => ("application/json", format!(r#"{{"freq":"{:.3}","sig":"48.4","ps":" KISS ","rt0":"","rt1":""}}"#, f64::from(khz) / 1000.0)),
+			"/api" => ("application/json", format!(r#"{{"freq":"{:.3}","sig":"48.4","ps":" KISS ","rt0":"","rt1":"","stForced":"{mono}"}}"#, f64::from(khz) / 1000.0)),
 			"/status" => ("text/plain", STATUS.into()),
 			_ => ("text/html", page.to_owned()),
 		};
@@ -72,6 +74,7 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 				if let Some(khz) = text.strip_prefix('T').and_then(|t| t.parse().ok()) {
 					told.khz = khz;
 				}
+				told.mono = text == "B1" || told.mono && text != "B0";
 				told.commands.push(text.to_owned());
 			}
 			_ = tick.tick(), if path != "/text" => ws.send(Message::binary(sound.clone())).await.ok()?,
@@ -139,6 +142,9 @@ fn fm_dx_plays_and_tunes_only_when_asked() {
 	assert!(receiver::tune(&url, 98_500_000, None));
 	until("the new frequency", || state_is(&url, |s| s.hz == 98_500_000 && !s.refused));
 	assert!(told.lock().unwrap().commands.iter().any(|c| c == "T98500"));
+	assert!(!receiver::change(&url, Change::Squelch(None)), "nothing of the kind here");
+	assert!(receiver::change(&url, Change::Mono(true)));
+	until("mono", || state_is(&url, |s| s.mono == Some(true) && !s.refused));
 	drop(stream);
 	until("the session to end", || receiver::state(&url).is_none());
 }
@@ -155,6 +161,9 @@ fn kiwi_opens_on_the_saved_frequency_and_tunes() {
 	let tuned = "SET mod=am low_cut=-4900 high_cut=4900 freq=1000.000";
 	until("the command", || told.lock().unwrap().commands.iter().any(|c| c == tuned));
 	assert_eq!(receiver::state(&url).unwrap().link().unwrap(), format!("{base}?f=1000am"));
+	assert!(receiver::change(&url, Change::Width(Some(5000))));
+	let narrowed = "SET mod=am low_cut=-2500 high_cut=2500 freq=1000.000";
+	until("the filter", || told.lock().unwrap().commands.iter().any(|c| c == narrowed));
 	drop(stream);
 
 	// Left, then played again: the frequency it was saved on.

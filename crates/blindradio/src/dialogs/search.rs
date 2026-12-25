@@ -74,8 +74,10 @@ impl Hits {
 						self.favorite.set_label(&favorite_label_of(app, &self.list));
 					}
 					Some(found) => self.list.append(&found),
-					None if shown == 0 => return app.say(&s::no_results()),
-					None => return app.say(&s::results_found(shown)),
+					None => {
+						app.chime();
+						return app.say(&if shown == 0 { s::no_results() } else { s::results_found(shown) });
+					}
 				}
 				self.follow(app, answers);
 			},

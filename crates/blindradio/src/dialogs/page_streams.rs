@@ -79,15 +79,17 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			app.say_announced(message);
 		};
 		report(&mut app, &s::detecting());
+		let sources = app.sources.clone();
 		active_scan.set(Some(app.bridge.spawn(
 			tok.clone(),
 			async move {
-				blindradio_core::page::detect(&blindradio_core::net::client(), &page).await
+				blindradio_core::page::find(&sources, &blindradio_core::net::client(), &page).await
 			},
 			move |app: &mut App, found: Result<Vec<Station>>| {
 				if generation.get() != mine {
 					return;
 				}
+				app.chime();
 				if !refreshing && found.as_ref().map_or(true, Vec::is_empty) {
 					list.set_stations(Vec::new(), 0);
 					app.selected = None;

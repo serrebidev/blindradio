@@ -999,6 +999,22 @@ pub fn startup_favorites() -> String {
 pub fn check_updates_auto() -> String {
 	patois::t("Check for &Updates automatically")
 }
+pub fn search_sound() -> String {
+	patois::t("Play a soun&d when a search is done")
+}
+pub fn sync_dir() -> String {
+	patois::t("Sync &favorites through this shared folder")
+}
+pub fn sync_browse() -> String {
+	patois::t("&Browse for Shared Folder…")
+}
+pub fn sync_browse_title() -> String {
+	patois::t("Shared Folder for Favorites")
+}
+/// Prefix, the reason follows.
+pub fn sync_failed() -> String {
+	patois::t("Favorites not synced: ")
+}
 pub fn report_plays() -> String {
 	patois::t("&Report plays to Radio Browser")
 }
@@ -1079,7 +1095,7 @@ pub fn receiver_gone() -> String {
 	patois::t("Receiver not connected")
 }
 pub fn receiver_refused() -> String {
-	patois::t("The receiver did not tune")
+	patois::t("The receiver did not take the change")
 }
 pub fn frequency() -> String {
 	patois::t("Frequency")
@@ -1101,6 +1117,36 @@ pub fn automatic() -> String {
 }
 pub fn receiver_mode() -> String {
 	patois::t("&Mode")
+}
+pub fn filter_width() -> String {
+	patois::t("Filter &Width in kHz, or Automatic")
+}
+pub fn filter_width_said() -> String {
+	patois::t("Filter {width}")
+}
+pub fn filter_width_range() -> String {
+	patois::t("Enter a filter width from 0.05 kHz, or Automatic")
+}
+pub fn squelch() -> String {
+	patois::t("S&quelch, silent below")
+}
+pub fn off() -> String {
+	patois::t("Off")
+}
+pub fn text_decoder() -> String {
+	patois::t("Text Decode&r")
+}
+pub fn decoder_tone() -> String {
+	patois::t("To&ne to Decode in Hz")
+}
+pub fn decoder_tone_range() -> String {
+	patois::t("Enter a tone from {range} Hz")
+}
+pub fn decoded_text() -> String {
+	patois::t("Decoded Te&xt")
+}
+pub fn force_mono() -> String {
+	patois::t("Force Mon&o for everyone listening")
 }
 pub fn tune_button() -> String {
 	patois::t("&Tune")

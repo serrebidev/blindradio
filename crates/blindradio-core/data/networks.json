@@ -9911,5 +9911,228 @@
         "info": "MP3 128k"
       }
     ]
+  },
+  {
+    "name": "Sveriges Radio",
+    "slug": "sveriges-radio",
+    "language": "sv",
+    "stations": [
+      {
+        "slug": "p1",
+        "name": "P1",
+        "url": "https://live1.sr.se/p1-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p2",
+        "name": "P2",
+        "url": "https://live1.sr.se/p2-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p2-musik",
+        "name": "P2 Musik",
+        "url": "https://live1.sr.se/p2musik-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p3",
+        "name": "P3",
+        "url": "https://live1.sr.se/p3-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p3-din-gata",
+        "name": "P3 Din gata",
+        "url": "https://live1.sr.se/dingata-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-blekinge",
+        "name": "P4 Blekinge",
+        "url": "https://live1.sr.se/p4blek-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-dalarna",
+        "name": "P4 Dalarna",
+        "url": "https://live1.sr.se/p4dala-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-gotland",
+        "name": "P4 Gotland",
+        "url": "https://live1.sr.se/p4gotl-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-gavleborg",
+        "name": "P4 Gävleborg",
+        "url": "https://live1.sr.se/p4gavl-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-goteborg",
+        "name": "P4 Göteborg",
+        "url": "https://live1.sr.se/p4gbg-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-halland",
+        "name": "P4 Halland",
+        "url": "https://live1.sr.se/p4hall-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-jamtland",
+        "name": "P4 Jämtland",
+        "url": "https://live1.sr.se/p4jmtl-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-jonkoping",
+        "name": "P4 Jönköping",
+        "url": "https://live1.sr.se/p4jkpg-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-kalmar",
+        "name": "P4 Kalmar",
+        "url": "https://live1.sr.se/p4kalm-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-kristianstad",
+        "name": "P4 Kristianstad",
+        "url": "https://live1.sr.se/p4krist-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-kronoberg",
+        "name": "P4 Kronoberg",
+        "url": "https://live1.sr.se/p4kron-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-malmohus",
+        "name": "P4 Malmöhus",
+        "url": "https://live1.sr.se/p4malm-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-norrbotten",
+        "name": "P4 Norrbotten",
+        "url": "https://live1.sr.se/p4nbtn-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-plus",
+        "name": "P4 Plus",
+        "url": "https://live1.sr.se/p4plus-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-sjuharad",
+        "name": "P4 Sjuhärad",
+        "url": "https://live1.sr.se/p4sju-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-skaraborg",
+        "name": "P4 Skaraborg",
+        "url": "https://live1.sr.se/p4skbg-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-stockholm",
+        "name": "P4 Stockholm",
+        "url": "https://live1.sr.se/p4sth-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-sormland",
+        "name": "P4 Sörmland",
+        "url": "https://live1.sr.se/p4sorm-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-uppland",
+        "name": "P4 Uppland",
+        "url": "https://live1.sr.se/p4uppl-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-varmland",
+        "name": "P4 Värmland",
+        "url": "https://live1.sr.se/p4vrml-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-vast",
+        "name": "P4 Väst",
+        "url": "https://live1.sr.se/p4vast-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-vasterbotten",
+        "name": "P4 Västerbotten",
+        "url": "https://live1.sr.se/p4vbtn-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-vasternorrland",
+        "name": "P4 Västernorrland",
+        "url": "https://live1.sr.se/p4vnrl-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-vastmanland",
+        "name": "P4 Västmanland",
+        "url": "https://live1.sr.se/p4vstm-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-orebro",
+        "name": "P4 Örebro",
+        "url": "https://live1.sr.se/p4oreb-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-ostergotland",
+        "name": "P4 Östergötland",
+        "url": "https://live1.sr.se/p4ostg-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p6",
+        "name": "P6",
+        "url": "https://live1.sr.se/p6-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "ekot-sander-direkt",
+        "name": "Ekot sänder direkt",
+        "url": "https://live1.sr.se/ekotdirekt-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "radioapans-knattekanal",
+        "name": "Radioapans knattekanal",
+        "url": "https://live1.sr.se/knattekanalen-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "sr-sapmi",
+        "name": "SR Sápmi",
+        "url": "https://live1.sr.se/sameradion-aac-320",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "sveriges-radio-finska",
+        "name": "Sveriges Radio Finska",
+        "url": "https://live1.sr.se/finska-aac-320",
+        "info": "AAC 320k"
+      }
+    ]
   }
 ]

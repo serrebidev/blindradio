@@ -1,7 +1,7 @@
 //! Detect Audio Stream on Page: the streams a web page names, each opened to prove it plays.
 //!
-//! ponytail: reads the source of the page, its frames and its own scripts; nothing runs.
-//! A player that builds its URL at run time stays hidden. Upgrade path: a headless web view.
+//! `detect` reads the source of the page, its frames and its own scripts; nothing runs. Where
+//! that finds nothing, `find` runs the page in a hidden browser and asks the directories.
 
 use std::collections::{HashSet, VecDeque};
 use std::net::IpAddr;
@@ -18,6 +18,8 @@ use crate::net::{http_err, open};
 use crate::station::{Details, Source, Station, known};
 use crate::{CoreError, Result};
 
+#[cfg(not(target_os = "android"))]
+mod browser;
 mod probe;
 mod server;
 
@@ -51,6 +53,10 @@ const PAGE_EXTENSIONS: [&str; 19] = [
 ];
 /// Words a link to a page with the site's player tends to hold, in its address or text.
 const PLAYER_WORDS: [&str; 6] = ["listen", "player", "stream", "webcast", "on-air", "tune in"];
+/// The same as a whole word only: `live` is also in `delivery`.
+const PLAYER_NAMES: [&str; 11] = [
+	"live", "watch", "direct", "en direct", "direkt", "en vivo", "ao vivo", "ascolta", "lyssna", "écouter", "escuchar",
+];
 /// Words a stream's path tends to hold when no file extension says what it is.
 const STREAM_PATH_WORDS: [&str; 5] = ["stream", "icecast", "shoutcast", "listen", "/live"];
 /// The same for its host. Not `radio` or `live`: every link on a radio station's site has those.
@@ -73,6 +79,14 @@ struct Candidate {
 	/// The link's own text, when a link named it.
 	label: Option<String>,
 	bitrate_kbps: Option<u32>,
+	/// How many listen, where its server says.
+	listeners: Option<u32>,
+}
+
+impl Candidate {
+	fn new(url: Url, rank: Rank, label: Option<String>) -> Candidate {
+		Candidate { url, rank, label, bitrate_kbps: None, listeners: None }
+	}
 }
 
 #[derive(Debug, Default)]
@@ -208,12 +222,9 @@ fn scan(body: &str, base: &Url, is_html: bool) -> Scan {
 	if !is_html {
 		if crate::playlist::sniff(body) == Some(crate::playlist::PlaylistKind::Xspf) {
 			found.candidates = crate::playlist::parse_xspf(body).into_iter()
-				.filter_map(|entry| Some(Candidate {
-					url: crate::playlist::xspf_location(base, &entry.url)?,
-					rank: Rank::Provider,
-					label: entry.title,
-					bitrate_kbps: None,
-				}))
+				.filter_map(|entry| {
+					Some(Candidate::new(crate::playlist::xspf_location(base, &entry.url)?, Rank::Provider, entry.title))
+				})
 				.collect();
 			return found;
 		}
@@ -225,7 +236,7 @@ fn scan(body: &str, base: &Url, is_html: bool) -> Scan {
 		let streams = triton_streams(body, base);
 		if !streams.is_empty() {
 			found.candidates = streams.into_iter()
-				.map(|url| Candidate { url, rank: Rank::Provider, label: None, bitrate_kbps: None })
+				.map(|url| Candidate::new(url, Rank::Provider, None))
 				.collect();
 			return found;
 		}
@@ -235,7 +246,7 @@ fn scan(body: &str, base: &Url, is_html: bool) -> Scan {
 		if xspf_address(&url) {
 			playlists.push(url);
 		} else {
-			found.candidates.push(Candidate { url, rank, label, bitrate_kbps: None });
+			found.candidates.push(Candidate::new(url, rank, label));
 		}
 	};
 	let mut document_base = None;
@@ -244,6 +255,11 @@ fn scan(body: &str, base: &Url, is_html: bool) -> Scan {
 		let mounts = server::html(&html, base);
 		if !mounts.is_empty() {
 			found.candidates = mounts;
+			return found;
+		}
+		let streams = player_data(&html, base);
+		if !streams.is_empty() {
+			found.candidates = streams;
 			return found;
 		}
 		document_base = html.select(&selector("base[href]"))
@@ -329,9 +345,13 @@ fn scan(body: &str, base: &Url, is_html: bool) -> Scan {
 	}
 	let mut seen = HashSet::new();
 	found.players.retain(|u| u != base && seen.insert(u.clone()));
+	// `Listen` before `Watch`.
+	found.players.sort_by_key(|u| !holds_player_word(u, ""));
 	found.players.truncate(MAX_PLAYERS);
 	for url in addresses(body, document_base.as_ref().unwrap_or(base)) {
-		if let Some(rank) = rank_of(&url) {
+		if let Some(stream) = radio_co_stream(&url) {
+			add(stream, Rank::Provider, None);
+		} else if let Some(rank) = rank_of(&url) {
 			add(url, rank, None);
 		}
 	}
@@ -359,8 +379,54 @@ fn is_player_link(url: &Url, text: &str) -> bool {
 	if last.rsplit_once('.').is_some_and(|(_, e)| PAGE_EXTENSIONS.contains(&e) && e != "html" && e != "htm") {
 		return false;
 	}
+	let words = |s: &str| format!(" {} ", s.split(|c: char| !c.is_alphanumeric()).collect::<Vec<_>>().join(" "));
+	let (path, said) = (words(&path), words(text));
+	holds_player_word(url, text)
+		|| PLAYER_NAMES.iter().map(|w| format!(" {w} ")).any(|w| path.contains(&w) || said.contains(&w))
+}
+
+fn holds_player_word(url: &Url, text: &str) -> bool {
+	let path = url.path().to_ascii_lowercase();
 	let host = url.host_str().unwrap_or_default().to_ascii_lowercase();
 	PLAYER_WORDS.iter().any(|w| path.contains(w) || text.contains(w) || host.starts_with(&format!("{w}.")))
+}
+
+/// The station a Global Player or RadioPlay page is for. Their pages also hold the streams of
+/// every other station they carry.
+fn player_data(html: &Html, page: &Url) -> Vec<Candidate> {
+	let (at, name, streams, address) = if host_is(page, "globalplayer.com") {
+		("/props/pageProps/playable", "title", "playback", "url")
+	} else if host_is(page, "radioplay.se") {
+		("/props/initialState/station/data", "stationName", "stationStreams", "streamUrl")
+	} else {
+		return Vec::new();
+	};
+	let data = html.select(&selector("script#__NEXT_DATA__")).next()
+		.and_then(|e| serde_json::from_str::<serde_json::Value>(&e.text().collect::<String>()).ok())
+		.unwrap_or_default();
+	let Some(station) = data.pointer(at) else {
+		return Vec::new();
+	};
+	station[streams].as_array().into_iter().flatten()
+		// The others are for people who signed in or pay.
+		.filter(|s| s["canUse"].as_str().is_none_or(|rule| rule == "true"))
+		.filter(|s| s["streamPremium"] != true && s["streamUsersOnly"] != true)
+		.filter_map(|s| Url::parse(s[address].as_str()?).ok().filter(is_web))
+		.map(|url| Candidate::new(url, Rank::Provider, station[name].as_str().and_then(known)))
+		.collect()
+}
+
+/// `player.radio.co/ID/...` plays `streaming.radio.co/ID/listen`.
+fn radio_co_stream(url: &Url) -> Option<Url> {
+	let mut parts = url.path_segments()?;
+	let id = match url.host_str()? {
+		"player.radio.co" => parts.next()?,
+		"embed.radio.co" => parts.nth(1)?.strip_suffix(".html")?,
+		_ => return None,
+	};
+	(id.starts_with('s') && is_provider_id(id))
+		.then(|| Url::parse(&format!("https://streaming.radio.co/{id}/listen")).ok())
+		.flatten()
 }
 
 /// `window.open('/player.html')`: a Listen button's pop-up player.
@@ -598,7 +664,8 @@ fn station_of(found: &Candidate, sound: Sound, title: Option<&str>, page: &Url) 
 		.unwrap_or_else(|| found.url.to_string());
 	let bitrate_kbps = sound.bitrate_kbps.or(found.bitrate_kbps);
 	let rate = bitrate_kbps.map(|k| format!("{k} kbps"));
-	let info = [sound.codec.clone(), rate]
+	let listeners = found.listeners.map(|n| format!("{n} {}", if n == 1 { "listener" } else { "listeners" }));
+	let info = [sound.codec.clone(), rate, listeners]
 		.into_iter()
 		.flatten()
 		.collect::<Vec<_>>()
@@ -670,6 +737,40 @@ pub async fn detect(client: &reqwest::Client, page: &str) -> Result<Vec<Station>
 	}
 }
 
+/// `detect`; where that finds nothing, what the page plays in a hidden browser, and what the
+/// directories list for its site.
+pub async fn find(
+	sources: &crate::sources::Sources,
+	client: &reqwest::Client,
+	page: &str,
+) -> Result<Vec<Station>> {
+	let found = detect(client, page).await;
+	let Ok(url) = page_url(&crate::net::clean_url(page)) else {
+		return found;
+	};
+	if found.as_ref().is_ok_and(|s| !s.is_empty()) || crate::live::is_page(url.as_str()) {
+		return found;
+	}
+	let played = async {
+		#[cfg(not(target_os = "android"))]
+		let candidates = browser::played(&url).await;
+		#[cfg(target_os = "android")]
+		let candidates = Vec::new();
+		check_all(client, candidates, None, &url).await
+	};
+	let listed = async {
+		let stations = sources.of_site(&url).await;
+		let plays = futures_util::future::join_all(stations.iter().map(|s| verifies(client, &s.url))).await;
+		stations.into_iter().zip(plays).filter_map(|(s, plays)| plays.then_some(s)).collect::<Vec<_>>()
+	};
+	let (mut stations, listed) = tokio::join!(played, listed);
+	stations.extend(listed);
+	let mut seen = HashSet::new();
+	stations.retain(|s| seen.insert(s.url.clone()));
+	// With nothing anywhere, the page's own error says more than an empty list.
+	if stations.is_empty() { found } else { Ok(stations) }
+}
+
 /// What reading a page gave: the answer itself, or addresses to open.
 enum Read {
 	Answer(Vec<Station>),
@@ -705,12 +806,7 @@ async fn read(client: &reqwest::Client, page: &str) -> Result<Read> {
 			details: Details::default(),
 		}]));
 	}
-	let direct = Candidate {
-		url: page.clone(),
-		rank: Rank::Extension,
-		label: None,
-		bitrate_kbps: None,
-	};
+	let direct = Candidate::new(page.clone(), Rank::Extension, None);
 	if crate::station_page::is_football360(page.as_str()) {
 		let sound = check(client, &page, false).await
 			.filter(|sound| sound.codec.as_deref() == Some("HLS"))
@@ -1033,6 +1129,7 @@ mod tests {
 			rank: Rank::Extension,
 			label: None,
 			bitrate_kbps: None,
+			listeners: None,
 		};
 		let list = || {
 			vec![
@@ -1070,5 +1167,35 @@ mod tests {
 		assert_eq!(rows[0].name, "Jazz - hi.mp3");
 		assert_eq!(rows[1].name, "Jazz - lo.mp3");
 		assert_eq!(rows[2].name, "Blues");
+	}
+
+	#[test]
+	fn players_name_their_own_station() {
+		let page = |url: &str, data: &str| {
+			let html = format!(r#"<title>x</title><a href="/other.mp3">x</a><script id="__NEXT_DATA__" type="application/json">{data}</script>"#);
+			scan(&html, &Url::parse(url).unwrap(), true).candidates.into_iter()
+				.map(|c| (c.url.to_string(), c.label.unwrap_or_default()))
+				.collect::<Vec<_>>()
+		};
+		let global = r#"{"props":{"pageProps":{"playable":{"title":"Capital UK","playback":[
+			{"url":"https://m.example/HD","canUse":"user.logged_in & setting.hd_enabled"},{"url":"https://m.example/UK","canUse":"true"}]}}}}"#;
+		assert_eq!(page("https://www.globalplayer.com/live/capital/uk/", global), [("https://m.example/UK".into(), "Capital UK".into())]);
+		let bauer = r#"{"props":{"initialState":{"station":{"data":{"stationName":"NRJ","stationStreams":[
+			{"streamUrl":"https://b.example/nrj","streamPremium":false},{"streamUrl":"https://b.example/plus","streamPremium":true}]}},
+			"stationList":{"stationsById":{"x":{"stationStreams":[{"streamUrl":"https://b.example/x"}]}}}}}}"#;
+		assert_eq!(page("https://radioplay.se/nrj", bauer), [("https://b.example/nrj".into(), "NRJ".into())]);
+		assert_eq!(page("https://elsewhere.example/", global)[0].0, "https://elsewhere.example/other.mp3", "an ordinary page");
+		let radio_co = |u: &str| radio_co_stream(&Url::parse(u).unwrap()).map(String::from);
+		let stream = Some("https://streaming.radio.co/s338fb47f3/listen".to_owned());
+		assert_eq!(radio_co("https://player.radio.co/s338fb47f3/mini"), stream);
+		assert_eq!(radio_co("https://embed.radio.co/player/s338fb47f3.html"), stream);
+		assert_eq!(radio_co("https://player.radio.co/assets/x.js"), None);
+	}
+
+	#[test]
+	fn listen_links_read_in_other_words() {
+		let link = |path: &str, text: &str| is_player_link(&Url::parse("https://r.example/").unwrap().join(path).unwrap(), text);
+		assert!(link("/en-direct", "") && link("/live/", "") && link("/x", "en vivo") && link("/how-to-listen", ""));
+		assert!(!link("/delivery", "") && !link("/liverpool", "news") && !link("/live.js", ""));
 	}
 }

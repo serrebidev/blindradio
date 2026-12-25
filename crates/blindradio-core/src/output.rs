@@ -34,6 +34,9 @@ const SILENT_RATE: u32 = 48_000;
 const HISS_LEVEL: f32 = 0.064;
 /// One-pole lowpass on the hiss: dulls white noise toward a radio's softer static.
 const HISS_TONE: f32 = 0.3;
+const CHIME_HZ: [f32; 2] = [660.0, 990.0];
+const CHIME_NOTE_MS: usize = 90;
+const CHIME_LEVEL: f32 = 0.15;
 
 pub enum MixerCmd {
 	/// The Buffer settings changed.
@@ -52,6 +55,8 @@ pub enum MixerCmd {
 	Channels(ChannelMode),
 	/// The FM sound: whether the between-stations hiss sounds at all.
 	Hiss(bool),
+	/// Two short notes over whatever plays: a search is done.
+	Chime,
 	/// Leave the active station for the space between stations: it fades out into soft hiss,
 	/// which lasts until a `SetActive` ring has audio, so tuning never has dead air.
 	/// `SetActive { ring: None }` (stop) is silence.
@@ -128,6 +133,8 @@ pub struct MixerCore {
 	hiss_step: f32,
 	noise: u32,
 	noise_lp: f32,
+	/// Frames of the chime already heard.
+	chime: Option<usize>,
 	a: Vec<f32>,
 	b: Vec<f32>,
 	/// Time-shift state for the active station; None plays the ring live.
@@ -181,6 +188,7 @@ impl MixerCore {
 			hiss_step: 0.0,
 			noise: 0x9E37_79B9,
 			noise_lp: 0.0,
+			chime: None,
 			a: Vec::new(),
 			b: Vec::new(),
 			shift: None,
@@ -210,6 +218,7 @@ impl MixerCore {
 	pub fn handle(&mut self, cmd: MixerCmd) {
 		match cmd {
 			MixerCmd::Hiss(on) => self.hiss_enabled = on,
+			MixerCmd::Chime => self.chime = Some(0),
 			MixerCmd::Buffers {
 				start_ms,
 				refill_limit_ms,
@@ -508,6 +517,21 @@ impl MixerCore {
 				self.a[2 * f] += s;
 				self.a[2 * f + 1] += s;
 			}
+		}
+
+		if let Some(at) = self.chime {
+			let note = (self.rate as usize * CHIME_NOTE_MS / 1000).max(1);
+			for f in 0..frames {
+				let (which, within) = ((at + f) / note, (at + f) % note);
+				let Some(hz) = CHIME_HZ.get(which) else { break };
+				// Each note rises and falls in half a sine, so none of them clicks.
+				let shape = (within as f32 / note as f32 * std::f32::consts::PI).sin();
+				let wave = (within as f32 * hz / self.rate as f32 * std::f32::consts::TAU).sin();
+				let s = wave * shape * CHIME_LEVEL * hiss_mix;
+				self.a[2 * f] += s;
+				self.a[2 * f + 1] += s;
+			}
+			self.chime = (at + frames < note * CHIME_HZ.len()).then_some(at + frames);
 		}
 
 		for (o, &s) in out.iter_mut().zip(&self.a) {
@@ -1026,6 +1050,18 @@ mod tests {
 		let mut out = vec![0.0; frames * 2];
 		mixer.render(&mut out);
 		out
+	}
+
+	#[test]
+	fn chime_sounds_once_and_not_when_muted() {
+		let heard = |mixer: &mut MixerCore| render_frames(mixer, 100).iter().any(|s| s.abs() > 0.01);
+		let mut mixer = mixer();
+		mixer.handle(MixerCmd::Chime);
+		assert!(heard(&mut mixer) && heard(&mut mixer), "two notes of 90 ms");
+		assert!(!heard(&mut mixer));
+		mixer.handle(MixerCmd::Mute(true));
+		mixer.handle(MixerCmd::Chime);
+		assert!(!heard(&mut mixer));
 	}
 
 	#[test]

@@ -34,6 +34,7 @@ pub mod station;
 mod station_page;
 pub mod store;
 pub mod stream;
+pub mod sync;
 pub mod timeshift;
 pub mod tuner;
 

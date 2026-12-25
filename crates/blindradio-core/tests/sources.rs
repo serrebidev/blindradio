@@ -379,6 +379,7 @@ async fn children_dispatch_by_prefix() {
 			folder("net/ro", "Romanian"),
 			folder("net/ru", "Russian"),
 			folder("net/es", "Spanish"),
+			folder("net/sv", "Swedish"),
 		]
 	);
 	let russian = src.children("net/ru", Sort::default()).await.unwrap();

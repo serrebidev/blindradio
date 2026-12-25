@@ -1014,7 +1014,7 @@ msgstr ""
 msgid "Receiver not connected"
 msgstr ""
 
-msgid "The receiver did not tune"
+msgid "The receiver did not take the change"
 msgstr ""
 
 msgid "Frequency"
@@ -1748,4 +1748,46 @@ msgid "Show or hide the window"
 msgstr ""
 
 msgid "Close the app"
+msgstr ""
+
+msgid "Play a soun&d when a search is done"
+msgstr ""
+
+msgid "Sync &favorites through this shared folder"
+msgstr ""
+
+msgid "&Browse for Shared Folder…"
+msgstr ""
+
+msgid "Shared Folder for Favorites"
+msgstr ""
+
+msgid "Favorites not synced: "
+msgstr ""
+
+msgid "Filter &Width in kHz, or Automatic"
+msgstr ""
+
+msgid "Filter {width}"
+msgstr ""
+
+msgid "Enter a filter width from 0.05 kHz, or Automatic"
+msgstr ""
+
+msgid "S&quelch, silent below"
+msgstr ""
+
+msgid "Text Decode&r"
+msgstr ""
+
+msgid "To&ne to Decode in Hz"
+msgstr ""
+
+msgid "Enter a tone from {range} Hz"
+msgstr ""
+
+msgid "Decoded Te&xt"
+msgstr ""
+
+msgid "Force Mon&o for everyone listening"
 msgstr ""

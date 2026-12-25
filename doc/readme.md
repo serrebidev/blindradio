@@ -68,6 +68,8 @@ the rest are added below it while you listen. When every directory is done, Blin
 many results there are.
 The Name box keeps your last 10 names: Down goes through them and Enter searches again.
 Clear Recent Searches forgets them.
+For a sound when a search or a page scan is done, turn on Play a Sound When a Search Is Done in
+Settings, General.
 
 Search combines Radio Browser, TuneIn, iHeartRadio, Icecast, SHOUTcast, Internet-Radio,
 IPRD, Radio.net, Live365, Moondust, Online Radio Box, Locus Sonus, radio receivers and the curated networks. Genre, Country and Language filters apply to Radio
@@ -162,7 +164,7 @@ offers one folder per genre, with its sub-genres inside. Online Radio Box offers
 one folder per region of the world, with that region's countries inside. Radio
 Browser offers By Genre, By Country, By Language, By State and Top Stations. A listed station may be offline or unavailable in your region.
 
-Networks is sorted by language: Chinese, English, Estonian, French, Japanese, Polish, Romanian, Russian and Spanish. English holds the English-language
+Networks is sorted by language: Chinese, English, Estonian, French, Japanese, Polish, Romanian, Russian, Spanish and Swedish. Swedish is Sveriges Radio: its national channels and local P4 stations. English holds the English-language
 broadcasters and internet networks, among them BBC, NPR, CBC, ABC Australia, RTÉ, RNZ, KCRW, WNYC,
 181.fm, .977, Big R Radio, 1.FM, Global, Heart, Smooth, LBC, Virgin Radio UK, Triple M, NZME, SABC,
 K-LOVE, Pacifica, Nightride FM, Power Hitz, WHFF, Radio Paradise, NTS and WFMU, and the services for
@@ -201,10 +203,35 @@ Playback, Tune Receiver (Ctrl+Shift+T) opens while a receiver plays:
 - Frequency: Up and Down move one step and tune at once. Or type a frequency and press Enter.
   It is in kHz on shortwave and in MHz on FM and above.
 - Step: how far Up and Down move. Automatic follows the band, such as 9 or 10 kHz on medium wave.
-- Mode: AM, LSB, USB, CW and others. FM-DX has none.
+- Mode: AM, LSB, USB, CW and others. FM-DX has none. See Which mode to use, below.
+- Filter Width in kHz (KiwiSDR and OpenWebRX): how much of the band you hear. Narrow it to cut
+  out a station next to yours, widen it for a fuller sound. Pick a usual width for the mode with
+  Down, or type one and press Enter. Automatic is the mode's own width, and a new mode goes back to it.
+- Squelch (OpenWebRX): silence while the signal is weaker than the level you pick, so you hear
+  only the calls and not the noise between them. A level nearer zero needs a stronger signal.
+- Text Decoder (OpenWebRX): turns Morse code, RTTY and PSK31 or PSK63 into text, which appears in
+  Decoded Text, last in the window before the buttons. The list has the decoders this receiver offers.
+  Tone to Decode is the pitch of the signal you want, 1000 Hz at first: tune until the
+  signal sounds at that pitch, or type its pitch and press Enter. A weak signal gives wrong letters.
+- Force Mono for Everyone Listening (FM-DX, where the receiver has it): less hiss on a weak
+  station. It changes the sound for all its listeners.
 - Details: the frequency, station, signal and range.
 - Add Frequency to Favorites saves a KiwiSDR or OpenWebRX receiver on the frequency it is on.
   Playing it later opens there.
+
+Automatic steps on a KiwiSDR follow the channels its owner has set for each band.
+
+### Which mode to use
+
+- AM: broadcast stations on long wave, medium wave and shortwave, and aircraft.
+- SAM: the same stations, steadier when the signal fades.
+- USB: amateur radio on 14 MHz and up, ships, aircraft over the oceans, and most data signals.
+- LSB: amateur radio below 10 MHz.
+- CW: Morse code.
+- NFM: two-way radio and amateur repeaters, mostly above 30 MHz.
+- WFM: FM broadcast stations.
+
+If a voice sounds like a duck, change between USB and LSB, or tune in small steps.
 
 An FM-DX receiver is one radio shared by everyone listening to it. Tuning it changes what they
 all hear, so look at who is on first if you can, and expect others to tune it while you listen.
@@ -224,6 +251,23 @@ Shift+Up and Shift+Down move the focused station or folder. A station's context 
 Play, Copy Stream URL, Station Info, Copy Station, Cut Station, Paste Station and Delete, and
 moves it into another folder. Ctrl+H lists Recently Played.
 On the main window, Alt+1 to Alt+0 play favorites one to ten.
+
+### Favorites on several devices
+
+BlindRadio can keep Favorites the same on all your computers and Android devices. It needs a folder that
+something else already copies between them, such as Syncthing, Seafile, Dropbox or a network drive.
+In Settings, General, put that folder in Sync Favorites Through This Shared Folder, or find it with
+Browse for Shared Folder. Do the same on each device. An empty field turns syncing off.
+
+Each device writes one file of its own there, named `blindradio-favorites-` and a code, and reads the others. It looks
+when it starts, shortly after you change your stations, and every minute. The first time, the favorites of all
+devices are put together. After that, a favorite you add, edit or remove on one goes the
+same way on the others. If two devices change the same one, the newest change wins, so their clocks should be right.
+
+The order of favorites and empty folders are not synced, nor are collections and settings. If Favorites is
+suddenly empty on a device, BlindRadio takes that for lost data and brings them back, so removing
+all of them at once does not last. The files hold names and addresses as plain text: anyone who can
+open the folder can read them, along with any password inside a station's address.
 
 ## Importing
 
@@ -313,8 +357,13 @@ It checks for playable audio at candidate addresses. Refresh repeats the scan wh
 the last results visible and returning to the selected stream when it is still available. The
 first one plays, as in Search. Enter plays, and the Applications key offers the usual station menu,
 so a stream can be favorited, filed in a collection or copied with Copy Stream URL. If what you
-paste is already a stream, it is listed alone. BlindRadio reads the page without running it, so a
-player that only builds its address while running in a browser says `No audio streams found on this page`. A page that cannot be read within 90 seconds says "Timed out". Every stream that plays is listed, however many there are: a server with 300 takes about half a minute.
+paste is already a stream, it is listed alone. Players from Global Player, RadioPlay and Radio.co are read
+too. When a server says how many people are listening, the count is in the row.
+BlindRadio first reads the page without running it. If that finds nothing, it opens the page in a
+hidden, muted copy of Chrome or Edge, presses its play buttons and lists what starts to play. That takes up to
+20 seconds and uses a fresh, temporary profile without your sign-ins or cookies. Without Chrome or
+Edge this step is skipped. It also looks for stations in Moondust that have this page as their home page.
+If none of this helps, it says `No audio streams found on this page`. A page that cannot be read within 90 seconds says "Timed out". Every stream that plays is listed, however many there are: a server with 300 takes about half a minute.
 
 ## Flat playlist view
 
@@ -650,7 +699,7 @@ The General checkboxes are Announce Song Titles, Announce
 Connection Status, Announce Actions, Close Lists When Playing, Play Last Station at Startup, Play a Station as
 I Move to It, Hide to the System Tray When Closed, Maximize the Window at Startup, Check
 for Updates Automatically (the daily update check; Help, Check for Updates always works), Report
-Plays to Radio Browser, and Expand All Directories in the Main Window. Report Plays is on by
+Plays to Radio Browser, Play a Sound When a Search Is Done, and Expand All Directories in the Main Window. Report Plays is on by
 default: when a station from Radio Browser has played for ten seconds, BlindRadio tells Radio
 Browser which station, as its rules ask of every app, and that is what its popular lists are built
 from. Radio Browser sees your IP address and the station, nothing else. With Play a Station as I Move to It off, moving

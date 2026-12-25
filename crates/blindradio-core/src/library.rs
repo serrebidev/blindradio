@@ -1005,6 +1005,34 @@ impl Library {
 		stations_in(&mut self.favorites, &mut self.fav_folders, path)
 	}
 
+	/// The stations of the favorites folder named by `names` (none is the root), created if missing.
+	pub(crate) fn favorites_in(&mut self, names: &[String]) -> &mut Vec<Station> {
+		let mut path = Vec::new();
+		for name in names {
+			let lower = name.to_lowercase();
+			let at = folder_list_in(&mut self.fav_folders, &path)
+				.and_then(|list| list.iter().position(|f| f.name.to_lowercase() == lower));
+			match at {
+				Some(at) => path.push(at),
+				None => path = add_folder_in(&mut self.fav_folders, &path, name).unwrap_or_default(),
+			}
+		}
+		if path.is_empty() {
+			return &mut self.favorites;
+		}
+		&mut folder_in(&mut self.fav_folders, &path).expect("found or made above").stations
+	}
+
+	/// The same, only where the folder is there already.
+	pub(crate) fn favorites_found(&mut self, names: &[String]) -> Option<&mut Vec<Station>> {
+		let mut path = Vec::new();
+		for name in names {
+			let lower = name.to_lowercase();
+			path.push(folder_list_in(&mut self.fav_folders, &path)?.iter().position(|f| f.name.to_lowercase() == lower)?);
+		}
+		self.fav_stations_at_mut(&path)
+	}
+
 	/// Adds an empty favorites folder under `parent`; its full path.
 	pub fn add_fav_folder(&mut self, parent: &[usize], name: &str) -> Option<Vec<usize>> {
 		add_folder_in(&mut self.fav_folders, parent, name)

@@ -359,6 +359,21 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	);
 	let updates_auto = check(&panel, &sizer, &s::check_updates_auto(), current.check_updates);
 	let report_plays = check(&panel, &sizer, &s::report_plays(), current.report_plays);
+	let search_sound = check(&panel, &sizer, &s::search_sound(), current.search_sound);
+	let sync_dir = field(&panel, &sizer, &s::sync_dir(), current.sync_dir.as_deref().unwrap_or(""));
+	let sync_browse = Button::builder(&panel).with_label(&s::sync_browse()).build();
+	sizer.add(&sync_browse, 0, SizerFlag::All, 5);
+	sync_browse.on_click(move |_| {
+		let picker = DirDialog::builder(&dialog, &s::sync_browse_title(), &sync_dir.get_value())
+			.with_style(DirDialogStyle::Default.bits() | DirDialogStyle::MustExist.bits())
+			.build();
+		if picker.show_modal() == ID_OK
+			&& let Some(path) = picker.get_path()
+		{
+			sync_dir.set_value(&path);
+			sync_dir.set_focus();
+		}
+	});
 	let play_move = check(&panel, &sizer, &s::play_on_move(), current.play_on_move);
 	let tray = check(&panel, &sizer, &s::close_to_tray(), current.close_to_tray);
 	let max_start = check(&panel, &sizer, &s::maximize_start(), current.maximize_on_start);
@@ -621,6 +636,8 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			}
 			st.check_updates = updates_auto.get_value();
 			st.report_plays = report_plays.get_value();
+			st.search_sound = search_sound.get_value();
+			st.sync_dir = blank_none(&sync_dir.get_value());
 			st.play_on_move = play_move.get_value();
 			st.expand_dial_folders = expand_dial.get_value();
 			st.fm_sound = fm_sound.get_value();
@@ -688,6 +705,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 				app.browse.forget();
 			}
 			app.save_settings();
+			app.sync_soon();
 			app.apply_fm_sound();
 			app.apply_speed();
 			app.refresh_sound();

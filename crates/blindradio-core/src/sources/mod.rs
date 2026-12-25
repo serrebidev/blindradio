@@ -842,6 +842,14 @@ impl Sources {
 		self.rb.station(&self.client, uuid).await.ok().flatten()
 	}
 
+	/// The stations listed under a website's address. Only Moondust can be asked that.
+	pub(crate) async fn of_site(&self, page: &reqwest::Url) -> Vec<Station> {
+		if !self.on("moondust") {
+			return Vec::new();
+		}
+		self.moondust.of_site(&self.client, page).await
+	}
+
 	/// Counts a play with the directory that wants it: only Radio Browser does.
 	pub async fn report_play(&self, station_id: &str) -> Result<()> {
 		match station_id.strip_prefix("rb:").filter(|_| self.on("rb")) {

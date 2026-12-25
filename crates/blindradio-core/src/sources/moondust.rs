@@ -550,6 +550,15 @@ impl Moondust {
 		// 65,000 names to look at: not on a thread the streams need.
 		Ok(blocking(move || Some(matching(&rows, &q))).await.unwrap_or_default())
 	}
+
+	/// The stations that give `page`'s site as their home.
+	pub(super) async fn of_site(&self, client: &reqwest::Client, page: &reqwest::Url) -> Vec<Station> {
+		let Ok(rows) = self.all(client).await else {
+			return Vec::new();
+		};
+		let page = page.clone();
+		blocking(move || Some(at_home(&rows, &page))).await.unwrap_or_default()
+	}
 }
 
 async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Option<T> + Send + 'static) -> Option<T> {
@@ -698,6 +707,29 @@ fn matching(rows: &str, q: &SearchQuery) -> Vec<Station> {
 		.collect()
 }
 
+/// Stations whose homepage is this page; with none, those on the same host.
+fn at_home(rows: &str, page: &reqwest::Url) -> Vec<Station> {
+	let key = |url: &reqwest::Url| {
+		let host = url.host_str()?.trim_start_matches("www.").to_ascii_lowercase();
+		Some((host, url.path().trim_end_matches('/').to_ascii_lowercase()))
+	};
+	let Some(wanted) = key(page) else {
+		return Vec::new();
+	};
+	let host: Vec<_> = rows.lines()
+		.filter_map(|row| {
+			let home = row.rsplit('\t').next().filter(|h| h.contains(wanted.0.as_str()))?;
+			let home = key(&reqwest::Url::parse(home).ok()?)?;
+			(home.0 == wanted.0).then_some((home.1 == wanted.1, row))
+		})
+		.collect();
+	let exact = host.iter().any(|(same, _)| *same);
+	host.into_iter()
+		.filter(|(same, _)| *same || !exact)
+		.filter_map(|(_, row)| station_of_row(row))
+		.collect()
+}
+
 #[cfg(test)]
 mod tests {
 	use super::*;
@@ -761,6 +793,9 @@ mod tests {
 		};
 		assert_eq!(find("alpha", None), stations_of("CA", CA), "a row keeps all a station shows");
 		let ids = |found: Vec<Station>| found.into_iter().map(|s| s.id).collect::<Vec<_>>();
+		let home = |url: &str| ids(at_home(&rows, &reqwest::Url::parse(url).unwrap()));
+		assert_eq!(home("https://www.alpha.example/listen"), ["moondust:st_aaa"]);
+		assert!(home("https://pha.example/").is_empty());
 		assert_eq!(ids(find("jazz", None)), ["moondust:st_aaa", "moondust:st_z"], "genre and name, small countries too");
 		assert_eq!(ids(find("jazz", Some("zambia"))), ["moondust:st_z"]);
 		assert!(rows_of(&whole[..whole.len() / 2]).is_none(), "cut short");

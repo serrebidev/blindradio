@@ -74,12 +74,11 @@ fn mount(page: &Url, path: &str, allow_root: bool) -> Option<Url> {
 	(url.origin() == page.origin()).then_some(url)
 }
 
-fn row(url: Url, label: Option<&str>, bitrate_kbps: Option<u32>) -> Candidate {
+fn row(url: Url, label: Option<&str>, bitrate_kbps: Option<u32>, listeners: Option<u32>) -> Candidate {
 	Candidate {
-		url,
-		rank: Rank::Provider,
-		label: label.and_then(known),
 		bitrate_kbps: bitrate_kbps.filter(|kbps| (1..=10_000).contains(kbps)),
+		listeners,
+		..Candidate::new(url, Rank::Provider, label.and_then(known))
 	}
 }
 
@@ -125,6 +124,7 @@ pub(super) fn json(body: &str, page: &Url) -> Option<Vec<Candidate>> {
 					url,
 					item["server_name"].as_str(),
 					number(&item["bitrate"]),
+					number(&item["listeners"]),
 				))
 			} else {
 				if number(&item["streamstatus"]) != Some(1) {
@@ -135,6 +135,7 @@ pub(super) fn json(body: &str, page: &Url) -> Option<Vec<Candidate>> {
 					url,
 					item["servertitle"].as_str(),
 					number(&item["bitrate"]),
+					number(&item["currentlisteners"]),
 				))
 			}
 		})
@@ -164,7 +165,7 @@ pub(super) fn html(document: &Html, page: &Url) -> Vec<Candidate> {
 				return None;
 			}
 			let mut name = None;
-			let mut bitrate = None;
+			let (mut bitrate, mut listeners) = (None, None);
 			for entry in card.select(&selector("tr")) {
 				let cells = selector("td");
 				let mut cells = entry.select(&cells);
@@ -177,10 +178,11 @@ pub(super) fn html(document: &Html, page: &Url) -> Vec<Candidate> {
 					"Bitrate:" => {
 						bitrate = value.split_whitespace().next().and_then(|v| v.parse().ok())
 					}
+					"Listeners (current):" | "Current Listeners:" => listeners = value.trim().parse().ok(),
 					_ => {}
 				}
 			}
-			Some(row(url, name.as_deref(), bitrate))
+			Some(row(url, name.as_deref(), bitrate, listeners))
 		})
 		.collect()
 }

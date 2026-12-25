@@ -396,6 +396,10 @@ pub struct Settings {
 	pub disabled_sources: BTreeSet<String>,
 	/// Names searched for, newest first.
 	pub recent_searches: Vec<String>,
+	/// Two notes when a search or a look for streams is done.
+	pub search_sound: bool,
+	/// Folder shared with other devices, where the favorites meet (`sync.rs`).
+	pub sync_dir: Option<String>,
 }
 
 impl Default for Settings {
@@ -438,6 +442,8 @@ impl Default for Settings {
 			browse_order: BTreeMap::new(),
 			disabled_sources: BTreeSet::new(),
 			recent_searches: Vec::new(),
+			search_sound: false,
+			sync_dir: None,
 		}
 	}
 }
