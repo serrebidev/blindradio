@@ -1068,7 +1068,7 @@ fn rds(state: &Value, key: &str) -> Option<String> {
 /// The station: as the receiver looked it up from its RDS code, which arrives whole, or the name in
 /// its RDS, which on a weak signal has wrong letters.
 fn sender(state: &Value) -> Option<String> {
-	let found = Some(&state["txInfo"]).filter(|_| state["pi"].as_str().is_some_and(|pi| pi != "?"));
+	let found = state["pi"].as_str().is_some_and(|pi| pi != "?").then_some(&state["txInfo"]);
 	match found.and_then(|tx| Some((rds(tx, "tx")?, rds(tx, "city")))) {
 		Some((name, Some(city))) if !name.contains(&city) => Some(format!("{name}, {city}")),
 		Some((name, _)) => Some(name),
