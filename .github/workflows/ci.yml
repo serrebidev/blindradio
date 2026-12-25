@@ -8,6 +8,12 @@ on:
     paths-ignore: ["AGENTS.md", "README.md", "docs/**"]
   pull_request:
     paths-ignore: ["AGENTS.md", "README.md", "docs/**"]
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: Target folder name on the Windows runner
+        type: string
+        default: gate
   workflow_call:
     inputs:
       folder:
