@@ -1467,6 +1467,9 @@ async fn open_web_rx(
 						Some("secondary_demod") => if let Some(text) = value.as_str().filter(|_| tuning.decoder.is_some()) {
 							session.0.lock().read(text);
 						},
+						Some("backoff") if said["reason"].as_str().is_some_and(|r| r.contains("clients")) => {
+							return Err(failed("Receiver full"));
+						}
 						Some("backoff" | "sdr_error" | "demodulator_error") => {
 							return Err(failed("Receiver unavailable"));
 						}
