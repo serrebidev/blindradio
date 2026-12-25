@@ -38,7 +38,12 @@ fn folder(id: String, name: &str) -> Node {
 	Node::Folder { id, name: name.into() }
 }
 
-/// Text from a list: one line, and an escape some names carry twice (`\\u26f0`) undone.
+/// Flags, antennas and other pictures, some eight in a row: a screen reader says every one.
+fn picture(c: char) -> bool {
+	matches!(c, '\u{200d}' | '\u{20e3}' | '\u{2600}'..='\u{27bf}' | '\u{2b00}'..='\u{2bff}' | '\u{fe0f}' | '\u{1f000}'..='\u{1faff}' | '\u{e0000}'..='\u{e007f}')
+}
+
+/// Text from a list: one line without pictures, and an escape some names carry twice (`\\u26f0`) undone.
 fn text(value: &Value) -> Option<String> {
 	let raw = value.as_str()?;
 	let raw = if raw.contains("\\u") {
@@ -46,7 +51,8 @@ fn text(value: &Value) -> Option<String> {
 	} else {
 		raw.to_owned()
 	};
-	known(&raw.split_whitespace().collect::<Vec<_>>().join(" "))
+	let line = |text: &str| known(&text.split_whitespace().collect::<Vec<_>>().join(" "));
+	line(&raw.replace(picture, " ")).or_else(|| line(&raw))
 }
 
 /// `place` joins the name when it is not in there already: Search looks at names.
@@ -55,7 +61,7 @@ fn station(kind: Kind, name: String, address: &Value, place: Option<String>, cou
 	if !matches!(url.scheme(), "http" | "https") || crate::page::is_local(&url) || !url.username().is_empty() {
 		return None;
 	}
-	// Flags and signs in front: typing the first letter in a list would not find it.
+	// Signs in front: typing the first letter in a list would not find it.
 	let name = match name.trim_start_matches(|c: char| !c.is_alphanumeric() && c != '(') {
 		"" => name,
 		plain => plain.to_owned(),
@@ -221,11 +227,11 @@ mod tests {
 		assert_eq!(fm.len(), 1);
 		assert_eq!((fm[0].name.as_str(), fm[0].details.country.as_deref()), ("Cheltenham", Some("United Kingdom")));
 		let kiwis = kiwi(&json!({"receivers": [
-			{"name": "\\u26f0 Hill", "loc": "Assen", "url": "http://k.example:8073", "status": "active", "offline": false, "ext_api": 2},
+			{"name": "\\u26f0 Hill 🇳🇱🇳🇱 \\u25ba", "loc": "Assen", "url": "http://k.example:8073", "status": "active", "offline": false, "ext_api": 2},
 			{"name": "Web only", "url": "http://l.example:8073", "status": "active", "offline": false, "ext_api": 0},
 			{"name": "Unknown", "url": "http://m.example:8073", "status": "active", "offline": false},
 		]}));
-		assert_eq!(kiwis.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["Hill, Assen"]);
+		assert_eq!(kiwis.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["Hill ►, Assen"]);
 		let web = open_web_rx(r#"<script>var receivers = [{"label":"Bern","receivers":[
 			{"label":"HF","url":"http://o.example/","type":"OpenWebRX"},
 			{"label":"K","url":"http://p.example/","type":"KiwiSDR"}]}];

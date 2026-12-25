@@ -17,7 +17,7 @@ taken from this file by the release workflow.
 - FM-DX stations are named by their transmitter and its city when the receiver knows them, so weak signals no longer give garbled names.
 - Where a receiver's owner does not let listeners tune, Tune Receiver says the frequency, station and signal.
 - A frequency can be typed with its unit, such as 98.5 MHz or 981 kHz.
-- Radio Receivers in Browse says what each kind is for: FM Radio (FM-DX), Shortwave (KiwiSDR) and Many Bands (OpenWebRX). Receivers whose names begin with a flag or another sign are found by typing their first letter.
+- Radio Receivers in Browse says what each kind is for: FM Radio (FM-DX), Shortwave (KiwiSDR) and Many Bands (OpenWebRX). Receiver names no longer hold rows of flags and other pictures, and are found by typing their first letter.
 - Automatic steps on a KiwiSDR follow the channels its owner has set for each band.
 - Favorites can stay the same on several devices, through a folder that Syncthing, Dropbox or a network drive already shares between them. Choose the folder in Settings, General, on each device. The files in it are plain text.
 - Detect Audio Stream on Page finds more. When a page shows no stream, BlindRadio opens it in a hidden copy of Chrome or Edge and lists what starts to play, and looks for stations in Moondust with that home page. Global Player, RadioPlay and Radio.co pages are read directly. Listener counts are shown where the server gives them.
