@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.40
+
+- Stations that open with an ad keep playing after it. On some, such as Shine 128 from Olivet, the sound stopped when the ad ended.
+
 ## 0.3.39
 
 - Search puts the best match first again: the station with exactly the name you typed, then names that begin with it, then names that contain it, popular ones first. In 0.3.38 results came in the order the directories answered, so "slam" could give you Radio Islam before SLAM!.

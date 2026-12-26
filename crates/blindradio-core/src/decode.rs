@@ -355,7 +355,7 @@ impl Decoder {
 		let before = self.source.as_ref().map_or(0, |source| source.lock().read);
 		let mut unsupported = 0;
 		loop {
-			let packet = match self.format.next_packet() {
+			let mut packet = match self.format.next_packet() {
 				Ok(Some(p)) => p,
 				Ok(None) => {
 					self.source_ready = self.source.as_ref().map_or(0, |source| source.lock().read);
@@ -386,6 +386,11 @@ impl Decoder {
 			};
 			if packet.track_id != self.track_id {
 				continue;
+			}
+			// A station's opening ad can be a whole MP3 file whose header gives its length. The
+			// demuxer marks all audio after that as padding, which would silence the live stream.
+			if self.replayable() {
+				packet.trim_end = Default::default();
 			}
 			let buf = match self.decoder.decode(&packet) {
 				Ok(buf) => buf,
@@ -620,6 +625,17 @@ mod tests {
 		assert_eq!(out.len() / 2, 2 * 48000);
 		assert!(peak(out.iter().step_by(2).copied()) > 0.05);
 		assert!(peak(out.iter().skip(1).step_by(2).copied()) > 0.05);
+	}
+
+	#[test]
+	fn audio_after_an_opening_mp3_file_plays() {
+		// Its header claims five seconds, as an ad in front of a live stream does.
+		let mut data = Vec::new();
+		fixture("tone.mp3").read_to_end(&mut data).unwrap();
+		assert!(data.windows(4).any(|w| w == b"Info" || w == b"Xing"));
+		data.extend_from_within(..);
+		let (rate, out) = decode_all(Box::new(std::io::Cursor::new(data)), "mp3");
+		assert!(out.len() / 2 > 9 * rate as usize, "{} frames", out.len() / 2);
 	}
 
 	#[test]
