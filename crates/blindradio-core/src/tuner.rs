@@ -133,6 +133,8 @@ pub enum TunerEvent {
 		station_id: String,
 	},
 	RecordingError(String),
+	/// The recognition service refused, such as for a wrong or used-up token. Said once.
+	RecognitionError(String),
 }
 
 pub trait StreamFactory {
@@ -268,6 +270,8 @@ struct Open {
 	ring: Arc<PcmRing>,
 	title: Option<String>,
 	format: Option<crate::decode::StreamFormat>,
+	/// `title` came from recognition, not from the stream.
+	recognized: bool,
 	/// Said `Reconnecting` and has not said `Reconnected` since.
 	reconnecting: bool,
 	_guard: Box<dyn Send>,
@@ -282,6 +286,9 @@ struct BgRecord {
 	slot: Arc<Mutex<Option<Recorder>>>,
 	titles: Receiver<(u64, StreamEvent)>,
 	serial: u64,
+	format: Option<crate::decode::StreamFormat>,
+	/// The rate its audio arrives in; the output can move to another meanwhile.
+	rate: u32,
 	_guard: Box<dyn Send>,
 }
 
@@ -399,8 +406,10 @@ pub struct Tuner<F: StreamFactory, S: Sink> {
 	song: Option<(String, Instant)>,
 	last_recog: Option<Instant>,
 	recog_in_flight: bool,
-	recog_tx: Sender<(String, Option<SongId>)>,
-	recog_rx: Receiver<(String, Option<SongId>)>,
+	recog_tx: Sender<(String, Result<Option<SongId>>)>,
+	recog_rx: Receiver<(String, Result<Option<SongId>>)>,
+	/// The service's last refusal, so it is said once and not at every attempt.
+	recog_error: Option<String>,
 }
 
 impl<F: StreamFactory, S: Sink> Tuner<F, S> {
@@ -440,6 +449,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			recog_in_flight: false,
 			recog_tx,
 			recog_rx,
+			recog_error: None,
 		}
 	}
 
@@ -525,6 +535,20 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 
 		while let Ok((station_id, song)) = self.recog_rx.try_recv() {
 			self.recog_in_flight = false;
+			let song = match song {
+				Ok(song) => {
+					self.recog_error = None;
+					song
+				}
+				Err(CoreError::Output(why)) => {
+					if self.recog_error.as_ref() != Some(&why) {
+						self.recog_error = Some(why.clone());
+						self.emit(TunerEvent::RecognitionError(why));
+					}
+					None
+				}
+				Err(_) => None,
+			};
 			if let Some(song) = song
 				&& self.playing.as_ref().is_some_and(|p| p.id == station_id)
 			{
@@ -533,6 +557,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 					self.mark_title(Some(&display));
 					if let Some(open) = self.open.iter_mut().find(|o| o.station.id == station_id) {
 						open.title = Some(display.clone());
+						open.recognized = true;
 					}
 					if self.play_slot().is_some() {
 						self.split_live_recording(&display);
@@ -542,6 +567,9 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 						title: Some(display.clone()),
 						at: SystemTime::now(),
 					});
+					if let Some(prev) = self.song.take() {
+						self.scrobble_previous(&prev, now);
+					}
 					self.song = Some((display.clone(), now));
 					let announce = self
 						.settings
@@ -719,6 +747,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			ring: ring.clone(),
 			title: None,
 			format: None,
+			recognized: false,
 			reconnecting: false,
 			_guard: guard,
 		});
@@ -993,7 +1022,10 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 				// ignored in stream_event (this serial is not open).
 				if matches!(
 					event,
-					StreamEvent::Title(_) | StreamEvent::Format(_) | StreamEvent::Failed(_)
+					StreamEvent::Title(_)
+						| StreamEvent::Format(_)
+						| StreamEvent::Failed(_)
+						| StreamEvent::RecordingError(_)
 				) {
 					let _ = titles_tx.send((serial, event.clone()));
 				}
@@ -1009,6 +1041,8 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			slot,
 			titles: titles_rx,
 			serial,
+			format: self.open_format(&station.id).cloned(),
+			rate: self.factory.rate(),
 			_guard: guard,
 		});
 		// Playback stops writing to it.
@@ -1048,7 +1082,11 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 							let _ = rec.align_source_ext(&ext);
 						}
 					}
+					if let Some(bg) = &mut self.bg_record {
+						bg.format = Some(format);
+					}
 				}
+				StreamEvent::RecordingError(error) => self.emit(TunerEvent::RecordingError(error)),
 				StreamEvent::Failed(_) => failed = true,
 				_ => {}
 			}
@@ -1415,7 +1453,12 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 				self.sink
 					.send(MixerCmd::ShiftSeek(-(WINDOW_SECONDS as i32)));
 				self.shift = Some((buffer, feed.status()));
+				// Attaching unpaused the mixer.
+				self.ring_paused_at = None;
 			} else {
+				if self.ring_paused_at.is_some() {
+					self.ring_paused_at = Some(target);
+				}
 				self.sink.send(MixerCmd::ShiftSeek(seconds));
 			}
 			return;
@@ -1525,13 +1568,14 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 				.clone()
 				.filter(|s| s.id == station_id)?
 		};
+		let format = self.open_format(&station.id).or_else(|| {
+			self.bg_record.as_ref().filter(|bg| bg.station_id == station.id)?.format.as_ref()
+		});
 		let mut settings = self.settings.as_ref()?.lock().clone();
 		// Containers needing opening headers cannot form valid buffered or
 		// song-split source files; keep every part of this recording as WAV.
 		if settings.recording.format == crate::settings::RecordFormat::Original
-			&& self
-				.open_format(&station.id)
-				.is_some_and(|format| !format.replayable)
+			&& format.is_some_and(|format| !format.replayable)
 		{
 			settings.recording.format = crate::settings::RecordFormat::Wav;
 		}
@@ -1541,7 +1585,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 			.as_deref()
 			.map(PathBuf::from)
 			.unwrap_or_else(crate::record::default_dir);
-		let codec = self.open_format(&station.id).map(|f| f.codec.as_str());
+		let codec = format.map(|f| f.codec.as_str());
 		let ext = recording_source_ext(codec, &station.url);
 		Some((dir, ext, settings))
 	}
@@ -1682,12 +1726,13 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		}
 		let station = self.recording_station()?;
 		let slot = self.record_slot.clone()?;
+		let rate = self.bg_record.as_ref().map_or_else(|| self.factory.rate(), |bg| bg.rate);
 		match Recorder::start_song(
 			&dir,
 			&station.name,
 			song,
 			&settings.recording,
-			self.factory.rate(),
+			rate,
 			&ext,
 		) {
 			Ok(mut rec) => {
@@ -1801,7 +1846,8 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		else {
 			return;
 		};
-		if settings.recognition.only_when_no_metadata && self.song.is_some() {
+		let recognized = self.open.iter().any(|o| o.station.id == station.id && o.recognized);
+		if settings.recognition.only_when_no_metadata && self.song.is_some() && !recognized {
 			return;
 		}
 		if capture.buffered_seconds() < RECOG_SAMPLE_SECONDS {
@@ -1818,7 +1864,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		let tx = self.recog_tx.clone();
 		let station_id = station.id.clone();
 		rt.spawn(async move {
-			let song = identify_audd(&token, wav).await.ok().flatten();
+			let song = identify_audd(&token, wav).await;
 			let _ = tx.send((station_id, song));
 		});
 	}
@@ -1892,6 +1938,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 					return;
 				}
 				self.open[i].title = title.clone();
+				self.open[i].recognized = false;
 				if playing {
 					if self.play_slot().is_some() && let Some(song) = &title {
 						self.split_live_recording(song);
@@ -1899,6 +1946,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 					self.receive_title(&station_id, title, now);
 				}
 			}
+			StreamEvent::RecordingError(error) => self.emit(TunerEvent::RecordingError(error)),
 			StreamEvent::Failed(reason) => {
 				// A failed stream is dead: drop it so the next focus on it reconnects.
 				let open = self.open.remove(i);
@@ -2311,7 +2359,7 @@ mod recording_tests {
 			title: "Recognized song".into(),
 			album: None,
 		};
-		tuner.recog_tx.send((station.id, Some(song))).unwrap();
+		tuner.recog_tx.send((station.id, Ok(Some(song)))).unwrap();
 		tuner.poll(now, &[]);
 		let last = tuner.stop_recording().unwrap().unwrap();
 		assert!(last.file_name().unwrap().to_string_lossy().contains("Recognized song"));
@@ -2342,9 +2390,10 @@ mod recording_tests {
 				title: title.into(),
 				album: None,
 			};
-			tuner.recog_tx.send((station.id.clone(), Some(song))).unwrap();
+			tuner.recog_tx.send((station.id.clone(), Ok(Some(song)))).unwrap();
 			tuner.poll(now, &[]);
 		}
+		assert!(tuner.open[0].recognized, "the next song is still looked for");
 		let last = tuner.stop_recording().unwrap().unwrap();
 		assert!(
 			last.file_name().unwrap().to_string_lossy().contains("Second song"),

@@ -62,7 +62,18 @@ fn sibling(path: &Path, ext: &str) -> PathBuf {
 
 /// Missing gives the default. Unreadable or invalid JSON is kept as `<file>.bad`.
 pub fn load<T: DeserializeOwned + Default>(path: &Path) -> T {
-	let bytes = match std::fs::read(path) {
+	let mut read = std::fs::read(path);
+	// A sync tool or virus scanner can hold the file for a moment.
+	for _ in 0..10 {
+		match &read {
+			Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+				std::thread::sleep(std::time::Duration::from_millis(100));
+				read = std::fs::read(path);
+			}
+			_ => break,
+		}
+	}
+	let bytes = match read {
 		Ok(b) => b,
 		Err(e) if e.kind() == std::io::ErrorKind::NotFound => return T::default(),
 		Err(_) => {

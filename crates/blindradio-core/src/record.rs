@@ -29,6 +29,8 @@ pub struct Recorder {
 	/// While paused, writes are dropped: the file keeps only the takes
 	/// the user let through, so ads can be skipped inside one recording.
 	paused: bool,
+	/// A write failed and the listener was told; a full disk fails every one.
+	pub(crate) failed: bool,
 }
 
 /// An `Original` recording's file. Bytes arrive on network chunk
@@ -54,6 +56,14 @@ fn sync_offset(bytes: &[u8]) -> Option<usize> {
 		.position(|w| w[0] == 0xFF && w[1] & 0xE0 == 0xE0)
 }
 
+/// The bytes open a container, whose header players need: Ogg, FLAC, MP4 or AC-3.
+fn is_container(head: &[u8]) -> bool {
+	head.starts_with(b"OggS")
+		|| head.starts_with(b"fLaC")
+		|| head.starts_with(&[0x0B, 0x77])
+		|| head.get(4..8).is_some_and(|b| b == b"ftyp")
+}
+
 impl Passthrough {
 	fn write(&mut self, bytes: &[u8]) -> Result<()> {
 		if self.started {
@@ -61,7 +71,8 @@ impl Passthrough {
 			return Ok(());
 		}
 		self.head.extend_from_slice(bytes);
-		match sync_offset(&self.head) {
+		let start = if is_container(&self.head) { Some(0) } else { sync_offset(&self.head) };
+		match start {
 			Some(at) => {
 				self.head.drain(..at);
 				let head = std::mem::take(&mut self.head);
@@ -91,7 +102,13 @@ impl Passthrough {
 enum Kind {
 	Passthrough(Passthrough),
 	/// Option so `stop` can take the writer and finalize it.
-	Wav(Option<hound::WavWriter<BufWriter<File>>>),
+	Wav {
+		w: Option<hound::WavWriter<BufWriter<File>>>,
+		base: PathBuf,
+		part: u32,
+		/// Samples in the open part.
+		written: u64,
+	},
 	Mp3 {
 		enc: mp3lame_encoder::Encoder,
 		file: BufWriter<File>,
@@ -107,6 +124,9 @@ enum Kind {
 		writing: Option<std::thread::JoinHandle<Result<()>>>,
 	},
 }
+
+/// 16-bit samples in one WAV part, about 3.7 GB: a WAV's size field stops at 4 GB.
+const WAV_PART_SAMPLES: u64 = 2_000_000_000;
 
 /// Samples in one FLAC part, reserved up front so the audio
 /// callback never copies a growing buffer.
@@ -298,19 +318,7 @@ impl Recorder {
 			file_stem(title),
 			stamp(played_epoch)
 		);
-		let ext = match settings.format {
-			RecordFormat::Original => source_ext,
-			RecordFormat::Wav => "wav",
-			RecordFormat::Mp3 => "mp3",
-			RecordFormat::Flac => "flac",
-		};
-		let mut stem = base.clone();
-		let mut n = 1;
-		while dir.join(format!("{stem}.{ext}")).exists() {
-			n += 1;
-			stem = format!("{base} {n}");
-		}
-		Self::start_stem(dir, &stem, settings, rate, source_ext)
+		Self::start_stem(dir, &base, settings, rate, source_ext)
 	}
 
 	fn start_stem(
@@ -321,7 +329,15 @@ impl Recorder {
 		source_ext: &str,
 	) -> Result<Recorder> {
 		std::fs::create_dir_all(dir)?;
-		let make = |ext: &str| dir.join(format!("{stem}.{ext}"));
+		let make = |ext: &str| {
+			let mut path = dir.join(format!("{stem}.{ext}"));
+			let mut n = 1;
+			while path.exists() {
+				n += 1;
+				path = dir.join(format!("{stem} {n}.{ext}"));
+			}
+			path
+		};
 		match settings.format {
 			RecordFormat::Original => {
 				let path = make(source_ext);
@@ -334,6 +350,7 @@ impl Recorder {
 					}),
 					path,
 					paused: false,
+					failed: false,
 				})
 			}
 			RecordFormat::Wav => {
@@ -347,9 +364,15 @@ impl Recorder {
 				let writer = hound::WavWriter::create(&path, spec)
 					.map_err(|e| CoreError::Output(e.to_string()))?;
 				Ok(Recorder {
-					kind: Kind::Wav(Some(writer)),
+					kind: Kind::Wav {
+						w: Some(writer),
+						base: path.clone(),
+						part: 1,
+						written: 0,
+					},
 					path,
 					paused: false,
+					failed: false,
 				})
 			}
 			RecordFormat::Mp3 => {
@@ -376,6 +399,7 @@ impl Recorder {
 					},
 					path,
 					paused: false,
+					failed: false,
 				})
 			}
 			RecordFormat::Flac => {
@@ -390,6 +414,7 @@ impl Recorder {
 					},
 					path,
 					paused: false,
+					failed: false,
 				})
 			}
 		}
@@ -436,7 +461,7 @@ impl Recorder {
 			return Ok(());
 		}
 		pass.finish()?;
-		let old = std::mem::take(&mut self.path);
+		let old = self.path.clone();
 		// Consuming the writer closes the file, which the rename needs.
 		let pass_file = std::mem::replace(
 			&mut pass.file,
@@ -455,7 +480,6 @@ impl Recorder {
 			pass.file = BufWriter::new(
 				std::fs::OpenOptions::new().append(true).open(&old)?,
 			);
-			self.path = old;
 			return Err(e.into());
 		}
 		pass.file = BufWriter::new(
@@ -472,11 +496,24 @@ impl Recorder {
 		}
 		match &mut self.kind {
 			Kind::Passthrough(_) => Ok(()),
-			Kind::Wav(w) => {
-				let w = w.as_mut().expect("wav writer present until stop");
-				for s in to_i16(stereo) {
-					w.write_sample(s).map_err(|e| CoreError::Output(e.to_string()))?;
+			Kind::Wav { w, base, part, written } => {
+				let out = |e: hound::Error| CoreError::Output(e.to_string());
+				if *written + stereo.len() as u64 > WAV_PART_SAMPLES
+					&& let Some(full) = w.take()
+				{
+					let next = hound::WavWriter::create(part_path(base, *part + 1), full.spec());
+					full.finalize().map_err(out)?;
+					*w = Some(next.map_err(out)?);
+					*part += 1;
+					*written = 0;
 				}
+				let Some(w) = w else {
+					return Err(CoreError::Output("Recording file closed".into()));
+				};
+				for s in to_i16(stereo) {
+					w.write_sample(s).map_err(out)?;
+				}
+				*written += stereo.len() as u64;
 				Ok(())
 			}
 			Kind::Mp3 { enc, file, out } => {
@@ -509,7 +546,7 @@ impl Recorder {
 	pub fn stop(mut self) -> Result<PathBuf> {
 		match &mut self.kind {
 			Kind::Passthrough(pass) => pass.finish()?,
-			Kind::Wav(w) => {
+			Kind::Wav { w, .. } => {
 				if let Some(w) = w.take() {
 					w.finalize().map_err(|e| CoreError::Output(e.to_string()))?;
 				}
@@ -540,7 +577,8 @@ fn part_path(base: &Path, part: u32) -> PathBuf {
 		return base.to_path_buf();
 	}
 	let stem = base.file_stem().unwrap_or_default().to_string_lossy();
-	base.with_file_name(format!("{stem} part{part}.flac"))
+	let ext = base.extension().unwrap_or_default().to_string_lossy();
+	base.with_file_name(format!("{stem} part{part}.{ext}"))
 }
 
 fn join_part(handle: std::thread::JoinHandle<Result<()>>) -> Result<()> {
@@ -675,6 +713,37 @@ mod tests {
 		r.write_bytes(&[0xFF, 0xF1, 0x50, 0x80]).unwrap();
 		let path = r.stop().unwrap();
 		assert_eq!(std::fs::read(&path).unwrap(), [0xFF, 0xF1, 0x50, 0x80]);
+	}
+
+	#[test]
+	fn passthrough_keeps_a_container_header() {
+		let d = tempfile::tempdir().unwrap();
+		let mut r = Recorder::start(d.path(), "Test FM", &settings(RecordFormat::Original), 44100, "ogg").unwrap();
+		r.write_bytes(&[b'O', b'g', b'g', b'S', 0, 2, 0xFF, 0xFB]).unwrap();
+		let path = r.stop().unwrap();
+		assert_eq!(std::fs::read(&path).unwrap(), [b'O', b'g', b'g', b'S', 0, 2, 0xFF, 0xFB]);
+	}
+
+	#[test]
+	fn a_full_wav_continues_in_a_second_part() {
+		let d = tempfile::tempdir().unwrap();
+		let mut r = Recorder::start(d.path(), "Test FM", &settings(RecordFormat::Wav), 8000, "mp3").unwrap();
+		r.write_pcm(&[0.25; 200]).unwrap();
+		if let Kind::Wav { written, .. } = &mut r.kind {
+			*written = WAV_PART_SAMPLES;
+		}
+		r.write_pcm(&[0.25; 100]).unwrap();
+		let path = r.stop().unwrap();
+		assert_eq!(hound::WavReader::open(&path).unwrap().duration(), 100);
+		assert_eq!(hound::WavReader::open(part_path(&path, 2)).unwrap().duration(), 50);
+	}
+
+	#[test]
+	fn two_recordings_in_one_second_keep_both_files() {
+		let d = tempfile::tempdir().unwrap();
+		let start = || Recorder::start_stem(d.path(), "Same", &settings(RecordFormat::Wav), 8000, "mp3").unwrap();
+		let (a, b) = (start(), start());
+		assert_ne!(a.path(), b.path());
 	}
 
 	#[test]

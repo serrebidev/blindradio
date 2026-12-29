@@ -1202,6 +1202,13 @@ impl App {
 		}
 	}
 
+	/// Windows is signing out or shutting down: nothing may ask or wait.
+	#[cfg(windows)]
+	pub fn end_session(&mut self) {
+		self.finish_recording();
+		self.shutdown();
+	}
+
 	fn tuner_event(&mut self, event: TunerEvent) {
 		match event {
 			TunerEvent::Playing { station_id } => {
@@ -1246,7 +1253,8 @@ impl App {
 			}
 			// The status line's per-second tick picks the format up.
 			TunerEvent::Format { .. } => {}
-			TunerEvent::RecordingError(error) => self.say(&error),
+			TunerEvent::RecordingError(error) => self.say(&format!("{}{error}", s::recording_failed())),
+			TunerEvent::RecognitionError(error) => self.say(&format!("{}{error}", s::recognition_failed())),
 			// A background recording's stream died: the tuner ended
 			// it and saved the file. If it was a scheduled one, the
 			// schedule's own end path has nothing left to stop.
@@ -1335,15 +1343,16 @@ impl App {
 			self.say(&s::no_later_station());
 			return;
 		}
-		self.played_at = Some(next as usize);
 		let station = self.played[next as usize].clone();
-		self.play_now(station);
-	}
-
-	fn play_now(&mut self, station: Station) {
 		if !self.may_change_station(&station) {
 			return;
 		}
+		self.played_at = Some(next as usize);
+		self.play_now(station);
+	}
+
+	/// The caller has asked `may_change_station`.
+	fn play_now(&mut self, station: Station) {
 		// Explicitly replaying the station being recorded ends that
 		// recording first (its stream restarts under it); any other
 		// station leaves it running in the background.

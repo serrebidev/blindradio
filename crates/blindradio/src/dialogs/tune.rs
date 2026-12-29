@@ -627,6 +627,15 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			}
 		}
 		if now.refused && !refused {
+			// The lists show what was refused: back to what it is on, so Tune can ask again.
+			band_on.set(now.band);
+			if let Some((_, bands)) = bands {
+				select(bands, now.band);
+			}
+			antenna_on.set(now.antenna);
+			if let Some(antenna) = antenna {
+				select(antenna, now.antenna);
+			}
 			a.borrow_mut().say(&format!("{}, {}", s::receiver_refused(), now.describe()));
 		}
 		refused = now.refused;

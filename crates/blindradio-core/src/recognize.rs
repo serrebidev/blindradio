@@ -42,6 +42,14 @@ pub fn wav_bytes(stereo: &[f32], rate: u32) -> Result<Vec<u8>> {
 	Ok(cursor.into_inner())
 }
 
+/// Why AudD refused the request, such as a wrong or used-up token.
+fn audd_error(body: &str) -> Option<String> {
+	let v: serde_json::Value = serde_json::from_str(body).ok()?;
+	(v["status"] == "error").then(|| {
+		v["error"]["error_message"].as_str().unwrap_or("Recognition failed").trim().to_owned()
+	})
+}
+
 /// AudD's response: `result` is the match, or null when nothing matched.
 fn parse_audd(body: &str) -> Option<SongId> {
 	let v: serde_json::Value = serde_json::from_str(body).ok()?;
@@ -88,7 +96,11 @@ pub async fn identify_audd(token: &str, wav: Vec<u8>) -> Result<Option<SongId>> 
 		.await
 		.map_err(net::http_err)?;
 	let body = resp.text().await.map_err(net::http_err)?;
-	Ok(parse_audd(&body))
+	match audd_error(&body) {
+		// Not `Http`: a lost connection is no news, a refused token is.
+		Some(why) => Err(CoreError::Output(why)),
+		None => Ok(parse_audd(&body)),
+	}
 }
 
 #[cfg(test)]
@@ -108,6 +120,13 @@ mod tests {
 		assert_eq!(parse_audd(r#"{"status":"success","result":null}"#), None);
 		assert_eq!(parse_audd(r#"{"status":"error"}"#), None);
 		assert_eq!(parse_audd("not json"), None);
+	}
+
+	#[test]
+	fn a_refusal_says_why() {
+		let body = r#"{"status":"error","error":{"error_code":900,"error_message":"Wrong API token"}}"#;
+		assert_eq!(audd_error(body).as_deref(), Some("Wrong API token"));
+		assert_eq!(audd_error(r#"{"status":"success","result":null}"#), None);
 	}
 
 	#[test]

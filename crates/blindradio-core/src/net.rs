@@ -497,9 +497,17 @@ fn name_at<'a>(
 			}
 			return Err(not_a_stream());
 		}
-		let text = String::from_utf8_lossy(&body).into_owned();
+		let mut text = String::from_utf8_lossy(&body).into_owned();
 		let kind = sniff(&text);
 		if matches!(kind, Some(PlaylistKind::Pls | PlaylistKind::M3u | PlaylistKind::Xspf | PlaylistKind::Asx)) {
+			// The head can end inside an entry.
+			while body.len() < PLAYLIST_LIMIT {
+				match response.chunk().await {
+					Ok(Some(chunk)) => body.extend_from_slice(&chunk),
+					_ => break,
+				}
+			}
+			text = String::from_utf8_lossy(&body).into_owned();
 			let entries = match kind {
 				Some(PlaylistKind::Pls) => parse_pls(&text),
 				Some(PlaylistKind::Xspf) => xspf_entries(response.url(), &text),

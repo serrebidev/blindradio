@@ -39,6 +39,9 @@ fn icon_bundle() -> Option<BitmapBundle> {
 fn raise(app: &Rc<RefCell<App>>) {
 	let a = app.borrow();
 	a.win.frame.show(true);
+	if a.win.frame.is_iconized() {
+		a.win.frame.iconize(false);
+	}
 	a.win.frame.raise();
 	a.win.frame.set_focus();
 }
@@ -120,12 +123,12 @@ impl Tray {
 	pub fn update(&self, app: &App) {
 		let playing = app.tuner.playing().is_some();
 		let favorites = &app.library.favorites;
-		let same = self.built.borrow().as_ref().is_some_and(|(was, ids)| {
-			*was == playing && ids.iter().eq(favorites.iter().map(|st| &st.id))
+		let same = self.built.borrow().as_ref().is_some_and(|(was, names)| {
+			*was == playing && names.iter().eq(favorites.iter().map(|st| &st.name))
 		});
 		if !same {
 			*self.built.borrow_mut() =
-				Some((playing, favorites.iter().map(|st| st.id.clone()).collect()));
+				Some((playing, favorites.iter().map(|st| st.name.clone()).collect()));
 			match &self.backend {
 				Backend::Wx { icon, menu, ids } => {
 					let mut ids = ids.borrow_mut();

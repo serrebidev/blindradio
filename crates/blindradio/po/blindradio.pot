@@ -861,6 +861,15 @@ msgstr ""
 msgid "Alarm: "
 msgstr ""
 
+msgid "Recording problem: "
+msgstr ""
+
+msgid "Song recognition failed: "
+msgstr ""
+
+msgid "Clear the filter to delete stations here"
+msgstr ""
+
 msgid "Start (YYYY-MM-DD HH:MM, local)"
 msgstr ""
 

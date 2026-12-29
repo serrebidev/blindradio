@@ -909,6 +909,15 @@ pub fn kind_alarm() -> String {
 	patois::t("Alarm")
 }
 /// Prefix: `Alarm: <station>`.
+pub fn recording_failed() -> String {
+	patois::t("Recording problem: ")
+}
+pub fn recognition_failed() -> String {
+	patois::t("Song recognition failed: ")
+}
+pub fn clear_filter_to_delete() -> String {
+	patois::t("Clear the filter to delete stations here")
+}
 pub fn alarm_started() -> String {
 	patois::t("Alarm: ")
 }

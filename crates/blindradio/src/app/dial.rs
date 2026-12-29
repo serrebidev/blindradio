@@ -130,7 +130,11 @@ impl App {
 
 	/// Edit Station: every held copy, Recently Played, and what later playback reuses.
 	pub fn update_station(&mut self, id: &str, name: &str, url: &str, info: Option<&str>) -> bool {
-		let copies = self.played.iter_mut().chain(self.settings.last_station.as_mut());
+		let copies = self.played.iter_mut()
+			.chain(self.remembered.as_mut())
+			.chain(self.selected.as_mut())
+			.chain(self.settings.last_station.as_mut())
+			.chain(self.settings.schedules.iter_mut().map(|e| &mut e.station));
 		for st in copies.filter(|st| st.id == id) {
 			st.name = name.to_string();
 			st.url = url.to_string();
@@ -354,11 +358,16 @@ impl App {
 					self.library.remove_from_collection(&id, &st.id);
 					true
 				}
+				None if self.settings.main_list.as_deref() == Some(FAVORITES_LIST) => {
+					self.library.remove_favorite(&st.id);
+					true
+				}
 				None => false,
 			},
 		};
 		if !removed {
-			return;
+			// All playlists at once, filtered: no telling which one it should leave.
+			return self.say(&s::clear_filter_to_delete());
 		}
 		self.save_library();
 		self.refresh_dial();

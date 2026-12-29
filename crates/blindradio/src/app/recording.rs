@@ -176,7 +176,8 @@ impl App {
 				.iter()
 				.find(|e| e.id == id)
 				.map(|e| e.end_of(occ));
-			if end.is_some_and(|e| now >= e) || !self.tuner.is_recording() {
+			// A deleted entry has no end: it stops now.
+			if end.is_none_or(|e| now >= e) || !self.tuner.is_recording() {
 				if self.tuner.is_recording() {
 					match self.tuner.stop_recording() {
 						Some(Ok(path)) => {
@@ -212,7 +213,10 @@ impl App {
 				}
 				self.sched_fired.insert((entry.id.clone(), occ));
 				self.say(&format!("{}{}", s::alarm_started(), entry.station.name));
-				self.play(entry.station.clone());
+				// Nobody may be there to answer a question: the alarm sounds, and a
+				// background recording of this station is saved first.
+				self.note_played(&entry.station);
+				self.play_now(entry.station.clone());
 				if entry.repeat == Repeat::Once
 					&& let Some(e) = self.settings.schedules.iter_mut().find(|e| e.id == entry.id)
 				{

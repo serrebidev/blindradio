@@ -13,6 +13,18 @@ taken from this file by the release workflow.
 - Seek Up and Seek Down in Tune Receiver find the next FM station.
 - FM-DX receivers: filter width, antenna and the tuner's own filters, where the owner lets listeners change them. Details also say the station code, how far away the transmitter is, and whether the sound is stereo.
 - Tune Receiver is shorter: filter width, squelch, antenna, decoder and mono are behind More Controls.
+- Your stations and settings are safer. If another program was holding the file when BlindRadio started, BlindRadio could begin with an empty library and save that over yours. It now waits and tries again.
+- Close to Tray no longer stops Windows from shutting down, restarting or signing out. A recording in progress is saved first.
+- After you rename, move or delete something in Collections or Favorites, the main list is up to date. Before, Rename, Delete or Paste there could act on the wrong folder.
+- Editing a scheduled recording keeps its station when that station is no longer in your lists. Before, saving could change it to another station without telling you. After Add and Delete, the list stays on a row. Deleting a schedule while it records ends the recording. Dates that do not exist, such as February 31, are refused.
+- Song recognition finds every song. With the choice to skip stations that send titles, it stopped after the first one. This uses more of your AudD allowance. If AudD refuses your token, you hear why.
+- Recordings: you hear it when a file cannot be written, for example because the disk is full. A WAV recording longer than about 6 hours continues in a second file instead of breaking. Two recordings started in the same second no longer overwrite each other. Ogg and FLAC recordings keep the start of the stream that players need. Background recordings that split by song keep the right format and speed.
+- Show BlindRadio in the tray, the global hot key and starting BlindRadio again bring back a minimized window.
+- Playing the station that is recording in the background asks once, not twice. An alarm never waits for an answer.
+- Editing a station also updates it in scheduled recordings and in what Play starts next. The tray menu follows a renamed favorite.
+- Delete works in filtered Favorites. Filtered All Playlists says to clear the filter first.
+- Export on Custom Stations in Browse saves your stations. Before, the file was empty.
+- A station added from a long playlist address gets its name from the playlist. Before, long ones were cut off.
 
 ## 0.3.41
 

@@ -156,6 +156,26 @@ fn frame_status_bar(frame: &Frame) -> StatusBar {
 	status_bar
 }
 
+/// Shows a window that can change the library, then what it asked for next.
+fn show_library_dialog(app: &Rc<RefCell<App>>, show: fn(&Rc<RefCell<App>>) -> Option<Action>) {
+	let before = app.borrow().library.clone();
+	let next = show(app);
+	// Changes there (renames, moves, reordered folders) write the library;
+	// the dial behind the dialog was built before
+	// it opened and stayed stale until a restart. Rebuild it
+	// then, and only then: a rebuild stalls the window and floods
+	// the screen reader, and most visits change nothing.
+	{
+		let mut a = app.borrow_mut();
+		if a.library != before {
+			a.refresh_dial();
+		}
+	}
+	if let Some(next) = next {
+		dispatch(app, next);
+	}
+}
+
 /// Every menu item, button and key runs through here.
 pub fn dispatch(app: &Rc<RefCell<App>>, action: Action) {
 	match action {
@@ -190,26 +210,8 @@ pub fn dispatch(app: &Rc<RefCell<App>>, action: Action) {
 				dispatch(app, next);
 			}
 		}
-		Action::OpenBrowse => {
-			let before = app.borrow().library.clone();
-			if let Some(next) = dialogs::browse::show(app) {
-				dispatch(app, next);
-			}
-			// Reordering folders in Browse writes the library (and the
-			// saved order); the dial behind the dialog was built before
-			// it opened and stayed stale until a restart. Rebuild it
-			// then, and only then: a rebuild stalls the window and floods
-			// the screen reader, and most visits change nothing.
-			let mut a = app.borrow_mut();
-			if a.library != before {
-				a.refresh_dial();
-			}
-		}
-		Action::OpenFavorites => {
-			if let Some(next) = dialogs::favorites::show(app) {
-				dispatch(app, next);
-			}
-		}
+		Action::OpenBrowse => show_library_dialog(app, dialogs::browse::show),
+		Action::OpenFavorites => show_library_dialog(app, dialogs::favorites::show),
 		Action::OpenRecent => {
 			if let Some(next) = dialogs::recent::show(app) {
 				dispatch(app, next);
@@ -220,11 +222,7 @@ pub fn dispatch(app: &Rc<RefCell<App>>, action: Action) {
 				dispatch(app, next);
 			}
 		}
-		Action::OpenCollections => {
-			if let Some(next) = dialogs::collections::show(app) {
-				dispatch(app, next);
-			}
-		}
+		Action::OpenCollections => show_library_dialog(app, dialogs::collections::show),
 		Action::AddToCollection => {
 			let station = app.borrow().station_here();
 			match station {
@@ -512,7 +510,13 @@ pub fn bind(app: &Rc<RefCell<App>>) {
 		// Hide to the tray instead of closing, when that setting is on. The
 		// veto is the explicit cancel: skip(false) alone leaves the close to
 		// the default handler's reading of it.
-		if a.borrow().settings.close_to_tray {
+		// Action::Exit still holds the app: it has asked and prepared the quit.
+		let Ok(held) = a.try_borrow() else {
+			return e.skip(true);
+		};
+		let to_tray = held.settings.close_to_tray;
+		drop(held);
+		if to_tray {
 			e.veto();
 			e.skip(false);
 			a.borrow().win.frame.hide();
@@ -537,9 +541,28 @@ pub fn bind(app: &Rc<RefCell<App>>) {
 		e.skip(true);
 	});
 
+	// wx answers Windows' "may the session end?" by closing the frame, so Close to Tray or
+	// the recording question above would hold up the shutdown. Consumed without a veto: yes.
+	#[cfg(windows)]
+	if let Some(wx) = get_app_instance() {
+		wx.bind_internal(EventType::QUERY_END_SESSION, |e| e.skip(false));
+		let a = app.clone();
+		wx.bind_internal(EventType::END_SESSION, move |e| {
+			if let Ok(mut app) = a.try_borrow_mut() {
+				app.end_session();
+			}
+			e.skip(true);
+		});
+	}
+
 	let a = app.clone();
 	if let Some(timer) = &app.borrow().timer {
-		timer.on_tick(move |_| a.borrow_mut().poll());
+		// A question asked from inside the app holds it while the timer runs on.
+		timer.on_tick(move |_| {
+			if let Ok(mut app) = a.try_borrow_mut() {
+				app.poll();
+			}
+		});
 		timer.start(POLL_MS, false);
 	}
 }

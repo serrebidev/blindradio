@@ -58,11 +58,13 @@ struct Point {
 }
 
 type Bands = Vec<(String, (u64, u64))>;
+/// When the list was read, how long it stays good, and the list.
+type Kept = (Instant, Duration, Arc<Vec<Row>>);
 
 pub(super) struct Receivers {
 	/// FM-DX, KiwiSDR, Receiverbook, rx-tx.info, Airspy.
 	lists: [String; 5],
-	rows: Mutex<Option<(Instant, Duration, Arc<Vec<Row>>)>>,
+	rows: Mutex<Option<Kept>>,
 	/// What OpenWebRX receivers said they are set up for, by address. `None`: no answer.
 	bands: Mutex<HashMap<String, (Instant, Option<Bands>)>>,
 }

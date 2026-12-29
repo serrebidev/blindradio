@@ -1388,8 +1388,9 @@ async fn fm_dx_state(
 				.and_then(|w| w.value.parse().ok())
 				.filter(|w| *w > 0);
 			state.filters = page.filters.iter().zip(["eq", "ims"])
-				.filter_map(|(name, key)| Some((name.clone(), flag(&now[key])?)))
-				.collect();
+				.map(|(name, key)| Some((name.clone(), flag(&now[key])?)))
+				.collect::<Option<_>>()
+				.unwrap_or_default();
 			state.others = number(&now["users"]).map(|n| (n as u32).saturating_sub(control.is_some().into()));
 			state.tunable = page.guests_tune;
 			state.mono = forced_mono(&now).filter(|_| page.guests_tune && page.guests_mono);
@@ -1999,8 +2000,8 @@ async fn open_web_rx(
 								continue;
 							}
 							// Its owner or a listener moved it to another band: follow to where that starts.
-							let to = wanted.filter(|t| band.covers(t.hz))
-								.or_else(|| page.first_tuning(station_url).filter(|t| band.covers(t.hz)))
+							let to = page.first_tuning(station_url).filter(|t| band.covers(t.hz))
+								.or_else(|| wanted.filter(|t| band.covers(t.hz)))
 								.unwrap_or_else(|| {
 									let start = band.start();
 									let name = session.0.lock().bands.iter().find(|b| b.id == band.id()).map(|b| b.name.clone());

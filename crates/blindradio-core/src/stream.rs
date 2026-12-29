@@ -129,6 +129,8 @@ pub enum StreamEvent {
 	Reconnecting,
 	Reconnected,
 	Failed(String),
+	/// The recording this stream feeds cannot be written, such as on a full disk.
+	RecordingError(String),
 }
 
 /// An event can still arrive just after the stream is dropped; ignore events from dropped streams.
@@ -174,13 +176,19 @@ impl Shared {
 		}
 	}
 
-	fn record(&self, taps: &Taps, write: impl FnOnce(&mut Recorder)) {
+	fn record(&self, taps: &Taps, write: impl FnOnce(&mut Recorder) -> crate::Result<()>) {
 		let slot = if self.background { &taps.bg_record } else { &taps.record };
+		let mut error = None;
 		if let Some(slot) = slot
 			&& let Some(rec) = slot.lock().as_mut()
 			&& self.alive.load(Ordering::Relaxed)
+			&& let Err(e) = write(rec)
+			&& !std::mem::replace(&mut rec.failed, true)
 		{
-			write(rec);
+			error = Some(e.to_string());
+		}
+		if let Some(error) = error {
+			self.emit(StreamEvent::RecordingError(error));
 		}
 	}
 }
@@ -765,9 +773,7 @@ async fn pump(
 		for bytes in audio.drain(..) {
 			let t = taps_for(taps, station_id);
 			// Original takes clean bytes from the live stream.
-			shared.record(&t, |rec| {
-				let _ = rec.write_bytes(&bytes);
-			});
+			shared.record(&t, |rec| rec.write_bytes(&bytes));
 			if !shared.background && let Some(rt) = &t.ring {
 				rt.push(&bytes);
 			}
@@ -906,9 +912,7 @@ fn decode(
 		}
 		let t = taps_for(taps, station_id);
 		// Record the live decode before publishing these frames to playback.
-		shared.record(&t, |rec| {
-			let _ = rec.write_pcm(&out);
-		});
+		shared.record(&t, |rec| rec.write_pcm(&out));
 		ring.push(&out);
 		if !shared.background {
 			if let Some(b) = &t.shift {

@@ -63,6 +63,8 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - Hidden page control cannot take focus. Dialog `first` focus = notebook.
 - New `Action`: `action.rs`, `keys.rs` (enum, `ALL` count, `tab`, `id`, `label`, `action`, `menu_key`), `menus.rs`, `app.rs` no-op arm if modal, `main_window::dispatch`.
 - UI tests: uiautomation `{space}` never delivers Space, use `press` table. Browser opening steals foreground, next key lost.
+- Windows shutdown: wx asks by closing the frame, any veto there blocks it. `main_window::bind` takes `QUERY_END_SESSION`, `END_SESSION` on the wx app, saves in `App::end_session`.
+- Timer and close handlers run while a `confirm` holds `App`: `try_borrow`, never `borrow`.
 - `TaskBarIcon::on_left_up` Windows only. Linux `on_left_down`. macOS no click event.
 - SomaFM empty-replies any UA containing `blindradio`. Use `Blind-Radio/x`.
 

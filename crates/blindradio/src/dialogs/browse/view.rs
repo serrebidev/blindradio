@@ -729,15 +729,18 @@ impl View {
 				// A local folder exports from the library itself:
 				// complete, however little of it the view has loaded,
 				// and grouped by its real subfolders.
-				if let Some((id, path)) = &local_folder {
+				// Custom Stations itself has no folder path, only its key.
+				if let Some((id, path)) = local_folder.as_ref().or(new_folder_in.as_ref()) {
 					let data = {
 						let a = app.borrow();
 						a.library
 							.collections
 							.iter()
 							.find(|c| c.id == *id)
-							.and_then(|c| c.folder_at(path))
-							.map(|f| (f.stations.clone(), f.folders.clone()))
+							.and_then(|c| match c.folder_at(path) {
+								Some(f) => Some((f.stations.clone(), f.folders.clone())),
+								None => path.is_empty().then(|| (c.stations.clone(), c.folders.clone())),
+							})
 					};
 					if let Some((stations, folders)) = data {
 						let name = self.model.borrow().label(f).to_owned();

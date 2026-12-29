@@ -77,7 +77,12 @@ pub fn parse_local(text: &str) -> Option<u64> {
 	if t.next().is_some() || h > 23 || mi > 59 {
 		return None;
 	}
-	let naive = days_from_civil(y, mo, da) * 86_400 + i64::from(h) * 3600 + i64::from(mi) * 60;
+	let days = days_from_civil(y, mo, da);
+	// February 31 would roll into March.
+	if civil_from_days(days) != (y, mo, da) {
+		return None;
+	}
+	let naive = days * 86_400 + i64::from(h) * 3600 + i64::from(mi) * 60;
 	Some(naive.checked_sub(local_offset())? as u64)
 }
 
@@ -202,8 +207,9 @@ fn station_choices(app: &App) -> Vec<Station> {
 	// Recents join the choices: a station played from Browse or a
 	// network is otherwise unreachable here.
 	out.extend(app.library.recent.iter().cloned());
+	let mut seen = std::collections::HashSet::new();
+	out.retain(|st| seen.insert(st.id.clone()));
 	out.sort_by_key(|a| a.name.to_lowercase());
-	out.dedup_by(|a, b| a.id == b.id);
 	out
 }
 
@@ -219,6 +225,24 @@ fn preferred_station(app: &App, stations: &[Station]) -> Option<Station> {
 		return Some(playing.clone());
 	}
 	stations.first().cloned()
+}
+
+/// The choices with the entry's own station among them, and its row. A station since
+/// removed everywhere comes first: any other row would record the wrong station.
+fn with_station(stations: &[Station], own: &Station) -> (Vec<Station>, usize) {
+	let mut stations = stations.to_vec();
+	// Match by stream address too: the same station reached through
+	// favourites and through recents carries different ids, and an
+	// unmatched preselect used to open on no station at all.
+	let at = stations
+		.iter()
+		.position(|st| st.id == own.id)
+		.or_else(|| stations.iter().position(|st| st.url == own.url));
+	let at = at.unwrap_or_else(|| {
+		stations.insert(0, own.clone());
+		0
+	});
+	(stations, at)
 }
 
 pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
@@ -262,6 +286,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 				app.settings.schedules.push(entry);
 				app.save_settings();
 				fill(&list, &app);
+				list.set_selection(app.settings.schedules.len() as u32 - 1, true);
 			}
 		});
 	}
@@ -279,6 +304,8 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			app.settings.schedules.remove(i);
 			app.save_settings();
 			fill(&list, &app);
+			// With none left, the row that says so.
+			list.set_selection(i.min(app.settings.schedules.len().saturating_sub(1)) as u32, true);
 		});
 	}
 	{
@@ -314,7 +341,23 @@ fn form(
 	existing: Option<&ScheduledRecording>,
 	stations_in: &[Station],
 ) -> Option<ScheduledRecording> {
-	let stations: Rc<Vec<Station>> = Rc::new(stations_in.to_vec());
+	let base = match existing {
+		Some(e) => e.clone(),
+		None => ScheduledRecording {
+			id: format!("sched:{}", update::now()),
+			station: preferred_station(&app.borrow(), stations_in)
+				.unwrap_or_else(|| stations_in[0].clone()),
+			start_unix: update::now() + 3600,
+			duration_minutes: 60,
+			repeat: Repeat::Once,
+			enabled: true,
+			alarm: false,
+			silent: true,
+		},
+	};
+	let entry = base.clone();
+	let (stations, station_index) = with_station(stations_in, &entry.station);
+	let stations = Rc::new(stations);
 	let dialog = Dialog::builder(parent, &s::schedules_title()).build();
 	let kind_label = StaticText::builder(&dialog)
 		.with_label(&s::schedule_kind())
@@ -349,32 +392,10 @@ fn form(
 		.with_label(&s::record_silently())
 		.build();
 
-	let base = match existing {
-		Some(e) => e.clone(),
-		None => ScheduledRecording {
-			id: format!("sched:{}", update::now()),
-			station: preferred_station(&app.borrow(), &stations)
-				.unwrap_or_else(|| stations[0].clone()),
-			start_unix: update::now() + 3600,
-			duration_minutes: 60,
-			repeat: Repeat::Once,
-			enabled: true,
-			alarm: false,
-			silent: true,
-		},
-	};
-	let entry = base.clone();
-
 	// The harvest's field snapshot, refreshed before every show and read
 	// back after it; pre-filled from the entry so Edit opens populated.
 	let mut fields = FormFields {
-		// Match by stream address too: the same station reached through
-		// favourites and through recents carries different ids, and an
-		// unmatched preselect used to open on no station at all.
-		station_index: stations
-			.iter()
-			.position(|st| st.id == entry.station.id || st.url == entry.station.url)
-			.map(|i| i as u32),
+		station_index: Some(station_index as u32),
 		alarm: entry.alarm,
 		start_text: format_local(entry.start_unix),
 		duration_text: entry.duration_minutes.to_string(),
@@ -500,7 +521,7 @@ fn form(
 mod tests {
 	use super::{
 		FormError, FormFields, civil_from_days, days_from_civil, entry_from_fields, format_local,
-		parse_local,
+		parse_local, with_station,
 	};
 	use blindradio_core::schedule::{Repeat, ScheduledRecording};
 	use blindradio_core::station::{Source, Station};
@@ -526,6 +547,20 @@ mod tests {
 			enabled: true,
 			silent: true,
 		}
+	}
+
+	#[test]
+	fn a_station_gone_from_the_library_stays_the_entrys_own() {
+		let stations = vec![station("a", "A"), station("b", "B")];
+		assert_eq!(with_station(&stations, &stations[1]).1, 1);
+		let (with, at) = with_station(&stations, &station("gone", "Gone"));
+		assert_eq!((with.len(), with[at].id.as_str()), (3, "gone"));
+	}
+
+	#[test]
+	fn a_day_the_month_does_not_have_is_no_date() {
+		assert!(parse_local("2026-02-31 07:30").is_none());
+		assert!(parse_local("2028-02-29 07:30").is_some());
 	}
 
 	#[test]

@@ -53,7 +53,7 @@ impl App {
 	}
 
 	pub(super) fn toggle_window(&mut self) {
-		let shown = self.win.frame.is_shown();
+		let shown = self.win.frame.is_shown() && !self.win.frame.is_iconized();
 		self.toggle_window_to(!shown);
 	}
 
@@ -62,6 +62,9 @@ impl App {
 		let frame = self.win.frame;
 		if show {
 			frame.show(true);
+			if frame.is_iconized() {
+				frame.iconize(false);
+			}
 			frame.raise();
 			frame.set_focus();
 		} else {

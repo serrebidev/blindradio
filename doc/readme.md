@@ -647,6 +647,9 @@ timing, including its Metadata Offset, so a second either side is normal, and a 
 recognized, which can be well after it began. A blank title marks nothing, so the audio
 stays with the title before it.
 
+If a recording cannot be written, for example because the disk is full, BlindRadio says so
+once. A WAV recording longer than about 6 hours continues in a second file, with part2 in its name.
+
 Original stream format keeps the compressed MPEG audio or ADTS AAC bytes.
 The file is named for the stream's real format — .mp3,
 .aac or .mp2, never guessed from the station's address — and starts at a whole frame.
@@ -687,7 +690,8 @@ on the station playing now when there is no earlier schedule.
 An entry can be an alarm instead of a recording: set its Kind to Alarm and it just plays
 its station at the start time — wake up to it. Duration does not apply to alarms. An
 alarm that comes due while the app is closed is not replayed later; if the app starts
-within five minutes of the alarm time, it still plays.
+within five minutes of the alarm time, it still plays. An alarm never asks a question: if
+its own station is recording in the background, that recording is saved and ends.
 
 ## Sleep timer
 
@@ -791,8 +795,8 @@ BlindRadio does not use Shazam. It uses AudD, and only when you turn it on: open
 Settings (Ctrl+Comma), go to its Songs tab, check Recognize Songs Without Metadata, set Recognition Service
 to AudD, and paste an AudD token. A token is free from audd.io: sign up there and
 copy the API token from your account. Without a token nothing is recognized, and
-saving Settings with recognition on but no token says so. With a token, a short
-sample of the playing station is sent to AudD every few minutes; the recognized
+saving Settings with recognition on but no token says so. If AudD refuses the token, you hear why. With a token, a short
+sample of the playing station is sent to AudD about every 45 seconds, which counts against your AudD allowance; the recognized
 song shows where stream titles show, and Announce Recognized Songs speaks it as
 it changes. Recognition can also be switched per station in Edit Station.
 
