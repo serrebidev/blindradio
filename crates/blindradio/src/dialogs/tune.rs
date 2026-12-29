@@ -45,6 +45,9 @@ fn band_label(state: &State) -> String {
 	}
 }
 
+/// Shows or hides one control behind More Controls.
+type ShowFn = Box<dyn Fn(bool)>;
+
 fn select(choice: Choice, at: Option<usize>) {
 	if let Some(at) = at {
 		choice.set_selection(at as u32);
@@ -185,7 +188,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	// Few need the rest: it stays out of the way until asked for.
 	let more = Button::builder(&dialog).with_label(&s::more_controls()).build();
 	sizer.add(&more, 0, SizerFlag::All, 5);
-	let hidden: RefCell<Vec<Box<dyn Fn(bool)>>> = RefCell::default();
+	let hidden: RefCell<Vec<ShowFn>> = RefCell::default();
 	let label = |text: &str| {
 		let label = label(text);
 		hidden.borrow_mut().push(Box::new(move |on| {

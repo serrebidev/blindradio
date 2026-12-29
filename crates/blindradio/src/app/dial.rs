@@ -130,6 +130,10 @@ impl App {
 
 	/// Edit Station: every held copy, Recently Played, and what later playback reuses.
 	pub fn update_station(&mut self, id: &str, name: &str, url: &str, info: Option<&str>) -> bool {
+		if let Some(playing) = self.tuner.playing().filter(|s| s.id == id) {
+			// It plays on from the old address; Play after Stop takes the new one.
+			self.remembered = Some(playing.clone());
+		}
 		let copies = self.played.iter_mut()
 			.chain(self.remembered.as_mut())
 			.chain(self.selected.as_mut())
