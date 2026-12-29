@@ -70,5 +70,7 @@ patois-build = "0.1"
 
 [dev-dependencies]
 tokio = { version = "*", features = ["rt-multi-thread", "time"] }
-uiautomation = "0.25.1"
 patois-build = "0.1"
+
+[target.'cfg(windows)'.dev-dependencies]
+uiautomation = "0.25.1"

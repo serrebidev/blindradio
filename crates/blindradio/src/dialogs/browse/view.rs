@@ -901,7 +901,10 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		return None;
 	};
 	let memory = std::mem::take(&mut app.borrow_mut().browse);
-	let mut model = BrowseModel::new(memory, &app.borrow().library);
+	let mut model = {
+		let app = app.borrow();
+		BrowseModel::with_roots(memory, &app.library, app.sources.enabled_roots())
+	};
 	model.set_order(
 		app.borrow()
 			.settings

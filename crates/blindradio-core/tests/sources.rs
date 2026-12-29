@@ -297,7 +297,7 @@ fn a_saved_laut_fm_station_still_loads() {
 fn roots_in_order() {
 	assert_eq!(
 		Sources::roots(),
-		vec![folder("dir", "Directories"), folder("net", "Networks")]
+		vec![folder("dir", "Directories"), folder("net", "Networks"), folder("receivers", "Radio Receivers")]
 	);
 }
 
@@ -1018,4 +1018,30 @@ async fn radionet_browse_and_search() {
 		hits.iter().any(|s| s.name == "One FM" && s.source == Source::RadioNet),
 		"search reaches radio.net"
 	);
+}
+
+#[tokio::test]
+async fn both_receiver_entries_respect_source_settings() {
+	let (_server, src) = sources(vec![]);
+	let receivers = folder("receivers", "Radio Receivers");
+	let sort = Sort::default();
+	assert!(src.enabled_roots().contains(&receivers));
+	assert!(src.children("dir", sort).await.unwrap().contains(&receivers));
+	let bands = src.children("receivers", sort).await.unwrap();
+	assert_eq!(bands.len(), 4);
+	assert!(bands.contains(&folder("receivers/fm", "FM Radio")));
+	src.set_disabled([String::from("receivers")].into());
+	assert!(!src.enabled_roots().contains(&receivers));
+	assert!(!src.children("dir", sort).await.unwrap().contains(&receivers));
+	assert!(src.children("receivers", sort).await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn receiver_folders_work_when_only_airspy_answers() {
+	let (_server, src) = sources(vec![json("/airspy", r#"[{
+		"online":true,"maxClients":2,"minimumFrequency":24000000,"maximumFrequency":1700000000,
+		"deviceType":"RTL-SDR","streamingHost":"spy.example","streamingPort":5555
+	}]"#)]);
+	let countries = src.children("receivers/fm", Sort::default()).await.unwrap();
+	assert_eq!(countries.len(), 1);
 }

@@ -220,7 +220,9 @@ fn stream_reconnects_silently() {
 
 #[test]
 fn stream_reports_lost_after_retries() {
-	// One connection with about 2 s of audio, then the port closes for good.
+	// One second at 128 kbps, then the port closes for good. Allow both backoff
+	// gaps (1 + 2 seconds) plus connection time. A 3 s budget can end at 1 s,
+	// before the consumer drains the ring and the next 100 ms poll observes it.
 	let listener = TcpListener::bind("127.0.0.1:0").unwrap();
 	let url = format!("http://{}/live", listener.local_addr().unwrap());
 	std::thread::spawn(move || {
@@ -231,7 +233,7 @@ fn stream_reports_lost_after_retries() {
 			.unwrap();
 		sock.write_all(&tone()[..16_000]).unwrap();
 	});
-	let (s, rx) = play(&url, &ctx(Duration::from_secs(3)));
+	let (s, rx) = play(&url, &ctx(Duration::from_secs(4)));
 	events_until(&rx, Duration::from_secs(1), |e| {
 		*e == StreamEvent::FirstAudio
 	});

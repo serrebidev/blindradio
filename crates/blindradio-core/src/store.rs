@@ -88,9 +88,10 @@ pub fn load<T: DeserializeOwned + Default>(path: &Path) -> T {
 }
 
 fn keep_bad(path: &Path) {
-	let bad = sibling(path, ".bad");
-	let _ = std::fs::remove_file(&bad);
-	let _ = std::fs::rename(path, bad);
+	// A locked file can also refuse the rename. Keep the previous backup in that case.
+	if path.is_file() {
+		let _ = std::fs::rename(path, sibling(path, ".bad"));
+	}
 }
 
 /// Windows folders are per-user already; Unix files start readable by everyone.
@@ -183,6 +184,16 @@ mod tests {
 			std::fs::read_to_string(d.path().join("x.json.bad")).unwrap(),
 			"{not json"
 		);
+	}
+
+	#[test]
+	fn failed_backup_keeps_the_previous_copy() {
+		let d = tempfile::tempdir().unwrap();
+		let p = d.path().join("x.json");
+		let backup = sibling(&p, ".bad");
+		std::fs::write(&backup, "earlier").unwrap();
+		keep_bad(&p);
+		assert_eq!(std::fs::read(backup).unwrap(), b"earlier");
 	}
 
 	#[test]

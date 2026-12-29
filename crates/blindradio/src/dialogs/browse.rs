@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use blindradio_core::library::{CUSTOM, Folder, FolderTarget, Library, StationDest};
-use blindradio_core::sources::{ADD_CAP, Node, Sort, SortField, Sources};
+use blindradio_core::sources::{ADD_CAP, Node, Sort, SortField};
 use blindradio_core::station::Station;
 use wx_utils::{confirm, prompt_text};
 use wxdragon::event::{Event, EventType, WxEvtHandler};
@@ -148,7 +148,12 @@ pub struct BrowseModel {
 }
 
 impl BrowseModel {
-	pub fn new(memory: Memory, lib: &Library) -> BrowseModel {
+	#[cfg(test)]
+	fn new(memory: Memory, lib: &Library) -> BrowseModel {
+		Self::with_roots(memory, lib, blindradio_core::sources::Sources::roots())
+	}
+
+	fn with_roots(memory: Memory, lib: &Library, roots: Vec<Node>) -> BrowseModel {
 		let mut m = BrowseModel {
 			items: Vec::new(),
 			roots: Vec::new(),
@@ -159,7 +164,7 @@ impl BrowseModel {
 			custom: 0,
 			order: HashMap::new(),
 		};
-		for node in Sources::roots() {
+		for node in roots {
 			let i = m.add(None, Kind::from_node(node));
 			m.roots.push(i);
 		}
@@ -1070,7 +1075,7 @@ mod tests {
 		let roots: Vec<String> = m.children(None).iter().map(|&i| m.label(i)).collect();
 		assert_eq!(
 			roots,
-			["Directories", "Networks", "Collections", "Custom Stations"].map(String::from)
+			["Directories", "Networks", "Radio Receivers", "Collections", "Custom Stations"].map(String::from)
 		);
 		assert_eq!(m.focus(), Some(m.children(None)[0]), "opens on the top");
 	}

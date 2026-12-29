@@ -115,6 +115,7 @@ enum Kind {
 		out: Vec<u8>,
 	},
 	Flac {
+		first: Option<File>,
 		pcm: Vec<i16>,
 		rate: u32,
 		base: PathBuf,
@@ -205,6 +206,24 @@ fn nearest_bitrate(kbps: u32) -> mp3lame_encoder::Bitrate {
 		.unwrap_or(Kbps192)
 }
 
+/// Reserve the name before any encoding starts, even for buffered FLAC.
+fn new_recording(path: PathBuf) -> std::io::Result<(PathBuf, File)> {
+	let mut next = path.clone();
+	let mut n = 1;
+	loop {
+		match File::create_new(&next) {
+			Ok(file) => return Ok((next, file)),
+			Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+				n += 1;
+				let stem = path.file_stem().unwrap_or_default().to_string_lossy();
+				let ext = path.extension().unwrap_or_default().to_string_lossy();
+				next = path.with_file_name(format!("{stem} {n}.{ext}"));
+			}
+			Err(e) => return Err(e),
+		}
+	}
+}
+
 /// A WAV file being written chunk by chunk (Save Buffer streams the
 /// time-shift buffer through in pieces instead of holding it all).
 pub struct WavSave {
@@ -227,7 +246,8 @@ impl WavSave {
 			bits_per_sample: 16,
 			sample_format: hound::SampleFormat::Int,
 		};
-		let w = hound::WavWriter::create(&path, spec)
+		let (path, file) = new_recording(path)?;
+		let w = hound::WavWriter::new(BufWriter::new(file), spec)
 			.map_err(|e| CoreError::Output(e.to_string()))?;
 		Ok(WavSave { w, path })
 	}
@@ -329,19 +349,11 @@ impl Recorder {
 		source_ext: &str,
 	) -> Result<Recorder> {
 		std::fs::create_dir_all(dir)?;
-		let make = |ext: &str| {
-			let mut path = dir.join(format!("{stem}.{ext}"));
-			let mut n = 1;
-			while path.exists() {
-				n += 1;
-				path = dir.join(format!("{stem} {n}.{ext}"));
-			}
-			path
-		};
+		let make = |ext: &str| new_recording(dir.join(format!("{stem}.{ext}")));
 		match settings.format {
 			RecordFormat::Original => {
-				let path = make(source_ext);
-				let file = BufWriter::new(File::create(&path)?);
+				let (path, file) = make(source_ext)?;
+				let file = BufWriter::new(file);
 				Ok(Recorder {
 					kind: Kind::Passthrough(Passthrough {
 						file,
@@ -354,14 +366,14 @@ impl Recorder {
 				})
 			}
 			RecordFormat::Wav => {
-				let path = make("wav");
+				let (path, file) = make("wav")?;
 				let spec = hound::WavSpec {
 					channels: 2,
 					sample_rate: rate,
 					bits_per_sample: 16,
 					sample_format: hound::SampleFormat::Int,
 				};
-				let writer = hound::WavWriter::create(&path, spec)
+				let writer = hound::WavWriter::new(BufWriter::new(file), spec)
 					.map_err(|e| CoreError::Output(e.to_string()))?;
 				Ok(Recorder {
 					kind: Kind::Wav {
@@ -376,7 +388,6 @@ impl Recorder {
 				})
 			}
 			RecordFormat::Mp3 => {
-				let path = make("mp3");
 				let mut b = mp3lame_encoder::Builder::new()
 					.ok_or_else(|| CoreError::Output("lame init failed".into()))?;
 				b.set_num_channels(2)
@@ -391,10 +402,11 @@ impl Recorder {
 						.map_err(|e| CoreError::Output(e.to_string()))?;
 				}
 				let enc = b.build().map_err(|e| CoreError::Output(e.to_string()))?;
+				let (path, file) = make("mp3")?;
 				Ok(Recorder {
 					kind: Kind::Mp3 {
 						enc,
-						file: BufWriter::new(File::create(&path)?),
+						file: BufWriter::new(file),
 						out: Vec::new(),
 					},
 					path,
@@ -403,9 +415,10 @@ impl Recorder {
 				})
 			}
 			RecordFormat::Flac => {
-				let path = make("flac");
+				let (path, file) = make("flac")?;
 				Ok(Recorder {
 					kind: Kind::Flac {
+						first: Some(file),
 						pcm: Vec::with_capacity(flac_part_samples(rate)),
 						rate,
 						base: path.clone(),
@@ -501,9 +514,10 @@ impl Recorder {
 				if *written + stereo.len() as u64 > WAV_PART_SAMPLES
 					&& let Some(full) = w.take()
 				{
-					let next = hound::WavWriter::create(part_path(base, *part + 1), full.spec());
+					let spec = full.spec();
 					full.finalize().map_err(out)?;
-					*w = Some(next.map_err(out)?);
+					let (_, file) = new_recording(part_path(base, *part + 1))?;
+					*w = Some(hound::WavWriter::new(BufWriter::new(file), spec).map_err(out)?);
 					*part += 1;
 					*written = 0;
 				}
@@ -526,7 +540,7 @@ impl Recorder {
 				file.write_all(out)?;
 				Ok(())
 			}
-			Kind::Flac { pcm, rate, base, part, writing } => {
+			Kind::Flac { first, pcm, rate, base, part, writing } => {
 				pcm.extend(to_i16(stereo));
 				if pcm.len() >= flac_part_samples(*rate) {
 					// A part still encoding after 15 min: wait for it.
@@ -534,8 +548,8 @@ impl Recorder {
 						join_part(prev)?;
 					}
 					let done = std::mem::replace(pcm, Vec::with_capacity(flac_part_samples(*rate)));
-					let (path, rate) = (part_path(base, *part), *rate);
-					*writing = Some(std::thread::spawn(move || write_flac(&path, &done, rate)));
+					let (file, rate) = (flac_file(first, base, *part)?, *rate);
+					*writing = Some(std::thread::spawn(move || write_flac(file, &done, rate)));
 					*part += 1;
 				}
 				Ok(())
@@ -559,12 +573,12 @@ impl Recorder {
 				file.write_all(out)?;
 				file.flush()?;
 			}
-			Kind::Flac { pcm, rate, base, part, writing } => {
+			Kind::Flac { first, pcm, rate, base, part, writing } => {
 				if let Some(prev) = writing.take() {
 					join_part(prev)?;
 				}
 				if !pcm.is_empty() {
-					write_flac_part(base, *part, pcm, *rate)?;
+					write_flac(flac_file(first, base, *part)?, pcm, *rate)?;
 				}
 			}
 		}
@@ -587,11 +601,14 @@ fn join_part(handle: std::thread::JoinHandle<Result<()>>) -> Result<()> {
 		.unwrap_or_else(|_| Err(CoreError::Output("flac part failed".into())))
 }
 
-fn write_flac_part(base: &Path, part: u32, pcm: &[i16], rate: u32) -> Result<()> {
-	write_flac(&part_path(base, part), pcm, rate)
+fn flac_file(first: &mut Option<File>, base: &Path, part: u32) -> Result<File> {
+	match first.take() {
+		Some(file) => Ok(file),
+		None => Ok(new_recording(part_path(base, part))?.1),
+	}
 }
 
-fn write_flac(path: &Path, pcm: &[i16], rate: u32) -> Result<()> {
+fn write_flac(mut file: File, pcm: &[i16], rate: u32) -> Result<()> {
 	use flacenc::component::BitRepr;
 	use flacenc::error::Verify;
 	const BLOCK_SIZE: usize = 4096;
@@ -608,7 +625,7 @@ fn write_flac(path: &Path, pcm: &[i16], rate: u32) -> Result<()> {
 	stream
 		.write(&mut sink)
 		.map_err(|e| CoreError::Output(e.to_string()))?;
-	std::fs::write(path, sink.as_slice())?;
+	file.write_all(sink.as_slice())?;
 	Ok(())
 }
 
@@ -741,9 +758,27 @@ mod tests {
 	#[test]
 	fn two_recordings_in_one_second_keep_both_files() {
 		let d = tempfile::tempdir().unwrap();
-		let start = || Recorder::start_stem(d.path(), "Same", &settings(RecordFormat::Wav), 8000, "mp3").unwrap();
-		let (a, b) = (start(), start());
-		assert_ne!(a.path(), b.path());
+		for format in [RecordFormat::Wav, RecordFormat::Flac, RecordFormat::Mp3, RecordFormat::Original] {
+			let config = settings(format);
+			let start = || Recorder::start_stem(d.path(), "Same", &config, 44100, "aac").unwrap();
+			let (a, b) = (start(), start());
+			assert_ne!(a.path(), b.path());
+		}
+	}
+
+	#[test]
+	fn wav_rollover_keeps_an_existing_part() {
+		let d = tempfile::tempdir().unwrap();
+		let mut r = Recorder::start_stem(d.path(), "Radio", &settings(RecordFormat::Wav), 8000, "mp3").unwrap();
+		let existing = part_path(r.path(), 2);
+		std::fs::write(&existing, b"keep").unwrap();
+		if let Kind::Wav { written, .. } = &mut r.kind {
+			*written = WAV_PART_SAMPLES;
+		}
+		r.write_pcm(&[0.25; 100]).unwrap();
+		r.stop().unwrap();
+		assert_eq!(std::fs::read(existing).unwrap(), b"keep");
+		assert_eq!(hound::WavReader::open(d.path().join("Radio part2 2.wav")).unwrap().duration(), 50);
 	}
 
 	#[test]

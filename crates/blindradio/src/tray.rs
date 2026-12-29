@@ -287,7 +287,7 @@ fn linux_icon_pixmap() -> Option<Vec<ksni::Icon>> {
 		return None;
 	}
 	let mut data = Vec::with_capacity(buf.len());
-	for pixel in buf.chunks_exact(4) {
+	for pixel in buf.as_chunks::<4>().0 {
 		// RGBA to ARGB, the StatusNotifierItem pixmap order.
 		data.extend_from_slice(&[pixel[3], pixel[0], pixel[1], pixel[2]]);
 	}

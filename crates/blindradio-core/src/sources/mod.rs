@@ -564,7 +564,7 @@ impl Sources {
 	}
 
 	pub fn roots() -> Vec<Node> {
-		[("dir", "Directories"), ("net", "Networks")]
+		[("dir", "Directories"), ("net", "Networks"), (receivers::ROOT, "Radio Receivers")]
 			.map(|(id, name)| Node::Folder {
 				id: id.into(),
 				name: name.into(),
@@ -572,14 +572,19 @@ impl Sources {
 			.into()
 	}
 
-	/// Turns folders off by browse id, such as `tunein` or `net/bbc`. Off means gone from Browse
-	/// and Search. Saved stations keep playing.
+	/// Browse shortcuts follow the same source settings as their directory entries.
+	pub fn enabled_roots(&self) -> Vec<Node> {
+		self.enabled(Self::roots())
+	}
+
 	/// Where downloaded directory files are kept between runs, such as Polska's playlist.
 	pub fn set_cache_dir(&self, dir: std::path::PathBuf) {
 		self.rstreams.set_dir(dir.clone());
 		self.moondust.set_dir(dir);
 	}
 
+	/// Turns folders off by browse id, such as `tunein` or `net/bbc`. Off means gone from Browse
+	/// and Search. Saved stations keep playing.
 	pub fn set_disabled(&self, ids: BTreeSet<String>) {
 		if let Ok(mut disabled) = self.disabled.write() {
 			*disabled = ids;

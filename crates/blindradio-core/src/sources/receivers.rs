@@ -369,8 +369,9 @@ impl Receivers {
 		}
 		let get = |i: usize| get_bytes_within(client, &self.lists[i], Duration::from_secs(20));
 		let (a, b, c, d, e) = tokio::join!(get(0), get(1), get(2), get(3), get(4));
-		let all = [&a, &b, &c, &d, &e].iter().all(|r| r.is_ok());
-		if a.is_err() && b.is_err() && c.is_err() {
+		let replies = [&a, &b, &c, &d, &e];
+		let all = replies.iter().all(|r| r.is_ok());
+		if replies.iter().all(|r| r.is_err()) {
 			return Err(a.err().unwrap_or_else(|| CoreError::Http("Unreachable".into())));
 		}
 		let rows = tokio::task::spawn_blocking(move || {

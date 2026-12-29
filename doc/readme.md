@@ -91,7 +91,7 @@ BlacknWhita. Numbers are not spelled out: radio 1 does not find Radio One.
 
 ## Browsing
 
-Ctrl+G opens Browse: Directories, Networks, Collections and Custom Stations. Directories
+Ctrl+G opens Browse with Directories, Networks, Radio Receivers, Collections and Custom Stations. Directories
 holds the BlindRadio Directory, Radio Browser, TuneIn, iHeartRadio, Icecast, SHOUTcast,
 Internet-Radio, IPRD, Recommended Radio Streams,
 Radio.net, Live365, Moondust, Online Radio Box, the Locus Sonus Soundmap and Radio Receivers.
@@ -190,7 +190,8 @@ own order. Internet-Radio, TuneIn, iHeartRadio and Networks have no ordering.
 
 ## Radio receivers
 
-Browse, Directories, Radio Receivers lists radios that people have connected to the web:
+Press Ctrl+G and choose Radio Receivers. You can also reach it under Directories.
+Choose what you want to hear, then a country and a receiver.
 
 - FM Radio: FM broadcast stations.
 - AM and Shortwave: long wave, medium wave and shortwave, up to 30 MHz.
@@ -648,7 +649,8 @@ recognized, which can be well after it began. A blank title marks nothing, so th
 stays with the title before it.
 
 If a recording cannot be written, for example because the disk is full, BlindRadio says so
-once. A WAV recording longer than about 6 hours continues in a second file, with part2 in its name.
+once. When a recording, a saved buffer or a later part would reuse an existing name,
+BlindRadio adds a number to keep both files. A WAV recording longer than about 6 hours continues in a second file, with part2 in its name.
 
 Original stream format keeps the compressed MPEG audio or ADTS AAC bytes.
 The file is named for the stream's real format — .mp3,

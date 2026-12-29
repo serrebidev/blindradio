@@ -7,6 +7,10 @@ taken from this file by the release workflow.
 
 ## 0.3.42
 
+- Saved buffers, simultaneous FLAC recordings and later parts of long recordings keep separate files when names collide.
+- Radio Receivers still lists stations from Airspy and rx-tx.info if the other directories are unavailable.
+- If BlindRadio cannot back up an unreadable settings or library file, it keeps the previous backup.
+- Press Ctrl+G to find Radio Receivers on the first level of Browse. It is still in Directories too.
 - Many more radio receivers you can tune yourself. Browse, Directories, Radio Receivers now has four folders by what you want to hear: FM Radio, AM and Shortwave, Digital Radio (DAB), and Aircraft, Marine and Two-Way (VHF and UHF). Each is sorted by country. BlindRadio asks OpenWebRX receivers and SpyServers whether they can be used for that before it lists them.
 - SpyServers play FM, in stereo where the signal is strong enough. Paste an `sdr://` address into Open URL or Add Custom Station to use one that is not listed.
 - OpenWebRX receivers: Tune Receiver has a Band list, so you can go to the FM, shortwave or another band its owner set up. This moves everyone on the same radio, and the list says how many others are listening. FM can play in stereo and shows the station's name and radio text. Digital radio has a Program list.
