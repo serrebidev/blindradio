@@ -293,6 +293,33 @@ impl ChannelMode {
 	pub const ALL: [ChannelMode; 4] = [ChannelMode::Stereo, ChannelMode::Mono, ChannelMode::Left, ChannelMode::Right];
 }
 
+/// What happens when the sleep timer ends.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SleepAction {
+	#[default]
+	Stop,
+	Close,
+	Sleep,
+	Hibernate,
+	ShutDown,
+}
+
+impl SleepAction {
+	/// What this system offers: only the Windows app controls the PC's power.
+	pub const OFFERED: &[SleepAction] = if cfg!(windows) {
+		&[
+			SleepAction::Stop,
+			SleepAction::Close,
+			SleepAction::Sleep,
+			SleepAction::Hibernate,
+			SleepAction::ShutDown,
+		]
+	} else {
+		&[SleepAction::Stop, SleepAction::Close]
+	};
+}
+
 /// Per-station overrides; a None field inherits the global setting.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -359,6 +386,7 @@ pub struct Settings {
 	pub keep_pitch: bool,
 	pub eq: EqSettings,
 	pub channels: ChannelMode,
+	pub sleep_action: SleepAction,
 	/// Action id to chord text; empty means defaults.
 	pub hotkeys: BTreeMap<String, String>,
 	/// In-app shortcut overrides, KeyAction id to chord text; a
@@ -423,6 +451,7 @@ impl Default for Settings {
 			keep_pitch: true,
 			eq: EqSettings::default(),
 			channels: ChannelMode::Stereo,
+			sleep_action: SleepAction::Stop,
 			hotkeys: BTreeMap::new(),
 			keys: BTreeMap::new(),
 			last_station: None,
@@ -501,6 +530,10 @@ impl Settings {
 			p.treble = 0;
 		}
 		s.buffers = s.buffers.clamped();
+		// A settings file brought over from Windows.
+		if !SleepAction::OFFERED.contains(&s.sleep_action) {
+			s.sleep_action = SleepAction::Stop;
+		}
 		if !(MIN_SPEED..=MAX_SPEED).contains(&s.speed) {
 			s.speed = 1.0;
 		}
@@ -681,6 +714,19 @@ mod tests {
 		assert_eq!(s.last_station, None);
 		assert_eq!(s.main_list, None);
 		assert_eq!(s.last_update_check, None);
+	}
+
+	#[test]
+	fn sleep_action_loads_only_where_offered() {
+		let d = tempfile::tempdir().unwrap();
+		let load = |json: &str| {
+			std::fs::write(d.path().join("settings.json"), json).unwrap();
+			Settings::load(d.path()).sleep_action
+		};
+		assert_eq!(load("{}"), SleepAction::Stop, "as before the setting existed");
+		assert_eq!(load(r#"{"sleep_action":"close"}"#), SleepAction::Close);
+		let shut_down = if cfg!(windows) { SleepAction::ShutDown } else { SleepAction::Stop };
+		assert_eq!(load(r#"{"sleep_action":"shut-down"}"#), shut_down);
 	}
 
 	#[test]

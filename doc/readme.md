@@ -675,6 +675,16 @@ within five minutes of the alarm time, it still plays.
 Ctrl+1 to Ctrl+6 sleep after 15, 30, 45, 60, 90 or 120 minutes; Ctrl+0 turns it off. When it is
 due, playback stops.
 
+It can do more: Settings, Playback, When the Sleep Timer Ends offers Stop Playback, Close BlindRadio,
+Put the PC to Sleep, Hibernate the PC and Turn Off the PC. The three PC choices are on Windows only.
+Setting the timer then also says what it will do. When it is due, playback stops and you hear what
+comes next, 15 seconds before it happens; Ctrl+0 cancels. This happens even if you stopped the radio
+yourself before then, so turn the timer off if you no longer want it.
+
+While a background or scheduled recording runs, the timer only stops playback, so the recording is
+not cut off. Turning off the PC does not force other programs to close: one with unsaved work can
+hold it up. Hibernate works only where Windows has it turned on; if Windows refuses, BlindRadio says so.
+
 On Windows, BlindRadio asks the system to stay awake while playing or recording, including
 background recording. The screen can still turn off and Windows can still lock. Pausing or
 stopping both playback and recording restores normal automatic sleep, as does quitting.

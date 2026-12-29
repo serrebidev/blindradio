@@ -41,6 +41,25 @@ pub fn removed_from_favorites() -> String {
 pub fn sleep_stopping() -> String {
 	patois::t("Sleep timer: stopping")
 }
+/// `cancel` is the Sleep Timer Off key, empty when it has none.
+pub fn sleep_warning(action: &str, seconds: u64, cancel: &str) -> String {
+	let text = patois::t("Sleep timer, in {seconds} seconds: {action}")
+		.replace("{seconds}", &seconds.to_string())
+		.replace("{action}", action);
+	if cancel.is_empty() {
+		text
+	} else {
+		format!("{text}. {}", patois::t("{key} cancels").replace("{key}", cancel))
+	}
+}
+pub fn sleep_recording() -> String {
+	patois::t("Sleep timer: still recording, BlindRadio stays open")
+}
+/// Prefix: `Sleep timer failed: <reason>`.
+#[cfg(windows)]
+pub fn sleep_failed() -> String {
+	patois::t("Sleep timer failed: ")
+}
 #[cfg(windows)]
 pub fn power_reason() -> String {
 	patois::t("Playing or recording radio")
@@ -1449,6 +1468,19 @@ pub fn channel_mode(mode: blindradio_core::settings::ChannelMode) -> String {
 		ChannelMode::Mono => patois::t("Mono"),
 		ChannelMode::Left => patois::t("Left Channel Only"),
 		ChannelMode::Right => patois::t("Right Channel Only"),
+	}
+}
+pub fn sleep_action_label() -> String {
+	patois::t("When the Sleep Timer &Ends")
+}
+pub fn sleep_action(action: blindradio_core::settings::SleepAction) -> String {
+	use blindradio_core::settings::SleepAction;
+	match action {
+		SleepAction::Stop => patois::t("Stop Playback"),
+		SleepAction::Close => patois::t("Close BlindRadio"),
+		SleepAction::Sleep => patois::t("Put the PC to Sleep"),
+		SleepAction::Hibernate => patois::t("Hibernate the PC"),
+		SleepAction::ShutDown => patois::t("Turn Off the PC"),
 	}
 }
 pub fn st_metadata_offset() -> String {

@@ -130,6 +130,8 @@ Expected speech is quoted. Numbered steps are one pass; note the step number wit
 
 60. Each says the timer text; Off says it is off. Stopping and starting stations does not reset
     it. When it is due and playing: `Sleep timer: stopping`. Stopped: silence.
+    With another choice in Settings, Playback, When the Sleep Timer Ends: setting it adds the
+    choice; when due, `Sleep timer, in 15 seconds: <choice>. Ctrl+0 cancels`, then it happens.
 
 ## Equalizer (Ctrl+E)
 

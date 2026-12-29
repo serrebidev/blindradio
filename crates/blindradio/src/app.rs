@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use blindradio_core::history::SessionHistory;
 use blindradio_core::library::{Collection, Folder, FolderTarget, Home, Library, StationDest};
 use blindradio_core::output::{DeviceEvent, MixerCmd, Output, output_devices};
-use blindradio_core::settings::{ChannelMode, EqSettings, MAX_SPEED, MIN_SPEED, Settings};
+use blindradio_core::settings::{ChannelMode, EqSettings, MAX_SPEED, MIN_SPEED, Settings, SleepAction};
 use blindradio_core::sleep::SleepTimer;
 use blindradio_core::sources::{Endpoints, Filters, Sources};
 use blindradio_core::station::Station;
@@ -51,6 +51,8 @@ const DEVICE_POLL: Duration = Duration::from_secs(2);
 const LINE_REST: Duration = Duration::from_millis(300);
 /// Keys rest this long before a volume change is written to disk.
 const SETTINGS_REST: Duration = Duration::from_secs(1);
+/// Between the sleep timer's warning and closing the app or the PC: time to hear it and cancel.
+const SLEEP_WARNING: Duration = Duration::from_secs(15);
 /// The daily check waits until the window and the first station are settled.
 const UPDATE_DELAY: Duration = Duration::from_secs(10);
 /// The SerrebiRadio list is asked about this often; it downloads only when it changed.
@@ -377,6 +379,8 @@ pub struct App {
 	pub tuner: Tuner<LiveFactory, SharedOutput>,
 	output: Rc<RefCell<Output>>,
 	pub sleep: SleepTimer,
+	/// The sleep timer ended and gave its warning: when it acts.
+	sleep_acts: Option<Instant>,
 	#[cfg(windows)]
 	awake: crate::power::Awake,
 	pub history: SessionHistory,
@@ -540,6 +544,7 @@ impl App {
 			settings,
 			library,
 			sleep: SleepTimer::default(),
+			sleep_acts: None,
 			#[cfg(windows)]
 			awake: crate::power::Awake::default(),
 			history: SessionHistory::default(),
@@ -860,11 +865,16 @@ impl App {
 				None => self.say(&format!("{}{}", s::no_favorite(), i + 1)),
 			},
 			Action::Sleep(minutes) => {
-				let text = self.sleep.set(minutes, Instant::now());
+				let mut text = self.sleep.set(minutes, Instant::now());
+				self.sleep_acts = None;
+				if self.settings.sleep_action != SleepAction::Stop {
+					text = format!("{text}: {}", s::sleep_action(self.settings.sleep_action));
+				}
 				self.say(&text);
 			}
 			Action::SleepOff => {
 				let text = self.sleep.cancel();
+				self.sleep_acts = None;
 				self.say(&text);
 			}
 			Action::SetDevice(device) => {
@@ -1010,10 +1020,11 @@ impl App {
 		{
 			self.toggle_window_to(true);
 		}
-		// Already stopped: the timer ends without a word.
-		if self.sleep.due(now) && self.tuner.playing().is_some() {
-			self.stop(false);
-			self.say(&s::sleep_stopping());
+		if self.sleep.due(now) {
+			self.sleep_ended(now);
+		}
+		if self.sleep_acts.take_if(|at| now >= *at).is_some() {
+			self.sleep_act();
 		}
 		if now.duration_since(self.last_sched_poll) >= Duration::from_secs(1) {
 			self.last_sched_poll = now;
@@ -1071,6 +1082,74 @@ impl App {
 		self.flush_line(now);
 		self.refresh_status_line(now);
 		self.refresh();
+	}
+
+	fn sleep_ended(&mut self, now: Instant) {
+		let playing = self.tuner.playing().is_some();
+		if playing {
+			self.stop(false);
+		}
+		let action = self.settings.sleep_action;
+		if action == SleepAction::Stop {
+			// Already stopped: the timer ends without a word.
+			if playing {
+				self.say(&s::sleep_stopping());
+			}
+		} else if self.tuner.is_recording() {
+			self.say_announced(&s::sleep_recording());
+		} else {
+			self.sleep_acts = Some(now + SLEEP_WARNING);
+			let cancel = crate::keys::menu_chord(&self.settings, &Action::SleepOff);
+			self.say_announced(&s::sleep_warning(
+				&s::sleep_action(action),
+				SLEEP_WARNING.as_secs(),
+				&cancel,
+			));
+		}
+	}
+
+	/// After the warning. A recording that began since then is kept, as in `sleep_ended`.
+	fn sleep_act(&mut self) {
+		if self.tuner.is_recording() {
+			return self.say_announced(&s::sleep_recording());
+		}
+		match self.settings.sleep_action {
+			SleepAction::Stop => {}
+			SleepAction::Close => self.quit_now(),
+			#[cfg(windows)]
+			action @ (SleepAction::Sleep | SleepAction::Hibernate) => {
+				// Off the UI thread: the call returns only once the PC wakes.
+				self.bridge.spawn(
+					WindowToken::new(),
+					async move {
+						tokio::task::spawn_blocking(move || {
+							crate::power::suspend(action == SleepAction::Hibernate)
+						})
+						.await
+						.unwrap_or_else(|e| Err(e.to_string()))
+					},
+					|app: &mut App, done| {
+						if let Err(e) = done {
+							app.say_announced(&format!("{}{e}", s::sleep_failed()));
+						}
+					},
+				);
+			}
+			#[cfg(windows)]
+			SleepAction::ShutDown => match crate::power::shut_down() {
+				// Gone before Windows asks: closing to the tray would refuse the shutdown.
+				Ok(()) => self.quit_now(),
+				Err(e) => self.say_announced(&format!("{}{e}", s::sleep_failed())),
+			},
+			#[cfg(not(windows))]
+			SleepAction::Sleep | SleepAction::Hibernate | SleepAction::ShutDown => {}
+		}
+	}
+
+	/// Quits with nobody there to answer: an open dialog would hold up `Action::Exit`.
+	fn quit_now(&mut self) {
+		self.prepare_exit();
+		std::process::exit(0);
 	}
 
 	/// The menu bar is built from the settings: device events and a switch rebuild it.

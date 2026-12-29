@@ -69,6 +69,18 @@ msgstr ""
 msgid "Sleep timer: stopping"
 msgstr ""
 
+msgid "Sleep timer, in {seconds} seconds: {action}"
+msgstr ""
+
+msgid "{key} cancels"
+msgstr ""
+
+msgid "Sleep timer: still recording, BlindRadio stays open"
+msgstr ""
+
+msgid "Sleep timer failed: "
+msgstr ""
+
 msgid "Playing or recording radio"
 msgstr ""
 
@@ -1328,6 +1340,24 @@ msgid "Left Channel Only"
 msgstr ""
 
 msgid "Right Channel Only"
+msgstr ""
+
+msgid "When the Sleep Timer &Ends"
+msgstr ""
+
+msgid "Stop Playback"
+msgstr ""
+
+msgid "Close BlindRadio"
+msgstr ""
+
+msgid "Put the PC to Sleep"
+msgstr ""
+
+msgid "Hibernate the PC"
+msgstr ""
+
+msgid "Turn Off the PC"
 msgstr ""
 
 msgid "Metadata offset, seconds (blank = Default; positive = early, negative = late)"

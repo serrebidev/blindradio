@@ -1,18 +1,26 @@
 //! Keep idle sleep from interrupting playback or recording, without keeping the screen on.
+//! Also what the sleep timer can do to the PC: sleep, hibernate, turn off.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use windows::Win32::Foundation::HANDLE;
+use windows::Win32::Security::{
+	AdjustTokenPrivileges, LookupPrivilegeValueW, SE_PRIVILEGE_ENABLED, SE_SHUTDOWN_NAME,
+	TOKEN_ADJUST_PRIVILEGES, TOKEN_PRIVILEGES,
+};
 use windows::Win32::System::Power::{
 	DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS, HPOWERNOTIFY, PowerCreateRequest,
 	PowerRegisterSuspendResumeNotification, PowerRequestExecutionRequired,
 	PowerRequestSystemRequired, PowerSetRequest, PowerUnregisterSuspendResumeNotification,
+	SetSuspendState,
 };
+use windows::Win32::System::Shutdown::{EWX_POWEROFF, ExitWindowsEx, SHTDN_REASON_FLAG_PLANNED};
 use windows::Win32::System::Threading::{
-	POWER_REQUEST_CONTEXT_SIMPLE_STRING, REASON_CONTEXT, REASON_CONTEXT_0,
+	GetCurrentProcess, OpenProcessToken, POWER_REQUEST_CONTEXT_SIMPLE_STRING, REASON_CONTEXT,
+	REASON_CONTEXT_0,
 };
 use windows::Win32::UI::WindowsAndMessaging::{DEVICE_NOTIFY_CALLBACK, PBT_APMRESUMESUSPEND};
-use windows::core::{Owned, PWSTR};
+use windows::core::{Owned, PCWSTR, PWSTR};
 
 static RESUME_GENERATION: AtomicU64 = AtomicU64::new(0);
 
@@ -26,6 +34,38 @@ unsafe extern "system" fn resumed(
 		RESUME_GENERATION.fetch_add(1, Ordering::Relaxed);
 	}
 	0
+}
+
+/// Every user holds the shutdown privilege, but Windows leaves it off until a program asks.
+fn allow_power_off() -> windows::core::Result<()> {
+	let mut token = HANDLE::default();
+	let mut wanted = TOKEN_PRIVILEGES {
+		PrivilegeCount: 1,
+		..Default::default()
+	};
+	wanted.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+	unsafe {
+		OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES, &mut token)?;
+		let token = Owned::new(token);
+		LookupPrivilegeValueW(PCWSTR::null(), SE_SHUTDOWN_NAME, &mut wanted.Privileges[0].Luid)?;
+		AdjustTokenPrivileges(*token, false, Some(&wanted), 0, None, None)
+	}
+}
+
+/// Sleeps or hibernates the PC; returns once it wakes, or at once with why it could not.
+pub fn suspend(hibernate: bool) -> Result<(), String> {
+	allow_power_off().map_err(|e| e.to_string())?;
+	if unsafe { SetSuspendState(hibernate.into(), 0, 0) } == 0 {
+		return Err(std::io::Error::last_os_error().to_string());
+	}
+	Ok(())
+}
+
+/// Starts turning the PC off. Not forced: a program with unsaved work can still hold it up.
+pub fn shut_down() -> Result<(), String> {
+	allow_power_off()
+		.and_then(|()| unsafe { ExitWindowsEx(EWX_POWEROFF, SHTDN_REASON_FLAG_PLANNED) })
+		.map_err(|e| e.to_string())
 }
 
 #[derive(Default)]
@@ -127,6 +167,11 @@ mod tests {
 				);
 			}
 		}
+	}
+
+	#[test]
+	fn the_shutdown_privilege_can_be_turned_on() {
+		allow_power_off().unwrap();
 	}
 
 	#[test]

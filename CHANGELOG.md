@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.41
+
+- The sleep timer can do more than stop playback. Settings, Playback, When the Sleep Timer Ends offers Stop Playback, Close BlindRadio, Put the PC to Sleep, Hibernate the PC and Turn Off the PC. The three PC choices are on Windows only. Except for Stop Playback, you hear a warning 15 seconds before, and Ctrl+0 cancels. While a background recording runs, only playback stops.
+
 ## 0.3.40
 
 - Stations that open with an ad keep playing after it. On some, such as Shine 128 from Olivet, the sound stopped when the ad ended.

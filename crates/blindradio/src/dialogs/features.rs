@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use blindradio_core::scrobble;
-use blindradio_core::settings::{BufferSettings, ChannelMode, RecordFormat, RecognitionProvider};
+use blindradio_core::settings::{BufferSettings, ChannelMode, RecordFormat, RecognitionProvider, SleepAction};
 use blindradio_core::sources::{Node, Sources, networks};
 use wx_utils::add_ok_cancel_footer;
 use wxdragon::prelude::*;
@@ -390,6 +390,14 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		&channel_items.each_ref().map(String::as_str),
 		ChannelMode::ALL.iter().position(|&m| m == current.channels).unwrap_or(0),
 	);
+	let sleep_items: Vec<String> = SleepAction::OFFERED.iter().map(|&a| s::sleep_action(a)).collect();
+	let sleep_action = choice(
+		&panel,
+		&sizer,
+		&s::sleep_action_label(),
+		&sleep_items.iter().map(String::as_str).collect::<Vec<_>>(),
+		SleepAction::OFFERED.iter().position(|&a| a == current.sleep_action).unwrap_or(0),
+	);
 	let buffer_start = slider_field(
 		&panel,
 		&sizer,
@@ -645,6 +653,10 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			st.channels = channels
 				.get_selection()
 				.and_then(|i| ChannelMode::ALL.get(i as usize).copied())
+				.unwrap_or_default();
+			st.sleep_action = sleep_action
+				.get_selection()
+				.and_then(|i| SleepAction::OFFERED.get(i as usize).copied())
 				.unwrap_or_default();
 			st.close_to_tray = tray.get_value();
 			st.maximize_on_start = max_start.get_value();
