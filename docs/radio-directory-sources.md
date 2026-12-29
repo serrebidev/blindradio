@@ -357,3 +357,20 @@ SomaFM serves `<id>-256-mp3` for some channels and `<id>-128-aac` for all, thoug
 list names neither. EMF's (K-LOVE, Air1) `stream_for/<id>/radiodns/` is AAC-LC 128k,
 `web/aac` is HE-AAC 64k. Radio France: `<id>-hifi.aac` is 192k, some local stations have
 only `-midfi.mp3`.
+
+## Radio receivers (compared 2026-12-29)
+
+`sources/receivers.rs` joins five lists. Folders go by what can be heard, then by country.
+
+- FM-DX: `servers.fmdx.org/api/`, 518 online. All have FM.
+- KiwiSDR: `cdn.aethersdr.com/kiwi.json`, up to 30 MHz. Only those with `ext_api` slots.
+- OpenWebRX: the list inside `receiverbook.de/map`. 408 of 416 answered `status.json`, which names
+  their bands: 149 have FM, 72 name DAB.
+- rx-tx.info: `map-sdr-points`, one HTML page. Gives countries, bands, and OpenWebRX receivers that
+  Receiverbook lacks.
+- SpyServer: `airspy.com/directory/status.json`. Of 204 that reach FM about 30 answered, so each is
+  asked before it is listed.
+
+Left out: WebSDR (its list forbids reuse without permission), UberSDR, PhantomSDR+ and NovaSDR (no
+FM; shortwave is covered), VibeServer (11 servers, most from one owner), rtl_tcp (no public list).
+No TV: picture and sound are digital, wider than these receivers take in, and none has a decoder.

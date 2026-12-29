@@ -31,10 +31,10 @@ pub fn clean_url(url: &str) -> String {
 		.to_string()
 }
 
-/// Only a stream an HTTP client can open will play.
+/// Only what an HTTP client can open will play, and a SpyServer (`sdr://`).
 pub fn is_stream_url(url: &str) -> bool {
 	let url = clean_url(url).to_ascii_lowercase();
-	url.starts_with("http://") || url.starts_with("https://")
+	["http://", "https://", "sdr://"].iter().any(|scheme| url.starts_with(scheme))
 }
 
 /// The Name Automatically button, under the URL: fills the name field with what the station calls
@@ -382,6 +382,7 @@ mod tests {
 	fn custom_url_validation() {
 		assert!(is_stream_url("http://example.com/a"));
 		assert!(is_stream_url("  HTTPS://example.com/a  "));
+		assert!(is_stream_url("sdr://example.com:5555"));
 		assert!(!is_stream_url("example.com/a"));
 		assert!(!is_stream_url("ftp://example.com/a"));
 		assert!(!is_stream_url(""));

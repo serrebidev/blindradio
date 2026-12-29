@@ -53,6 +53,7 @@ mod played;
 pub mod radio_browser;
 pub mod radionet;
 mod receivers;
+pub(crate) use receivers::plain;
 mod relevance;
 pub mod rstreams;
 pub mod shoutcast;
@@ -315,10 +316,12 @@ pub struct Endpoints {
 	pub radionet: String,
 	pub live365: String,
 	pub locus: String,
-	/// Radios shared on the web: FM-DX, KiwiSDR and OpenWebRX lists.
+	/// Radios shared on the web: FM-DX, KiwiSDR, OpenWebRX and SpyServer lists.
 	pub fmdx: String,
 	pub kiwi: String,
 	pub receiverbook: String,
+	pub rx_tx: String,
+	pub airspy: String,
 	pub orb: String,
 	pub directory: String,
 	pub moondust: String,
@@ -352,6 +355,8 @@ impl Default for Endpoints {
 			fmdx: "https://servers.fmdx.org/api/".into(),
 			kiwi: "https://cdn.aethersdr.com/kiwi.json".into(),
 			receiverbook: "https://www.receiverbook.de/map".into(),
+			rx_tx: "https://rx-tx.info/map-sdr-points".into(),
+			airspy: "https://airspy.com/directory/status.json".into(),
 			orb: "https://onlineradiobox.com".into(),
 			directory: "https://git.serrebiradio.com/api/v1/repos/serrebi/BlindRadio-directory".into(),
 			moondust: "https://raw.githubusercontent.com/12moon-open/moondust/main".into(),
@@ -542,7 +547,13 @@ impl Sources {
 			radionet: radionet::RadioNet::new(endpoints.radionet),
 			live365: live365::Live365::new(endpoints.live365),
 			locus: locus::Locus::new(endpoints.locus),
-			receivers: receivers::Receivers::new(endpoints.fmdx, endpoints.kiwi, endpoints.receiverbook),
+			receivers: receivers::Receivers::new([
+				endpoints.fmdx,
+				endpoints.kiwi,
+				endpoints.receiverbook,
+				endpoints.rx_tx,
+				endpoints.airspy,
+			]),
 			directory: directory::Directory::new(endpoints.directory),
 			moondust: moondust::Moondust::new(endpoints.moondust, endpoints.moondust_archive),
 			rstreams: rstreams::Rstreams::new(endpoints.rstreams),

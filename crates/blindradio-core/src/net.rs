@@ -234,6 +234,9 @@ fn open_at<'a>(
 		}) {
 			return Err(not_a_stream());
 		}
+		if let Some(page) = crate::receiver::spy_server(&url) {
+			return Ok(Opened::Receiver(Box::new(page)));
+		}
 		if crate::live::is_page(&url) {
 			if public_only {
 				return Err(not_a_stream());
@@ -438,6 +441,9 @@ fn name_at<'a>(
 	Box::pin(async move {
 		if depth >= MAX_DEPTH {
 			return Err(not_a_stream());
+		}
+		if let Some(page) = crate::receiver::spy_server(&url) {
+			return Ok(page.name(client).await);
 		}
 		if crate::live::is_page(&url) {
 			return Ok(crate::live::lookup(client, &url).await?.name);

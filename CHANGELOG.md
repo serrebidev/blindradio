@@ -5,6 +5,15 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.42
+
+- Many more radio receivers you can tune yourself. Browse, Directories, Radio Receivers now has four folders by what you want to hear: FM Radio, AM and Shortwave, Digital Radio (DAB), and Aircraft, Marine and Two-Way (VHF and UHF). Each is sorted by country. BlindRadio asks OpenWebRX receivers and SpyServers whether they can be used for that before it lists them.
+- SpyServers play FM, in stereo where the signal is strong enough. Paste an `sdr://` address into Open URL or Add Custom Station to use one that is not listed.
+- OpenWebRX receivers: Tune Receiver has a Band list, so you can go to the FM, shortwave or another band its owner set up. This moves everyone on the same radio, and the list says how many others are listening. FM can play in stereo and shows the station's name and radio text. Digital radio has a Program list.
+- Seek Up and Seek Down in Tune Receiver find the next FM station.
+- FM-DX receivers: filter width, antenna and the tuner's own filters, where the owner lets listeners change them. Details also say the station code, how far away the transmitter is, and whether the sound is stereo.
+- Tune Receiver is shorter: filter width, squelch, antenna, decoder and mono are behind More Controls.
+
 ## 0.3.41
 
 - The sleep timer can do more than stop playback. Settings, Playback, When the Sleep Timer Ends offers Stop Playback, Close BlindRadio, Put the PC to Sleep, Hibernate the PC and Turn Off the PC. The three PC choices are on Windows only. Except for Stop Playback, you hear a warning 15 seconds before, and Ctrl+0 cancels. While a background recording runs, only playback stops.

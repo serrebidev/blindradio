@@ -44,6 +44,8 @@ fn sources(mut routes: Vec<Route>) -> (TestServer, Arc<Sources>) {
 		fmdx: format!("{}/fmdx", s.base),
 		kiwi: format!("{}/kiwi", s.base),
 		receiverbook: format!("{}/receiverbook", s.base),
+		rx_tx: format!("{}/rx_tx", s.base),
+		airspy: format!("{}/airspy", s.base),
 		orb: s.base.clone(),
 		directory: s.base.clone(),
 		recommended: s.base.clone(),

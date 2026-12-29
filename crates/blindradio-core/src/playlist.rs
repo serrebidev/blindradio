@@ -24,7 +24,7 @@ fn lines(body: &str) -> impl Iterator<Item = &str> {
 
 fn is_url(s: &str) -> bool {
 	let prefix = |p: &str| s.get(..p.len()).is_some_and(|h| h.eq_ignore_ascii_case(p));
-	prefix("http://") || prefix("https://")
+	prefix("http://") || prefix("https://") || prefix("sdr://")
 }
 
 /// Title and `group-title` of an EXTINF line. The title follows the first comma outside double

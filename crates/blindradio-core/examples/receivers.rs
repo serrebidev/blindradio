@@ -1,5 +1,6 @@
 //! Plays receivers from the live lists and says what came: `cargo run -p blindradio-core --example receivers [per_list]`.
-//! Tunes each KiwiSDR and OpenWebRX once. Never tunes an FM-DX receiver: others are listening.
+//! Tunes each KiwiSDR and OpenWebRX once. Never tunes the others: people are listening. An
+//! OpenWebRX with nobody else on it goes to the band of its folder, as in the app.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -17,7 +18,7 @@ fn main() -> blindradio_core::Result<()> {
 	let engine = Engine::new(&std::env::temp_dir().join("blindradio-receivers/cache.json"), 48_000)?;
 	let sources = Sources::new(engine.ctx.client.clone(), Endpoints::default());
 	let mut picked: Vec<Station> = Vec::new();
-	for list in ["receivers/fmdx/Poland", "receivers/kiwi", "receivers/webrx"] {
+	for list in ["receivers/fm/Germany", "receivers/am/Italy", "receivers/dab/Germany", "receivers/vhf/Germany"] {
 		let rows = engine.rt.block_on(sources.children(list, Sort::default()))?;
 		println!("{list}: {} rows", rows.len());
 		let gap = (rows.len() / count).max(1);
@@ -44,7 +45,7 @@ fn main() -> blindradio_core::Result<()> {
 					&& let Some(s) = receiver::state(&station.url)
 				{
 					tuned = true;
-					if s.kind != Kind::FmDx {
+					if matches!(s.kind, Kind::Kiwi | Kind::OpenWebRx) {
 						receiver::tune(&station.url, s.step(s.hz, None, true), Some("usb"));
 					}
 				}

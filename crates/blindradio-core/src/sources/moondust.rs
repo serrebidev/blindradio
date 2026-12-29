@@ -62,7 +62,7 @@ pub const COUNTRIES: &[&str] = &[
 
 /// An English name for a country code, for folder names. Codes the table
 /// does not know show as the code itself.
-fn country_name(code: &str) -> &str {
+pub(super) fn country_name(code: &str) -> &str {
 	match code {
 		"AD" => "Andorra",
 		"AE" => "United Arab Emirates",

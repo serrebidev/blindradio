@@ -19,6 +19,10 @@ const WAIT: Duration = Duration::from_secs(15);
 const FM: &str = r#"<title>Hill - FM-DX Webserver</title><script src="js/3las/3las.js"></script>
 	<button class="playbutton"></button><input id="commandinput">
 	<div class="stereo-container" role="button"></div>"#;
+const WEB: &str = r#"<div id="openwebrx-frequency-container"></div>"#;
+const BANDS: &str = r#"{"receiver":{"name":"Hill"},"sdrs":[{"name":"RTL","profiles":[
+	{"name":"2 m","center_freq":145000000,"sample_rate":2000000},
+	{"name":"FM","center_freq":98000000,"sample_rate":2400000}]}]}"#;
 const KIWI: &str = r#"<script src="kiwisdr.min.js"></script>"#;
 const STATUS: &str = "status=active\noffline=no\nname=Hill\nusers=0\nusers_max=4\next_api=4\nbands=0-30000000\nfreq_offset=0\n";
 
@@ -47,6 +51,7 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 		let (khz, mono, users) = { let told = told.lock().unwrap(); (told.khz, u8::from(told.mono), told.users + 2) };
 		let (kind, body) = match path.as_str() {
 			"/api" => ("application/json", format!(r#"{{"freq":"{:.3}","sig":"48.4","ps":" KISS ","rt0":"","rt1":"","stForced":"{mono}","users":{users}}}"#, f64::from(khz) / 1000.0)),
+			"/status.json" => ("application/json", BANDS.into()),
 			"/status" => ("text/plain", STATUS.into()),
 			_ => ("text/html", page.to_owned()),
 		};
@@ -58,6 +63,8 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 	let mut ws = WebSocketStream::from_raw_socket(sock, Role::Server, None).await;
 	let sound = match path.as_str() {
 		"/audio" => include_bytes!("fixtures/tone.mp3").to_vec(),
+		// Stereo at the high rate, uncompressed.
+		"/ws/" => [&[6][..], &[0x10; 4800]].concat(),
 		// Flags, sequence, 540 for -73 dBm, then a tenth of a second of samples.
 		_ => [&b"SND"[..], &[0, 0, 0, 0, 0, 2, 28], &[0x10; 2400]].concat(),
 	};
@@ -65,6 +72,19 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 		for said in ["MSG badp=0", "MSG audio_rate=12000"] {
 			ws.send(Message::binary(said.as_bytes().to_vec())).await.ok()?;
 		}
+	}
+	let web = path == "/ws/";
+	let on_band = |id: &str, center: u32, span: u32| Message::text(format!(
+		r#"{{"type":"config","value":{{"sdr_id":"rtl","profile_id":"{id}","center_freq":{center},"samp_rate":{span},"start_offset_freq":0,"start_mod":"nfm","audio_compression":"none"}}}}"#
+	));
+	if web {
+		for said in [
+			r#"{"type":"profiles","value":[{"id":"rtl|2m","name":"RTL 2 m"},{"id":"rtl|fm","name":"RTL FM"}]}"#,
+			r#"{"type":"clients","value":1}"#,
+		] {
+			ws.send(Message::text(said)).await.ok()?;
+		}
+		ws.send(on_band("2m", 145_000_000, 2_000_000)).await.ok()?;
 	}
 	if path == "/text" {
 		told.lock().unwrap().users += 1;
@@ -80,6 +100,11 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 					return None;
 				};
 				let Ok(text) = text.to_text() else { continue };
+				if web && text.contains("selectprofile") {
+					ws.send(on_band("fm", 98_000_000, 2_400_000)).await.ok()?;
+					let rds = r#"{"type":"metadata","value":{"mode":"RDS","ps":"KISS","pi":"C123","radiotext":"Hello"}}"#;
+					ws.send(Message::text(rds)).await.ok()?;
+				}
 				let mut told = told.lock().unwrap();
 				if let Some(khz) = text.strip_prefix('T').and_then(|t| t.parse().ok()) {
 					told.khz = khz;
@@ -194,4 +219,69 @@ fn kiwi_opens_on_the_saved_frequency_and_tunes() {
 	until("the saved frequency", || {
 		told.lock().unwrap().commands.iter().any(|c| c.ends_with("freq=4625.000"))
 	});
+}
+
+#[test]
+fn open_web_rx_goes_to_the_band_it_was_picked_for() {
+	let (base, told) = serve(WEB);
+	let engine = engine();
+	let picked = format!("{base}#fm");
+	let stream = play(&engine, &picked);
+	until("the FM band", || state_is(&picked, |s| s.hz == 98_000_000 && s.mode.is_some_and(|m| m.id == "wfm")));
+	until("the station", || state_is(&picked, |s| s.station.as_deref() == Some("KISS")));
+	until("sound", || stream.ring.len_ms() > 100);
+	let state = receiver::state(&picked).unwrap();
+	assert_eq!((state.others, state.band, state.bands.len()), (Some(0), Some(1), 2));
+	assert_eq!(state.other_band("145.5").map(|b| b.name.as_str()), Some("RTL 2 m"));
+	assert!(!receiver::change(&picked, Change::Band(2)), "it has two");
+	drop(stream);
+
+	// The bare address stays on whatever band the radio is on.
+	told.lock().unwrap().commands.clear();
+	let _stream = play(&engine, &base);
+	until("the band it is on", || state_is(&base, |s| s.hz == 145_000_000 && s.others == Some(0)));
+	std::thread::sleep(Duration::from_millis(500));
+	assert!(!told.lock().unwrap().commands.iter().any(|c| c.contains("selectprofile")));
+}
+
+#[test]
+fn a_spy_server_plays_and_tunes() {
+	use std::io::{Read, Write};
+	let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+	let url = format!("sdr://{}", listener.local_addr().unwrap());
+	let told = Arc::new(Mutex::new(Vec::<[u32; 2]>::new()));
+	let heard = told.clone();
+	std::thread::spawn(move || {
+		let (mut sock, _) = listener.accept().unwrap();
+		let mut out = sock.try_clone().unwrap();
+		let reply = |kind: u32, body: &[u8]| {
+			let head = [(2 << 24) | 1700, kind, 0, 0, body.len() as u32];
+			[&head.map(u32::to_le_bytes).concat()[..], body].concat()
+		};
+		let words = |w: &[u32]| w.iter().flat_map(|w| w.to_le_bytes()).collect::<Vec<_>>();
+		out.write_all(&reply(0, &words(&[3, 0, 2_400_000, 0, 8, 0, 0, 24_000_000, 1_700_000_000, 8, 0, 0]))).unwrap();
+		out.write_all(&reply(1, &words(&[1, 0, 98_000_000, 98_000_000, 98_000_000, 24_000_000, 1_700_000_000, 24_000_000, 1_700_000_000]))).unwrap();
+		std::thread::spawn(move || {
+			// A silent carrier.
+			while out.write_all(&reply(100, &[200; 30_000])).is_ok() {
+				std::thread::sleep(Duration::from_millis(50));
+			}
+		});
+		let mut head = [0u8; 8];
+		while sock.read_exact(&mut head).is_ok() {
+			let word = |b: &[u8]| u32::from_le_bytes(b[..4].try_into().unwrap());
+			let mut body = vec![0; word(&head[4..]) as usize];
+			sock.read_exact(&mut body).unwrap();
+			if word(&head) == 2 {
+				heard.lock().unwrap().push([word(&body), word(&body[4..])]);
+			}
+		}
+	});
+	let engine = engine();
+	let stream = play(&engine, &url);
+	until("sound", || stream.ring.len_ms() > 100);
+	until("the frequency", || state_is(&url, |s| s.hz == 98_000_000 && s.signal.is_some()));
+	assert!(receiver::tune(&url, 101_100_000, None));
+	until("the command", || told.lock().unwrap().contains(&[101, 101_100_000]));
+	assert_eq!(receiver::state(&url).unwrap().stereo, Some(false), "no pilot");
 }

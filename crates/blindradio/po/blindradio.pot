@@ -1027,6 +1027,63 @@ msgid ""
 "&Frequency in {unit}, changes it for everyone, other listeners: {count}, Up and Down step"
 msgstr ""
 
+msgid "&Band, then Tune"
+msgstr ""
+
+msgid "&Band, then Tune. Changes it for everyone on this radio"
+msgstr ""
+
+msgid "&Band, then Tune. Changes it for everyone on this radio, other listeners on this receiver: {count}"
+msgstr ""
+
+msgid "Band"
+msgstr ""
+
+msgid "Changing band"
+msgstr ""
+
+msgid "That frequency is in the band {band}"
+msgstr ""
+
+msgid "&Program"
+msgstr ""
+
+msgid "See&k Down"
+msgstr ""
+
+msgid "Seek &Up"
+msgstr ""
+
+msgid "Seeking"
+msgstr ""
+
+msgid "Seek stopped"
+msgstr ""
+
+msgid "No station found, seek again to go on"
+msgstr ""
+
+msgid "More Contro&ls"
+msgstr ""
+
+msgid "Fewer Contro&ls"
+msgstr ""
+
+msgid "Filter &Width in kHz, or Automatic, then Tune. Changes it for everyone listening"
+msgstr ""
+
+msgid "Ant&enna, then Tune. Changes it for everyone listening"
+msgstr ""
+
+msgid "{name}, changes it for everyone listening"
+msgstr ""
+
+msgid "Station code"
+msgstr ""
+
+msgid "Transmitter distance"
+msgstr ""
+
 msgid "Receiver moved to {frequency}"
 msgstr ""
 

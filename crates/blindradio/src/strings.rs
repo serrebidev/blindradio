@@ -1128,6 +1128,69 @@ pub fn frequency_shared() -> String {
 pub fn frequency_shared_by() -> String {
 	patois::t("&Frequency in {unit}, changes it for everyone, other listeners: {count}, Up and Down step")
 }
+pub fn receiver_band() -> String {
+	patois::t("&Band, then Tune")
+}
+pub fn receiver_band_shared() -> String {
+	patois::t("&Band, then Tune. Changes it for everyone on this radio")
+}
+pub fn receiver_band_shared_by() -> String {
+	patois::t("&Band, then Tune. Changes it for everyone on this radio, other listeners on this receiver: {count}")
+}
+pub fn receiver_band_name() -> String {
+	patois::t("Band")
+}
+pub fn changing_band() -> String {
+	patois::t("Changing band")
+}
+pub fn frequency_in_band() -> String {
+	patois::t("That frequency is in the band {band}")
+}
+pub fn receiver_programme() -> String {
+	patois::t("&Program")
+}
+pub fn seek_down() -> String {
+	patois::t("See&k Down")
+}
+pub fn seek_up() -> String {
+	patois::t("Seek &Up")
+}
+pub fn seeking() -> String {
+	patois::t("Seeking")
+}
+pub fn seek_stopped() -> String {
+	patois::t("Seek stopped")
+}
+pub fn seek_nothing() -> String {
+	patois::t("No station found, seek again to go on")
+}
+pub fn more_controls() -> String {
+	patois::t("More Contro&ls")
+}
+pub fn fewer_controls() -> String {
+	patois::t("Fewer Contro&ls")
+}
+pub fn filter_width_shared() -> String {
+	patois::t("Filter &Width in kHz, or Automatic, then Tune. Changes it for everyone listening")
+}
+pub fn antenna() -> String {
+	patois::t("Ant&enna, then Tune. Changes it for everyone listening")
+}
+pub fn shared_filter() -> String {
+	patois::t("{name}, changes it for everyone listening")
+}
+pub fn station_code() -> String {
+	patois::t("Station code")
+}
+pub fn transmitter_distance() -> String {
+	patois::t("Transmitter distance")
+}
+pub fn sound_stereo() -> String {
+	patois::t("Stereo")
+}
+pub fn sound_mono() -> String {
+	patois::t("Mono")
+}
 pub fn receiver_moved() -> String {
 	patois::t("Receiver moved to {frequency}")
 }

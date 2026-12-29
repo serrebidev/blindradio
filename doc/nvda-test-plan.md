@@ -159,3 +159,12 @@ Expected speech is quoted. Numbered steps are one pass; note the step number wit
 72. Ctrl+F, Ctrl+G, Ctrl+B, Ctrl+H, Ctrl+L, Ctrl+N close the open window and open that one; only
     one window is ever open.
 73. Escape closes any window; F1 opens the user guide.
+
+## Radio receivers
+
+74. Browse, Directories, Radio Receivers reads four folders, and each opens to countries.
+75. Tune Receiver on an OpenWebRX receiver: Band reads its name and the number of other listeners.
+    Arrowing through it changes nothing; Enter does, and the new frequency is spoken.
+76. More Controls shows the filter width and the rest, Tab reaches them by name, and Fewer Controls
+    takes them out of the Tab order again.
+77. Seek Up on an FM receiver says Seeking, then one frequency. Pressing it again says Seek stopped.
