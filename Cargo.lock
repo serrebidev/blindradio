@@ -187,7 +187,7 @@ checksum = "3b5a669bcc736fea33ebf6dd91582933f8a3a409fec6b08e0a36d401736a86a6"
 
 [[package]]
 name = "blindradio"
-version = "0.3.44"
+version = "0.3.45"
 dependencies = [
  "blindradio-core",
  "crossbeam-channel",
@@ -213,7 +213,7 @@ dependencies = [
 
 [[package]]
 name = "blindradio-core"
-version = "0.3.44"
+version = "0.3.45"
 dependencies = [
  "aes",
  "base64",
@@ -4570,7 +4570,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xtask"
-version = "0.3.44"
+version = "0.3.45"
 dependencies = [
  "minisign",
  "minisign-verify",
