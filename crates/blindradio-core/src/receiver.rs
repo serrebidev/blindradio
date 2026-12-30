@@ -945,7 +945,8 @@ fn kiwi_proxied(url: &Url) -> bool {
 }
 
 /// Where to ask a KiwiSDR. The lists name relayed ones without a port, and port 80 there only
-/// sends us on to 8073: it was down for an hour while 8073 answered.
+/// sends us on to 8073. The relay refuses a listener who connects often, for minutes and for every
+/// receiver behind it, so each connection saved counts.
 fn kiwi_direct(base: &Url) -> Url {
 	let mut url = base.clone();
 	if url.scheme() == "http" && url.port().is_none() && kiwi_proxied(&url) {
@@ -976,7 +977,8 @@ pub(crate) fn known_page(station_url: &str) -> Option<Page> {
 /// A receiver that did not answer where `known_page` said: its page tells where it is now. It is
 /// no receiver of this kind any more when this is `None`.
 async fn moved(client: &Client, page: &Page, station_url: &str) -> Option<Page> {
-	if !page.unread {
+	// A relayed KiwiSDR is nothing else, and asking more makes the relay refuse for longer.
+	if !page.unread || kiwi_proxied(&page.base) {
 		return None;
 	}
 	KNOWN.lock().remove(station_url);
@@ -1698,10 +1700,16 @@ async fn kiwi_ask(client: &Client, base: &Url) -> Result<(String, Url)> {
 	let status = kiwi_direct(base).join("status").map_err(|_| failed("Unreachable"))?;
 	let response = client.get(status.clone())
 		.header("User-Agent", crate::net::user_agent_for(status.as_str()))
+		// It hangs up after each answer without saying so; the audio must not go out on that line.
+		.header("Connection", "close")
 		.timeout(CONNECT)
 		.send().await
 		.and_then(reqwest::Response::error_for_status)
-		.map_err(crate::net::http_err)?;
+		.map_err(|e| if e.is_connect() && !e.is_timeout() && kiwi_proxied(base) {
+			failed("kiwisdr.com refuses connections for now, try again in a few minutes")
+		} else {
+			crate::net::http_err(e)
+		})?;
 	let at = response.url().join("./").map_err(|_| failed("Unreachable"))?;
 	let text = response.text().await.map_err(crate::net::http_err)?;
 	if !text.lines().any(|l| l.starts_with("status=")) {

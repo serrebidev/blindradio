@@ -7,7 +7,7 @@ taken from this file by the release workflow.
 
 ## 0.3.44
 
-- About half of the KiwiSDR receivers said Unreachable. They play again.
+- KiwiSDR: about half of the receivers go through kiwisdr.com, which refuses you for some minutes if you connect often, such as when you arrow through a list. BlindRadio now connects less for each of them, and tells you when it is refused. It said only Unreachable.
 - Tune Receiver: Fewer Controls (Alt+L) keeps the focus. If you pressed it in one of the controls it hides, Escape and Tab could stop working.
 - Mac: Set Shortcut takes the Control key, by itself or with Command, Option and Shift. Control and Command are separate keys, so a shortcut on one leaves the other free.
 - Mac: Global Hotkeys show the keys they use. The defaults are Control+Option+Shift, as before, but the list said Cmd. If you set your own with Cmd, it now is Cmd; before, it was Control.
