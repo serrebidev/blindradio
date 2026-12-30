@@ -41,6 +41,7 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - `receiver/spy.rs` = SpyServer (`sdr://`): IQ over TCP, FM demodulated here. Digital gain `0xFFFFFFFF` = server picks. Address fragment `#region=2` = Americas.
 - OpenWebRX folder link ends in `#fm`, `#am`, `#dab`, `#vhf` (`Want`): goes to such a band by itself only when alone. Band change = moves all on that radio, ban by score: `BandRest`. Seek capped, uneven pace: FM-DX Scan Guard bans sweeps (50 even steps, 5 MHz).
 - `receiver/uber.rs` = UberSDR: POST `/connection`, then `/ws`, zstd frames. Rate changes with mode, resampled to 48 kHz. Commands gathered 100 ms, 429 = sent again.
+- `*.proxy.kiwisdr.com` = half of KiwiSDRs, listed without port. Port 80 there only redirects, was down 2026-12-30. `kiwi_direct` asks 8073.
 - `sources/receivers.rs` speed: `said` = one shared answer per receiver, `hearing` = open after `wait`, late answers still kept. Lists up to 2 h old shown while new ones load. `receiver::KNOWN` = kind by address: Kiwi, OpenWebRX, UberSDR play without reading page, `moved` reads it when that fails.
 - `sources/frequencies.rs` = EiBi schedules for Frequency Directory (`dialogs/frequencies.rs`). File name by season. Codes: `data/eibi-names.tsv`.
 - Left out: WebSDR (list forbids reuse), PhantomSDR (no FM), VibeServer (11 servers, 7 one person's), TV (no decoder). Checked 2026-12-30.
