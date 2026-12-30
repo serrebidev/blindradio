@@ -144,6 +144,10 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 					Some("chat_message") => Some(format!(r#"{{"type":"chat_message","data":{{"username":"Ann","message":{}}}}}"#, said["message"])),
 					_ => None,
 				};
+				if uber_chat && text.contains("subscribe_chat") {
+					let old = r#"{"type":"chat_message","data":{"username":"Bob","message":"old news"}}"#;
+					ws.send(Message::text(old)).await.ok()?;
+				}
 				if let Some(answer) = answer {
 					ws.send(Message::text(answer)).await.ok()?;
 				}
@@ -401,8 +405,10 @@ fn an_open_web_rx_chat_is_in_the_session() {
 fn an_uber_sdr_chat_is_joined_with_the_first_message() {
 	let (_engine, _stream, url, told) = chats(UBER);
 	let count = |what: &str| told.lock().unwrap().commands.iter().filter(|c| c.contains(what)).count();
+	until("the old message", || state_is(&url, |s| s.chat.as_ref().is_some_and(|c| c.lines.len() == 1)));
 	assert_eq!(count("chat_set_username"), 0, "reading takes no name");
 	let mut seen = 0;
+	assert!(chat::news(&url, &mut seen).is_empty(), "history is not news");
 	assert_eq!(written(&url, "Taken", "hello", &mut seen), ("username already taken".into(), false));
 	assert_eq!(count("chat_message"), 0, "a refused name sends nothing");
 	assert_eq!(written(&url, "Ann", "hello", &mut seen).0, "Ann: hello");

@@ -270,6 +270,8 @@ async fn uber_chat(
 	id: &str,
 ) -> Result<()> {
 	say(ws, r#"{"type":"subscribe_chat"}"#).await?;
+	// Now: the old messages come before its answer.
+	session.chat_open();
 	let join = |name: &str| json!({"type": "chat_set_username", "username": name}).to_string();
 	let write = |text: &str| json!({"type": "chat_message", "message": text}).to_string();
 	let began = Instant::now();
@@ -287,7 +289,6 @@ async fn uber_chat(
 				let data = &said["data"];
 				let who = data["username"].as_str().unwrap_or_default();
 				match said["type"].as_str() {
-					Some("subscription_status") if said["stream"] == "chat" && said["enabled"] == true => session.chat_open(),
 					Some("chat_message") => if let Some(text) = data["message"].as_str() {
 						session.chat(|c| c.add(who, text, !joined && began.elapsed() < REPLAY, None));
 					},
