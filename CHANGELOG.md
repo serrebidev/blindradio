@@ -5,6 +5,12 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.44
+
+- Mac: Set Shortcut takes the Control key, by itself or with Command, Option and Shift. Control and Command are separate keys, so a shortcut on one leaves the other free.
+- Mac: Global Hotkeys show the keys they use. The defaults are Control+Option+Shift, as before, but the list said Cmd. If you set your own with Cmd, it now is Cmd; before, it was Control.
+- Mac: the menus show the right shortcut. They left out the Command key.
+
 ## 0.3.43
 
 - Radio receivers open much faster. Digital Radio (DAB) takes about half as long the first time and opens at once after that. A country no longer waits for receivers that do not answer: it opens after 3 seconds at most, with those that did. BlindRadio asks them while you are still choosing a country, and remembers the answers.

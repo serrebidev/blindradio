@@ -64,6 +64,7 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - Per-key path stays cheap: no `refresh_dial`, no disk, no window text. Each costs NVDA more than the app. Tree rebuild was ~600 ms on 210 rows. `now_playing` defers to poll, volume uses `save_settings_soon`.
 - Settings tabs: new control takes panel as parent. Alt letter unique per tab. Notebook fit ignores tab strip width: long tab title hides tabs behind arrows. UI test catches it (`Spinner`).
 - Hidden page control cannot take focus. Dialog `first` focus = notebook.
+- Mac: wx "control" = Command. Physical Control = `keys::Held.raw`, from raw key flags. Menu text must be `Ctrl`, `RawCtrl` (`menu_chord`), wx drops `Cmd`. Speech = `spoken_chord`. `global-hotkey` `Ctrl` = Control: `hotkeys::registered`.
 - New `Action`: `action.rs`, `keys.rs` (enum, `ALL` count, `tab`, `id`, `label`, `action`, `menu_key`), `menus.rs`, `app.rs` no-op arm if modal, `main_window::dispatch`.
 - UI tests: uiautomation `{space}` never delivers Space, use `press` table. Browser opening steals foreground, next key lost.
 - Windows shutdown: wx asks by closing the frame, any veto there blocks it. `main_window::bind` takes `QUERY_END_SESSION`, `END_SESSION` on the wx app, saves in `App::end_session`.
@@ -101,6 +102,7 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 ## Accepted, not fixable here
 - `uiautomation` patched to `vendor/uiautomation` (`Cargo.toml`), UI tests only: upstream uses chrono, RUSTSEC-2026-0543, for one stopwatch. Upstream drops chrono = delete `vendor/`, drop patch.
 - `shipfitter` patched to fork `serrebidev/shipfitter` branch `zip-9` (`Cargo.toml`): upstream pins zip 8, RUSTSEC-2026-0367, 0368, 0369, 0429. Upstream takes zip 9 = drop patch, delete fork.
+- `wx-utils` = `vendor/wx-utils`, 0.5.3 + Mac Control key (`raw_control_down`, `same_keys`, Control check box): upstream capture ignores it, issue 24. Version 0.5.999: `*` and shipfitter (`^0.5`) both pick it, upstream 0.6 would win over it silently. Upstream does it = delete, drop patch.
 - `paste` = `vendor/paste`, shim over `pastey` (`Cargo.toml` patch): wxdragon names paste, RUSTSEC-2024-0436. wxdragon moves to pastey = delete shim, drop patch.
 - `heapless` 0.8 unsound warnings RUSTSEC-2026-0574..0582: via `flacenc` 0.5.1 only, newest, still on 0.8. flacenc uses `heapless::Vec` of f64/u8 only, advisories hit Spsc, Deque, IndexMap, SortedLinkedList, treiber stack. flacenc takes heapless 0.9 = `cargo update`, drop line.
 - `unsafe` in `status_strip.rs`: COM vtables for UIA provider. No safe form without new dep.

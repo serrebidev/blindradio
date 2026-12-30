@@ -4485,9 +4485,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "wx-utils"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9386515afbcc9d4d5373e6348b027318652a356bceceb37239a1930664f4a049"
+version = "0.5.999"
 dependencies = [
  "key-chord",
  "live-region 0.3.3 (registry+https://github.com/rust-lang/crates.io-index)",

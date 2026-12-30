@@ -1103,7 +1103,7 @@ impl App {
 			self.say_announced(&s::sleep_recording());
 		} else {
 			self.sleep_acts = Some(now + SLEEP_WARNING);
-			let cancel = crate::keys::menu_chord(&self.settings, &Action::SleepOff);
+			let cancel = crate::keys::spoken_chord(&self.settings, &Action::SleepOff);
 			self.say_announced(&s::sleep_warning(
 				&s::sleep_action(action),
 				SLEEP_WARNING.as_secs(),

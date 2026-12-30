@@ -9,6 +9,8 @@ resolver = "3"
 uiautomation = { path = "vendor/uiautomation" }
 # wxdragon names paste, unmaintained (RUSTSEC-2024-0436): this hands it pastey. Drop when wxdragon moves.
 paste = { path = "vendor/paste" }
+# Set Shortcut on a Mac took no Control key (issue 24). Version 0.5.999 so `*` never prefers upstream. Drop when upstream does it.
+wx-utils = { path = "vendor/wx-utils" }
 shipfitter = { git = "https://git.serrebiradio.com/serrebi/shipfitter", branch = "zip-9" }
 # Forgejo releases: upstream ship-shape only speaks api.github.com. Drop when upstream takes it.
 ship-shape = { git = "https://git.serrebiradio.com/serrebi/ship-shape", rev = "6dd1acb3df332b5bf3394db3eaaeda5e2f05cc8f" }

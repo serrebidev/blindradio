@@ -894,6 +894,9 @@ under Playback, Stations, Recording and App. The menus always print the keys as 
 are now.
 Global Hotkeys, below, are the separate set that works from other apps.
 
+On a Mac, Ctrl in this table is the Command key and Alt is Option. In Set Shortcut you can
+also use Control, which is a key of its own there.
+
 | Key | Action |
 | --- | --- |
 | Ctrl+P | Play or pause |
@@ -936,6 +939,7 @@ Global Hotkeys, below, are the separate set that works from other apps.
 ## Global hotkeys
 
 These work while BlindRadio is in the background, and File, Global Hotkeys rebinds them.
+On a Mac, Ctrl in this table is the Control key and Alt is Option.
 
 | Keys | Action |
 | --- | --- |

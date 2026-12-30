@@ -11,7 +11,8 @@ use std::collections::BTreeMap;
 
 use blindradio_core::settings::Settings;
 use blindradio_core::sleep::SLEEP_MINUTES;
-use wx_utils::shortcuts::KeyChord;
+use wx_utils::shortcuts::{KeyChord, raw_control_down};
+use wxdragon::event::window_events::KeyboardEvent;
 
 use crate::action::Action;
 use crate::menus::plain;
@@ -724,22 +725,59 @@ pub fn bound(settings: &Settings, key: KeyAction) -> Option<KeyChord> {
 	}
 }
 
+/// Which of the two control keys a key event holds. wx calls Command "control" on a Mac, where
+/// Control is a key of its own (`raw`). Elsewhere `raw` is never set.
+#[derive(Clone, Copy, Debug)]
+pub struct Held {
+	pub ctrl: bool,
+	pub raw: bool,
+}
+
+impl Held {
+	pub fn of(key: &KeyboardEvent) -> Held {
+		Held {
+			ctrl: key.control_down(),
+			raw: raw_control_down(key.event.get_raw_key_flags()),
+		}
+	}
+
+	pub fn any(self) -> bool {
+		self.ctrl || self.raw
+	}
+}
+
+impl From<bool> for Held {
+	fn from(ctrl: bool) -> Held {
+		Held { ctrl, raw: false }
+	}
+}
+
+/// `KeyChord::matches` takes Control for Command. Where they are `separate` keys (a Mac), each
+/// answers only to its own.
+fn matches(chord: &KeyChord, code: i32, held: Held, alt: bool, shift: bool, separate: bool) -> bool {
+	(!separate || (chord.ctrl, chord.raw_ctrl) == (held.ctrl, held.raw))
+		&& chord.matches(code, held.any(), alt, shift)
+}
+
 /// The key event's action under the user's bindings: the replacement
 /// for the old hardcoded app_key table, with the same scope rules.
 pub fn lookup(
 	settings: &Settings,
 	code: i32,
-	ctrl: bool,
+	held: impl Into<Held>,
 	alt: bool,
 	shift: bool,
 	main_window: bool,
 ) -> Option<Action> {
+	let held: Held = held.into();
 	for key in KeyAction::ALL {
 		match (key.scope(), main_window) {
 			(Scope::MainOnly, false) | (Scope::DialogOnly, true) => continue,
 			_ => {}
 		}
-		if bound(settings, key).is_some_and(|chord| chord.matches(code, ctrl, alt, shift)) {
+		if bound(settings, key)
+			.is_some_and(|chord| matches(&chord, code, held, alt, shift, cfg!(target_os = "macos")))
+		{
 			return Some(key.action());
 		}
 	}
@@ -829,12 +867,27 @@ pub fn menu_key(action: &Action) -> Option<KeyAction> {
 	})
 }
 
-/// What a menu prints after the label for `action` right now.
+/// What a menu prints after the label for `action` right now. On a Mac wx reads this text, knows
+/// only its own names (`Ctrl`, `RawCtrl`, `Alt`) and draws the Mac symbols itself: from `Cmd+P`
+/// it made a bare P.
 pub fn menu_chord(settings: &Settings, action: &Action) -> String {
-	menu_key(action)
-		.and_then(|key| bound(settings, key))
+	if cfg!(target_os = "macos") {
+		chord_of(settings, action).map(|chord| chord.to_shortcut_string())
+	} else {
+		chord_of(settings, action).map(|chord| chord.to_display_string())
+	}
+	.unwrap_or_default()
+}
+
+/// The chord for `action` as a message says it.
+pub fn spoken_chord(settings: &Settings, action: &Action) -> String {
+	chord_of(settings, action)
 		.map(|chord| chord.to_display_string())
 		.unwrap_or_default()
+}
+
+fn chord_of(settings: &Settings, action: &Action) -> Option<KeyChord> {
+	menu_key(action).and_then(|key| bound(settings, key))
 }
 
 /// The editor's copy of the bindings: what the user set, over the defaults.
@@ -999,6 +1052,20 @@ mod tests {
 			assert_eq!(look(key(','), true, false, false, main), Some(Action::FeatureSettings));
 			assert_eq!(look(key('T'), true, false, false, main), Some(Action::FeatureSettings));
 		}
+	}
+
+	#[test]
+	fn control_and_command_are_two_keys_on_a_mac() {
+		let command = KeyChord::parse("Ctrl+P").unwrap();
+		let control = KeyChord::parse("RawCtrl+P").unwrap();
+		let bare = KeyChord::parse("P").unwrap();
+		let (cmd, raw) = (Held::from(true), Held { ctrl: false, raw: true });
+		let on = |chord: &KeyChord, held, mac| matches(chord, key('P'), held, false, false, mac);
+		assert!(on(&command, cmd, true) && !on(&command, raw, true));
+		assert!(on(&control, raw, true) && !on(&control, cmd, true));
+		assert!(on(&bare, false.into(), true) && !on(&bare, raw, true));
+		// One key elsewhere, so a settings file from a Mac still works.
+		assert!(on(&control, cmd, false) && on(&command, cmd, false));
 	}
 
 	#[test]

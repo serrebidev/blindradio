@@ -6,6 +6,8 @@ use wxdragon::prelude::{
 	WXK_DOWN, WXK_ESCAPE, WXK_F1, WXK_F5, WXK_F6, WXK_F7, WXK_F8, WXK_LEFT, WXK_RIGHT, WXK_UP,
 };
 
+use crate::keys::Held;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
 	/// The station focused in the open list, else the playing one.
@@ -138,12 +140,12 @@ pub enum Action {
 pub fn app_key(
 	settings: &Settings,
 	code: i32,
-	ctrl: bool,
+	held: impl Into<Held>,
 	alt: bool,
 	shift: bool,
 	main_window: bool,
 ) -> Option<Action> {
-	crate::keys::lookup(settings, code, ctrl, alt, shift, main_window)
+	crate::keys::lookup(settings, code, held, alt, shift, main_window)
 }
 
 /// The text-editing chords: copy, cut and paste inside a text field. The
@@ -151,8 +153,9 @@ pub fn app_key(
 /// char hook must pass these to the control whenever a text field has
 /// focus, or pasting a URL into a dialog answers "Nothing to paste" and
 /// the text never lands (the Edit Station bug, twice shipped).
-pub fn is_text_edit_chord(code: i32, ctrl: bool, alt: bool, shift: bool) -> bool {
-	if !(ctrl && !alt && !shift) {
+pub fn is_text_edit_chord(code: i32, held: impl Into<Held>, alt: bool, shift: bool) -> bool {
+	let held: Held = held.into();
+	if !(held.ctrl && !held.raw && !alt && !shift) {
 		return false;
 	}
 	let letter = u8::try_from(code).ok().map(char::from);
@@ -161,9 +164,16 @@ pub fn is_text_edit_chord(code: i32, ctrl: bool, alt: bool, shift: bool) -> bool
 
 /// Plain Space is Play/Pause only on a list, a tree or the volume slider. Everywhere else it
 /// keeps its own job: typing a space, pressing the focused button, ticking a check box.
-pub fn space_stays_native(code: i32, ctrl: bool, alt: bool, shift: bool, on_list: bool) -> bool {
+pub fn space_stays_native(
+	code: i32,
+	held: impl Into<Held>,
+	alt: bool,
+	shift: bool,
+	on_list: bool,
+) -> bool {
 	const WXK_NUMPAD_SPACE: i32 = 368;
-	(code == ' ' as i32 || code == WXK_NUMPAD_SPACE) && !(ctrl || alt || shift || on_list)
+	let held: Held = held.into();
+	(code == ' ' as i32 || code == WXK_NUMPAD_SPACE) && !(held.any() || alt || shift || on_list)
 }
 
 #[cfg(test)]
