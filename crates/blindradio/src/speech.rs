@@ -14,6 +14,8 @@ pub enum Kind {
 	Status,
 	/// Song titles: only with Announce Song Titles on.
 	Title,
+	/// What somebody wrote in a receiver's chat: only with Announce Receiver Chat on.
+	Chat,
 	/// Failures and reconnections: always.
 	Failure,
 	/// Answers and confirmations: only with Announce Actions on.
@@ -25,6 +27,7 @@ pub fn should_speak(kind: Kind, settings: &Settings, tuning: bool) -> bool {
 	match kind {
 		Kind::Status => settings.announce_status && !tuning,
 		Kind::Title => settings.announce_titles,
+		Kind::Chat => settings.announce_chat,
 		Kind::Info => settings.announce_actions,
 		Kind::Failure => true,
 	}
@@ -34,7 +37,7 @@ pub fn should_speak(kind: Kind, settings: &Settings, tuning: bool) -> bool {
 pub fn priority(kind: Kind) -> Priority {
 	match kind {
 		Kind::Failure => Priority::High,
-		Kind::Title => Priority::Medium,
+		Kind::Title | Kind::Chat => Priority::Medium,
 		Kind::Status | Kind::Info => Priority::Low,
 	}
 }

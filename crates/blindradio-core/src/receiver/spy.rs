@@ -302,7 +302,7 @@ pub(super) async fn run(
 		.unwrap_or(reach.low);
 	let mut tuning = Tuning::new(hz, None);
 	let american = Url::parse(station_url).is_ok_and(|u| u.fragment() == Some(AMERICAN));
-	let (session, mut commands) = Registered::new(station_url, State {
+	let (session, mut commands, _) = Registered::new(station_url, State {
 		low_hz: reach.low,
 		high_hz: reach.high,
 		tunable: true,

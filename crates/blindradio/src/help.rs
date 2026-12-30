@@ -61,7 +61,7 @@ pub fn report_issue(parent: &dyn WxWidget) -> bool {
 }
 
 /// Trimmed text, or None on Cancel. Multiline: Enter is a new line, Tab reaches OK.
-fn ask(parent: &dyn WxWidget, message: &str, title: &str, style: TextEntryDialogStyle) -> Option<String> {
+pub(crate) fn ask(parent: &dyn WxWidget, message: &str, title: &str, style: TextEntryDialogStyle) -> Option<String> {
 	let dialog = TextEntryDialog::builder(parent, message, title).with_style(style).build();
 	let value = (dialog.show_modal() == ID_OK).then(|| dialog.get_value().unwrap_or_default());
 	dialog.destroy();

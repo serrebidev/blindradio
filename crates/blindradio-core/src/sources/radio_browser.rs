@@ -78,7 +78,7 @@ fn folder(id: impl Into<String>, name: impl Into<String>) -> Node {
 	}
 }
 
-fn unescape(s: &str) -> String {
+pub(crate) fn unescape(s: &str) -> String {
 	let mut out = String::with_capacity(s.len());
 	let mut rest = s;
 	while let Some(i) = rest.find('&') {

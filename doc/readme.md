@@ -225,6 +225,7 @@ Playback, Tune Receiver (Ctrl+Shift+T) opens while a receiver plays:
   100 kHz on FM, and the odd tenths, such as 98.5 and 98.7, on FM in the Americas.
 - Mode: AM, LSB, USB, CW and others. FM-DX and SpyServer have none. See Which mode to use, below.
 - Frequency Directory (KiwiSDR, UberSDR, and OpenWebRX below 30 MHz): what to listen to. See below.
+- Receiver Chat (where the owner has one): write to the other listeners. See below.
 - More Controls shows the next ones, where the receiver has them:
 - Filter Width in kHz (not on SpyServer): how much of the band you hear. Narrow it to cut
   out a station next to yours, widen it for a fuller sound. Pick a usual width for the mode with
@@ -266,6 +267,27 @@ away the transmitter is. Try a receiver nearer to it, or another one.
 The schedules are the work of Eike Bierwirth, EiBi (www.eibispace.de), who shares them freely.
 BlindRadio gets them when you first open the directory, and looks for new ones once a day at most.
 
+### Receiver Chat
+
+Some FM-DX, OpenWebRX and UberSDR receivers have a chat. Tune Receiver, Receiver Chat opens it. The
+button is there only where the receiver's owner has turned the chat on. KiwiSDR and SpyServer have none.
+
+- Message List: what was written, newest last. FM-DX and UberSDR also show some older messages.
+- Your Name: BlindRadio remembers it for every receiver. UberSDR takes up to 15 letters and digits, so
+  it can be shortened there.
+- Message: type and press Enter or Send. You hear Message sent once the receiver has it. If the
+  receiver refuses it, you hear why, and the text is back in the box.
+- Ask to Tune: type a frequency, and BlindRadio writes a polite request into the message box. Change it as you
+  like, then press Send. UberSDR does not have this button, because everyone tunes alone there.
+
+Everyone on the receiver can read your messages and your name, and the owner may keep them. BlindRadio
+sends nothing by itself. On a receiver that does not let you tune, Ctrl+Shift+T opens the chat at once,
+so you can ask someone who may tune it.
+
+New messages are spoken while the receiver plays, also when the window is closed. To stop that, clear
+Announce Receiver Chat Messages on the General tab of Settings. Your Name on Radio Receivers is there
+too. KiwiSDR receivers show that name in their list of listeners, from the next time you play one.
+
 ### Which mode to use
 
 - AM: broadcast stations on long wave, medium wave and shortwave, and aircraft.
@@ -282,7 +304,7 @@ If a voice sounds like a duck, change between USB and LSB, or tune in small step
 An FM-DX receiver is one radio shared by everyone listening to it. Tuning it changes what they
 all hear, so check the number of other listeners first, and expect others to tune it while you
 listen. While Tune Receiver is open, BlindRadio says where it moved. BlindRadio never tunes one
-unless you ask. Where the owner does not let listeners tune, Tune Receiver says what is on. A SpyServer is shared in the same way, and does not say how many others are listening. On KiwiSDR and UberSDR you tune only for yourself.
+unless you ask. Where the owner does not let listeners tune, Tune Receiver says what is on, and opens the chat if there is one. A SpyServer is shared in the same way, and does not say how many others are listening. On KiwiSDR and UberSDR you tune only for yourself.
 On OpenWebRX you tune for yourself within a band, and choosing another band moves everyone on that
 radio. When you play one from a folder, BlindRadio changes its band for you only if nobody else is
 listening. Otherwise choose the band in Tune Receiver.
@@ -759,7 +781,7 @@ If you copy your data folder to another PC or account, those fields open blank; 
 there.
 
 The General checkboxes are Announce Song Titles, Announce
-Connection Status, Announce Actions, Close Lists When Playing, Play Last Station at Startup, Play a Station as
+Connection Status, Announce Actions, Announce Receiver Chat Messages, Close Lists When Playing, Play Last Station at Startup, Play a Station as
 I Move to It, Hide to the System Tray When Closed, Maximize the Window at Startup, Check
 for Updates Automatically (the daily update check; Help, Check for Updates always works), Report
 Plays to Radio Browser, Play a Sound When a Search Is Done, and Expand All Directories in the Main Window. Report Plays is on by

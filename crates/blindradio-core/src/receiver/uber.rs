@@ -126,7 +126,7 @@ pub(super) async fn run(
 		tuning.hz, mode.id,
 	)).await?;
 	let began = Instant::now();
-	let (session, mut commands) = Registered::new(station_url, State {
+	let (session, mut commands, posts) = Registered::new(station_url, State {
 		low_hz,
 		high_hz,
 		tunable: true,
@@ -144,8 +144,16 @@ pub(super) async fn run(
 	let mut resampler: Option<(u32, Resampler)> = None;
 	let mut sent = tokio::time::Instant::now();
 	let mut due: Option<tokio::time::Instant> = None;
+	let chat = async {
+		if about["chat_enabled"] != true {
+			std::future::pending::<()>().await;
+		}
+		chat::follow(client, &page.base, &session, posts, Some(&id)).await;
+	};
+	tokio::pin!(chat);
 	loop {
 		tokio::select! {
+			() = &mut chat => return Ok(()),
 			read = ws.next() => {
 				let Ok(read) = message(read) else {
 					// The owner's time is up: coming back at once under another name would cheat them.

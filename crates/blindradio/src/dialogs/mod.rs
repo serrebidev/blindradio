@@ -2,6 +2,7 @@
 
 pub mod add_to_collection;
 pub mod browse;
+pub mod chat;
 pub mod collections;
 pub mod custom_station;
 pub mod destination;

@@ -168,6 +168,12 @@ msgstr ""
 msgid "Announce Ac&tions"
 msgstr ""
 
+msgid "Announce Receiver Chat Messa&ges"
+msgstr ""
+
+msgid "Your &Name on Radio Receivers, Others See It"
+msgstr ""
+
 msgid "C&lose Lists When Playing"
 msgstr ""
 
@@ -1950,4 +1956,40 @@ msgid "Decoded Te&xt"
 msgstr ""
 
 msgid "Force Mon&o for everyone listening"
+msgstr ""
+
+msgid "Rece&iver Chat…"
+msgstr ""
+
+msgid "Receiver Chat"
+msgstr ""
+
+msgid "Message &List"
+msgstr ""
+
+msgid "Your &Name"
+msgstr ""
+
+msgid "&Message, everyone on this receiver can read it"
+msgstr ""
+
+msgid "&Send"
+msgstr ""
+
+msgid "Message sent"
+msgstr ""
+
+msgid "&Ask to Tune…"
+msgstr ""
+
+msgid "Ask to Tune"
+msgstr ""
+
+msgid "Frequency in {unit}"
+msgstr ""
+
+msgid "Could someone tune to {frequency}, please?"
+msgstr ""
+
+msgid "Enter a frequency"
 msgstr ""

@@ -121,8 +121,14 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		} else {
 			format!("{}. {}", s::receiver_locked(), state.summary())
 		};
+		let frame = app.borrow().win.frame;
+		// Its listeners can still ask somebody who may tune it.
+		let chat = state.hz != 0 && state.chat.is_some();
+		if chat {
+			crate::speech::focus_returning();
+		}
 		app.borrow_mut().say(&why);
-		return None;
+		return if chat { crate::dialogs::chat::show(app, &frame, &station) } else { None };
 	}
 	let frame = app.borrow().win.frame;
 	let dialog = Dialog::builder(&frame, &format!("{} - {}", s::tune_title(), station.name)).build();
@@ -192,6 +198,8 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		sizer.add(&directory, 0, SizerFlag::All, 5);
 		directory
 	});
+	let chat = Button::builder(&dialog).with_label(&s::receiver_chat()).build();
+	sizer.add(&chat, 0, SizerFlag::All, 5);
 	// Few need the rest: it stays out of the way until asked for.
 	let more = Button::builder(&dialog).with_label(&s::more_controls()).build();
 	sizer.add(&more, 0, SizerFlag::All, 5);
@@ -323,6 +331,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	});
 	seek_down.show(state.can_seek());
 	seek_up.show(state.can_seek());
+	chat.show(state.chat.is_some());
 	dialog.layout();
 
 	// What was asked for last, and when: a held arrow steps from here, not from the receiver's
@@ -581,11 +590,24 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		});
 	}
 
+	{
+		let (a, stop, next) = (app.clone(), seek.clone(), elsewhere.clone());
+		chat.on_click(move |_| {
+			stop.borrow_mut().take();
+			let switch = crate::dialogs::chat::show(&a, &dialog, &station);
+			if switch.is_some() {
+				next.replace(switch);
+				dialog.end_modal(ID_CANCEL);
+			}
+		});
+	}
+
 	let timer = Timer::new(&dialog);
 	let a = app.clone();
 	let (mut shown, mut read, mut refused) = (String::new(), String::new(), false);
 	let (mut band_seen, mut antenna_seen, mut width_seen) = (state.band, state.antenna, state.width);
 	let mut seeks = state.can_seek();
+	let mut chats = state.chat.is_some();
 	timer.on_tick(move |_| {
 		let now = receiver::state(&url);
 		let text = status(now.as_ref());
@@ -630,6 +652,12 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			seeks = now.can_seek();
 			seek_down.show(seeks);
 			seek_up.show(seeks);
+			dialog.layout();
+		}
+		// It connects a moment after the sound.
+		if now.chat.is_some() != chats {
+			chats = now.chat.is_some();
+			chat.show(chats);
 			dialog.layout();
 		}
 		if let Some(antenna) = antenna

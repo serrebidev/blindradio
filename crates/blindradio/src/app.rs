@@ -373,6 +373,8 @@ pub struct App {
 	pub dialog_open: bool,
 	/// Tune Receiver is open: it says the frequency itself.
 	pub tuning: bool,
+	/// The last message of a receiver's chat that was spoken.
+	chat_seen: u64,
 	/// A menu (the menu bar's or a popup) is open on the main window.
 	pub menu_open: bool,
 	pub bridge: Bridge<App>,
@@ -499,6 +501,7 @@ impl App {
 	pub fn new(win: MainWindow) -> blindradio_core::Result<App> {
 		let data = data_dir();
 		let settings = Settings::load(&data);
+		blindradio_core::receiver::chat::set_name(&settings.receiver_name);
 		let library = Library::load(&data);
 		// Before the mixer and the first stream, which read them as they are made.
 		settings.buffers.apply();
@@ -532,6 +535,7 @@ impl App {
 			browse: browse::Memory::default(),
 			dialog_open: false,
 			tuning: false,
+			chat_seen: 0,
 			menu_open: false,
 			bridge: Bridge::new(engine.ctx.rt.clone()),
 			tuner: Tuner::new(
@@ -973,6 +977,20 @@ impl App {
 	}
 
 	/// Every 50 ms.
+	/// What is new in the chat of the receiver playing. The listener's own message coming back
+	/// means everybody has it.
+	fn speak_chat(&mut self) {
+		let new = self.tuner.playing().map(|p| blindradio_core::receiver::chat::news(&p.url, &mut self.chat_seen)).unwrap_or_default();
+		for line in new {
+			if line.own {
+				self.say(&s::chat_sent());
+			} else {
+				let kind = if line.name.is_empty() { Kind::Failure } else { Kind::Chat };
+				self.say_kind(kind, &line.label());
+			}
+		}
+	}
+
 	pub fn poll(&mut self) {
 		#[cfg(windows)]
 		crate::status_strip::sync(&self.win);
@@ -996,6 +1014,7 @@ impl App {
 		for event in events {
 			self.tuner_event(event);
 		}
+		self.speak_chat();
 		if play_counts(
 			self.play_heard.as_ref(),
 			self.tuner.playing().map(|p| p.id.as_str()),
@@ -1654,6 +1673,7 @@ impl App {
 
 	pub fn save_settings(&mut self) {
 		self.settings_due = None;
+		blindradio_core::receiver::chat::set_name(&self.settings.receiver_name);
 		if let Err(e) = self.settings.save(&self.data) {
 			eprintln!("settings: {e}");
 			self.say(&s::not_saved());

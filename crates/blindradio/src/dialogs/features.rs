@@ -303,6 +303,8 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let ann_titles = check(&panel, &sizer, &s::announce_titles(), current.announce_titles);
 	let ann_status = check(&panel, &sizer, &s::announce_status(), current.announce_status);
 	let ann_actions = check(&panel, &sizer, &s::announce_actions(), current.announce_actions);
+	let ann_chat = check(&panel, &sizer, &s::announce_chat(), current.announce_chat);
+	let receiver_name = field(&panel, &sizer, &s::receiver_name(), &current.receiver_name);
 	let close_lists = check(
 		&panel,
 		&sizer,
@@ -622,6 +624,8 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			st.announce_titles = ann_titles.get_value();
 			st.announce_status = ann_status.get_value();
 			st.announce_actions = ann_actions.get_value();
+			st.announce_chat = ann_chat.get_value();
+			st.receiver_name = receiver_name.get_value().trim().to_owned();
 			st.close_lists_when_playing = close_lists.get_value();
 			st.play_last_at_startup = play_last.get_value();
 			st.main_list = match startup_list.get_selection() {

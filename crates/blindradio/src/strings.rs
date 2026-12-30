@@ -166,6 +166,12 @@ pub fn announce_status() -> String {
 pub fn announce_actions() -> String {
 	patois::t("Announce Ac&tions")
 }
+pub fn announce_chat() -> String {
+	patois::t("Announce Receiver Chat Messa&ges")
+}
+pub fn receiver_name() -> String {
+	patois::t("Your &Name on Radio Receivers, Others See It")
+}
 pub fn close_lists() -> String {
 	patois::t("C&lose Lists When Playing")
 }
@@ -1287,6 +1293,42 @@ pub fn decoded_text() -> String {
 }
 pub fn force_mono() -> String {
 	patois::t("Force Mon&o for everyone listening")
+}
+pub fn receiver_chat() -> String {
+	patois::t("Rece&iver Chat…")
+}
+pub fn chat_title() -> String {
+	patois::t("Receiver Chat")
+}
+pub fn chat_messages() -> String {
+	patois::t("Message &List")
+}
+pub fn chat_name() -> String {
+	patois::t("Your &Name")
+}
+pub fn chat_message() -> String {
+	patois::t("&Message, everyone on this receiver can read it")
+}
+pub fn chat_send() -> String {
+	patois::t("&Send")
+}
+pub fn chat_sent() -> String {
+	patois::t("Message sent")
+}
+pub fn chat_ask() -> String {
+	patois::t("&Ask to Tune…")
+}
+pub fn chat_ask_title() -> String {
+	patois::t("Ask to Tune")
+}
+pub fn chat_ask_for() -> String {
+	patois::t("Frequency in {unit}")
+}
+pub fn chat_ask_text() -> String {
+	patois::t("Could someone tune to {frequency}, please?")
+}
+pub fn chat_not_a_frequency() -> String {
+	patois::t("Enter a frequency")
 }
 pub fn tune_button() -> String {
 	patois::t("&Tune")

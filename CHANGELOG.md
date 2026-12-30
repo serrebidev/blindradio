@@ -5,6 +5,13 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.45
+
+- New: Receiver Chat in Tune Receiver. Where a receiver has a chat, you can read what its listeners write and answer them. FM-DX, OpenWebRX and UberSDR receivers can have one. The button is there only where the owner has turned it on.
+- Ask to Tune writes a request into the message box, such as "Could someone tune to 98.5 MHz, please?". It is sent only when you press Send. This also works on receivers that do not let you tune: press Ctrl+Shift+T there and the chat opens.
+- New chat messages are spoken while the receiver plays. Announce Receiver Chat Messages in Settings turns that off.
+- Your Name on Radio Receivers in Settings is the name you write under. KiwiSDR receivers, which have no chat, show it in their list of listeners.
+
 ## 0.3.43
 
 - Radio receivers open much faster. Digital Radio (DAB) takes about half as long the first time and opens at once after that. A country no longer waits for receivers that do not answer: it opens after 3 seconds at most, with those that did. BlindRadio asks them while you are still choosing a country, and remembers the answers.

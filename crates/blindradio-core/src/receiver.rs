@@ -31,6 +31,7 @@ use crate::station::Station;
 use crate::stream::send;
 use crate::{CoreError, Result};
 
+pub mod chat;
 mod spy;
 mod uber;
 pub(crate) use spy::answers as spy_answers;
@@ -508,6 +509,8 @@ pub struct State {
 	region: u64,
 	plan: Arc<Vec<PlanBand>>,
 	page: String,
+	/// Where listeners write to each other. `None` where the receiver has none.
+	pub chat: Option<Arc<chat::Chat>>,
 }
 
 /// `4625`, `98.5`: no more decimals than needed.
@@ -562,6 +565,7 @@ impl State {
 			region: 0,
 			plan: Arc::default(),
 			page,
+			chat: None,
 		}
 	}
 
@@ -867,6 +871,7 @@ struct Session {
 	station_url: String,
 	state: Arc<Mutex<State>>,
 	commands: mpsc::UnboundedSender<Change>,
+	posts: mpsc::UnboundedSender<chat::Post>,
 }
 
 static SESSIONS: Mutex<Vec<Session>> = Mutex::new(Vec::new());
@@ -988,15 +993,18 @@ pub(crate) fn left(station_url: &str) {
 struct Registered(Arc<Mutex<State>>);
 
 impl Registered {
-	fn new(station_url: &str, state: State) -> (Registered, mpsc::UnboundedReceiver<Change>) {
+	/// The last one is what the listener writes in its chat.
+	fn new(station_url: &str, state: State) -> (Registered, mpsc::UnboundedReceiver<Change>, mpsc::UnboundedReceiver<chat::Post>) {
 		let state = Arc::new(Mutex::new(state));
 		let (commands, rx) = mpsc::unbounded_channel();
+		let (posts, written) = mpsc::unbounded_channel();
 		SESSIONS.lock().push(Session {
 			station_url: station_url.to_owned(),
 			state: state.clone(),
 			commands,
+			posts,
 		});
-		(Registered(state), rx)
+		(Registered(state), rx, written)
 	}
 
 	/// Called before the receiver is told: the listener can leave while that is on its way, and a
@@ -1365,7 +1373,7 @@ async fn fm_dx(
 	say(&mut audio, r#"{"type":"fallback","data":"mp3"}"#).await?;
 	// Not tunable until its frequency is known: there is nothing to step from.
 	let (low_hz, high_hz) = page.limits.unwrap_or((FM_AM_LOW, FM_HIGH));
-	let (session, commands) = Registered::new(station_url, State {
+	let (session, commands, posts) = Registered::new(station_url, State {
 		low_hz,
 		high_hz,
 		antennas: page.antennas.iter().map(|a| a.label.clone()).collect(),
@@ -1391,6 +1399,7 @@ async fn fm_dx(
 		ended = listen => ended,
 		() = fm_dx_state(client, page, &session, commands, titles) => Ok(()),
 		() = fm_dx_place(client, page, &session) => Ok(()),
+		() = chat::follow(client, &page.base, &session, posts, None) => Ok(()),
 	}
 }
 
@@ -1717,9 +1726,9 @@ async fn kiwi(
 	let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis());
 	let mut ws = socket(client, &base, &format!("{now}/SND")).await?;
 	say(&mut ws, "SET auth t=kiwi p=#").await?;
-	say(&mut ws, "SET ident_user=BlindRadio").await?;
+	say(&mut ws, format!("SET ident_user={}", chat::kiwi_name())).await?;
 	say(&mut ws, "SET compression=0").await?;
-	let (session, mut commands) = Registered::new(station_url, State {
+	let (session, mut commands, _) = Registered::new(station_url, State {
 		hz: tuning.hz,
 		mode: tuning.mode,
 		low_hz: status.low_hz,
@@ -2057,7 +2066,7 @@ async fn open_web_rx(
 		"hd_output_rate": WEBRX_RATE,
 	}}).to_string()).await?;
 	let mut band = WebRxBand::default();
-	let (session, mut commands) = Registered::new(
+	let (session, mut commands, mut posts) = Registered::new(
 		station_url,
 		State::new(Kind::OpenWebRx, page.link_base(station_url)),
 	);
@@ -2089,7 +2098,17 @@ async fn open_web_rx(
 						continue;
 					};
 					let value = &said["value"];
+					// Only OpenWebRX+ has it, where its owner wants it.
+					if said["type"] == "config" && let Some(on) = value["allow_chat"].as_bool() {
+						let has = session.0.lock().chat.is_some();
+						if on && !has {
+							session.chat_open();
+						} else if !on {
+							session.0.lock().chat = None;
+						}
+					}
 					match said["type"].as_str() {
+						Some("chat_message") => session.chat_web_rx(&said),
 						// The decoder could not run; the sound goes on.
 						Some("demodulator_error") if tuning.decoder.is_some() => {
 							tuning.take(Change::Decoder(None));
@@ -2262,6 +2281,7 @@ async fn open_web_rx(
 					say(&mut ws, json!({"type": "selectprofile", "params": {"profile": id}}).to_string()).await?;
 				}
 			}
+			Some(post) = posts.recv() => say(&mut ws, post.web_rx()).await?,
 			Some(first) = commands.recv() => {
 				let mut next = Some(first);
 				let mut retune = false;
@@ -2293,6 +2313,7 @@ async fn open_web_rx(
 				}
 			}
 			_ = check.tick() => {
+				session.chat_check();
 				if heard.elapsed() > STALL {
 					return Err(failed("No data"));
 				}

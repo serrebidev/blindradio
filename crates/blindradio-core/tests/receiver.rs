@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use blindradio_core::Engine;
-use blindradio_core::receiver::{self, Change, State};
+use blindradio_core::receiver::{self, Change, State, chat};
 use blindradio_core::station::{Source, Station};
 use blindradio_core::stream::{StationStream, start};
 use futures_util::{SinkExt, StreamExt};
@@ -61,7 +61,7 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 			"/status.json" => ("application/json", BANDS.into()),
 			"/status" => ("text/plain", STATUS.into()),
 			"/connection" => ("application/json", r#"{"allowed":true,"max_session_time":3600}"#.into()),
-			"/api/description" => ("application/json", r#"{"tuning_range":{"min_frequency":10000,"max_frequency":30000000}}"#.into()),
+			"/api/description" => ("application/json", r#"{"chat_enabled":true,"tuning_range":{"min_frequency":10000,"max_frequency":30000000}}"#.into()),
 			_ => {
 				told.lock().unwrap().pages += 1;
 				("text/html", page.to_owned())
@@ -94,7 +94,7 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 	}
 	let web = path == "/ws/";
 	let on_band = |id: &str, center: u32, span: u32| Message::text(format!(
-		r#"{{"type":"config","value":{{"sdr_id":"rtl","profile_id":"{id}","center_freq":{center},"samp_rate":{span},"start_offset_freq":0,"start_mod":"nfm","audio_compression":"none"}}}}"#
+		r#"{{"type":"config","value":{{"sdr_id":"rtl","profile_id":"{id}","center_freq":{center},"samp_rate":{span},"start_offset_freq":0,"start_mod":"nfm","audio_compression":"none","allow_chat":true}}}}"#
 	));
 	if web {
 		for said in [
@@ -108,6 +108,16 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 	if path == "/text" {
 		told.lock().unwrap().users += 1;
 	}
+	let uber_chat = path.starts_with("/ws/dxcluster?user_session_id=");
+	if path == "/chat" {
+		for said in [
+			r#"{"type":"clientIp","ip":"192.0.2.1"}"#,
+			r#"{"nickname":"O&#039;Neil","message":"old news","time":"2026-12-30 10:00","history":true}"#,
+		] {
+			ws.send(Message::text(said)).await.ok()?;
+		}
+	}
+	let quiet = uber_chat || path == "/text" || path == "/chat";
 	let mut tick = tokio::time::interval(Duration::from_millis(100));
 	loop {
 		tokio::select! {
@@ -124,6 +134,19 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 					let rds = r#"{"type":"metadata","value":{"mode":"RDS","ps":"KISS","pi":"C123","radiotext":"Hello"}}"#;
 					ws.send(Message::text(rds)).await.ok()?;
 				}
+				let said: serde_json::Value = serde_json::from_str(text).unwrap_or_default();
+				let answer = match said["type"].as_str() {
+					_ if path == "/chat" => Some(text.to_owned()),
+					Some("sendmessage") => Some(format!(r#"{{"type":"chat_message","name":{},"text":{},"color":"red"}}"#, said["name"], said["text"])),
+					Some("subscribe_chat") => Some(r#"{"type":"subscription_status","stream":"chat","enabled":true}"#.into()),
+					Some("chat_set_username") if said["username"] == "Taken" => Some(r#"{"type":"chat_error","error":"username already taken"}"#.into()),
+					Some("chat_set_username") => Some(format!(r#"{{"type":"chat_user_joined","data":{{"username":{}}}}}"#, said["username"])),
+					Some("chat_message") => Some(format!(r#"{{"type":"chat_message","data":{{"username":"Ann","message":{}}}}}"#, said["message"])),
+					_ => None,
+				};
+				if let Some(answer) = answer {
+					ws.send(Message::text(answer)).await.ok()?;
+				}
 				let mut told = told.lock().unwrap();
 				if let Some(khz) = text.strip_prefix('T').and_then(|t| t.parse().ok()) {
 					told.khz = khz;
@@ -131,7 +154,7 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 				told.mono = text == "B1" || told.mono && text != "B0";
 				told.commands.push(text.to_owned());
 			}
-			_ = tick.tick(), if path != "/text" => ws.send(Message::binary(sound.clone())).await.ok()?,
+			_ = tick.tick(), if !quiet => ws.send(Message::binary(sound.clone())).await.ok()?,
 		}
 	}
 }
@@ -333,4 +356,56 @@ fn a_spy_server_plays_and_tunes() {
 	assert!(receiver::tune(&url, 101_100_000, None));
 	until("the command", || told.lock().unwrap().contains(&[101, 101_100_000]));
 	assert_eq!(receiver::state(&url).unwrap().stereo, Some(false), "no pilot");
+}
+
+/// Writes as `name` and waits for the answer: what is spoken.
+fn written(url: &str, name: &str, text: &str, seen: &mut u64) -> (String, bool) {
+	chat::write(url, name, text).unwrap();
+	let mut news = Vec::new();
+	until("an answer in the chat", || {
+		news.extend(chat::news(url, seen));
+		!news.is_empty()
+	});
+	assert_eq!(news.len(), 1, "{news:?}");
+	(news[0].label(), news[0].own)
+}
+
+fn chats(page: &'static str) -> (Engine, StationStream, String, Shared) {
+	let (url, told) = serve(page);
+	let engine = engine();
+	let stream = play(&engine, &url);
+	until("the chat", || state_is(&url, |s| s.chat.is_some()));
+	(engine, stream, url, told)
+}
+
+#[test]
+fn an_fm_dx_chat_keeps_the_old_messages_quiet_and_sends_only_when_asked() {
+	let (_engine, _stream, url, told) = chats(FM);
+	until("the old message", || state_is(&url, |s| s.chat.as_ref().is_some_and(|c| c.lines.len() == 1)));
+	assert_eq!(receiver::state(&url).unwrap().chat.unwrap().lines[0].label(), "O'Neil: old news");
+	let mut seen = 0;
+	assert!(chat::news(&url, &mut seen).is_empty(), "nobody wants the history read out");
+	assert!(!told.lock().unwrap().commands.iter().any(|c| c.contains("message")), "nothing goes out by itself");
+	assert!(chat::write(&url, " ", "hello").is_err(), "nameless");
+	assert!(chat::write(&url, "Ann", &"a".repeat(251)).is_err(), "too long");
+	assert_eq!(written(&url, "Ann", "98.5 MHz, please?", &mut seen), ("Ann: 98.5 MHz, please?".into(), true));
+}
+
+#[test]
+fn an_open_web_rx_chat_is_in_the_session() {
+	let (_engine, _stream, url, _) = chats(WEB);
+	assert_eq!(written(&url, "Ann", "hello", &mut 0), ("Ann: hello".into(), true));
+}
+
+#[test]
+fn an_uber_sdr_chat_is_joined_with_the_first_message() {
+	let (_engine, _stream, url, told) = chats(UBER);
+	let count = |what: &str| told.lock().unwrap().commands.iter().filter(|c| c.contains(what)).count();
+	assert_eq!(count("chat_set_username"), 0, "reading takes no name");
+	let mut seen = 0;
+	assert_eq!(written(&url, "Taken", "hello", &mut seen), ("username already taken".into(), false));
+	assert_eq!(count("chat_message"), 0, "a refused name sends nothing");
+	assert_eq!(written(&url, "Ann", "hello", &mut seen).0, "Ann: hello");
+	assert_eq!(written(&url, "Ann", "again", &mut seen).0, "Ann: again");
+	assert_eq!(count("chat_set_username"), 2, "joined once");
 }

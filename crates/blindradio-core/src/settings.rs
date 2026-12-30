@@ -356,6 +356,10 @@ pub struct Settings {
 	/// Spoken confirmations of actions and shortcuts ("Recording
 	/// started", "Copied", ...). Off silences them; failures still speak.
 	pub announce_actions: bool,
+	/// New messages in a web receiver's chat, spoken as they come.
+	pub announce_chat: bool,
+	/// What the listener is called in those chats and on KiwiSDR receivers.
+	pub receiver_name: String,
 	pub close_lists_when_playing: bool,
 	pub play_last_at_startup: bool,
 	/// Moving to a station in a list plays it (dial tuning). Off: only Enter plays.
@@ -436,6 +440,8 @@ impl Default for Settings {
 			announce_titles: true,
 			announce_status: true,
 			announce_actions: true,
+			announce_chat: true,
+			receiver_name: String::new(),
 			close_lists_when_playing: false,
 			play_last_at_startup: false,
 			play_on_move: true,
