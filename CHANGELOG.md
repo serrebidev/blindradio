@@ -9,6 +9,8 @@ taken from this file by the release workflow.
 
 - Mac: Set Shortcut takes the Control key, by itself or with Command, Option and Shift. Control and Command are separate keys, so a shortcut on one leaves the other free.
 - Mac: Global Hotkeys show the keys they use. The defaults are Control+Option+Shift, as before, but the list said Cmd. If you set your own with Cmd, it now is Cmd; before, it was Control.
+- Linux: your screen reader says the name of a list, a tree or a slider, such as Volume. It said only "slider".
+- Linux: when you wait on Loading in Browse, the row says the first station once the list is there. It kept saying Loading.
 - Mac: the menus show the right shortcut. They left out the Command key.
 
 ## 0.3.43

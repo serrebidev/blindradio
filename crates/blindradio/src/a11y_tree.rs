@@ -117,6 +117,20 @@ unsafe extern "C" {
 	fn gtk_bin_get_child(bin: *mut c_void) -> *mut c_void;
 	fn gtk_bindings_activate(object: *mut c_void, keyval: u32, modifiers: u32) -> i32;
 	fn gtk_tree_view_set_enable_search(tree_view: *mut c_void, enable: i32);
+	fn gtk_tree_view_get_model(tree_view: *mut c_void) -> *mut c_void;
+	fn gtk_tree_model_get_iter_first(model: *mut c_void, iter: *mut GtkTreeIter) -> i32;
+	fn gtk_tree_model_get_path(model: *mut c_void, iter: *mut GtkTreeIter) -> *mut c_void;
+	fn gtk_tree_model_row_changed(model: *mut c_void, path: *mut c_void, iter: *mut GtkTreeIter);
+	fn gtk_tree_path_free(path: *mut c_void);
+}
+
+#[cfg(target_os = "linux")]
+#[repr(C)]
+struct GtkTreeIter {
+	stamp: i32,
+	user_data: *mut c_void,
+	user_data2: *mut c_void,
+	user_data3: *mut c_void,
 }
 
 fn id_of(item: &DataViewItem) -> usize {
@@ -387,6 +401,35 @@ impl TreeCtrl {
 	pub fn set_item_text(&self, item: &TreeItemId, text: &str) {
 		if let Some(node) = self.row(item.0) {
 			self.ctrl.set_item_text(&node, text);
+			#[cfg(target_os = "linux")]
+			self.row_changed(item.0);
+		}
+	}
+
+	/// wx only repaints a row whose text changed. Screen readers kept the old text, so the first
+	/// station of a folder stayed "Loading" for a reader that had read that row.
+	#[cfg(target_os = "linux")]
+	fn row_changed(&self, id: usize) {
+		let view = self.view();
+		if view.is_null() {
+			return;
+		}
+		let none = std::ptr::null_mut();
+		let mut iter = GtkTreeIter { stamp: 0, user_data: none, user_data2: none, user_data3: none };
+		// SAFETY: `view` is the live GtkTreeView and `id` a live row (`set_item_text` checked). The
+		// first iterator gives the model's stamp; wx keeps the item in `user_data`, as its own
+		// wxGtkDataViewModelNotifier::ItemChanged does.
+		unsafe {
+			let model = gtk_tree_view_get_model(view);
+			if model.is_null() || gtk_tree_model_get_iter_first(model, &mut iter) == 0 {
+				return;
+			}
+			iter.user_data = id as *mut c_void;
+			let path = gtk_tree_model_get_path(model, &mut iter);
+			if !path.is_null() {
+				gtk_tree_model_row_changed(model, path, &mut iter);
+				gtk_tree_path_free(path);
+			}
 		}
 	}
 
