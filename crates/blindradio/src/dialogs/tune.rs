@@ -656,10 +656,10 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			seek_up.show(seeks);
 			dialog.layout();
 		}
-		// It connects a moment after the sound.
-		if now.chat.is_some() != chats {
-			chats = now.chat.is_some();
-			chat.show(chats);
+		// It connects a moment after the sound. Then it stays: hiding a focused button loses the focus.
+		if now.chat.is_some() && !chats {
+			chats = true;
+			chat.show(true);
 			dialog.layout();
 		}
 		if let Some(antenna) = antenna
