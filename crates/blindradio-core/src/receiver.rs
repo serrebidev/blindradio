@@ -940,8 +940,24 @@ pub fn change(station_url: &str, change: Change) -> bool {
 /// Whether this address is a receiver's, connected or not. Opening one holds a listening slot on
 /// somebody's radio, so only a play does it.
 pub fn is_known(station_url: &str) -> bool {
-	Url::parse(station_url).is_ok_and(|u| u.port() == Some(8073))
+	Url::parse(station_url).is_ok_and(|u| u.port() == Some(8073) || kiwi_proxied(&u))
 		|| KNOWN.lock().contains_key(station_url)
+}
+
+/// Whether kiwisdr.com relays this receiver, as it does for about half of them.
+fn kiwi_proxied(url: &Url) -> bool {
+	url.host_str().is_some_and(|h| h.ends_with(".proxy.kiwisdr.com") || h.ends_with(".proxy2.kiwisdr.com"))
+}
+
+/// Where to ask a KiwiSDR. The lists name relayed ones without a port, and port 80 there only
+/// sends us on to 8073. The relay refuses a listener who connects often, for minutes and for every
+/// receiver behind it, so each connection saved counts.
+fn kiwi_direct(base: &Url) -> Url {
+	let mut url = base.clone();
+	if url.scheme() == "http" && url.port().is_none() && kiwi_proxied(&url) {
+		let _ = url.set_port(Some(8073));
+	}
+	url
 }
 
 pub(crate) fn remember(station_url: &str, kind: Kind) {
@@ -951,8 +967,10 @@ pub(crate) fn remember(station_url: &str, kind: Kind) {
 /// The receiver at this address when its page has nothing to add. An FM-DX page says what guests
 /// may do, so that one is always read.
 pub(crate) fn known_page(station_url: &str) -> Option<Page> {
-	let kind = KNOWN.lock().get(station_url).copied().filter(|k| matches!(k, Kind::Kiwi | Kind::OpenWebRx | Kind::Uber))?;
 	let url = Url::parse(station_url).ok()?;
+	let kind = KNOWN.lock().get(station_url).copied()
+		.or_else(|| kiwi_proxied(&url).then_some(Kind::Kiwi))
+		.filter(|k| matches!(k, Kind::Kiwi | Kind::OpenWebRx | Kind::Uber))?;
 	Some(Page {
 		tuning: link_tuning(kind, &url),
 		want: Want::of(kind, &url),
@@ -964,7 +982,8 @@ pub(crate) fn known_page(station_url: &str) -> Option<Page> {
 /// A receiver that did not answer where `known_page` said: its page tells where it is now. It is
 /// no receiver of this kind any more when this is `None`.
 async fn moved(client: &Client, page: &Page, station_url: &str) -> Option<Page> {
-	if !page.unread {
+	// A relayed KiwiSDR is nothing else, and asking more makes the relay refuse for longer.
+	if !page.unread || kiwi_proxied(&page.base) {
 		return None;
 	}
 	KNOWN.lock().remove(station_url);
@@ -1687,13 +1706,19 @@ fn kiwi_sound(message: &[u8]) -> Option<(Vec<u8>, i32)> {
 
 /// The receiver's `/status`, and where it answers: a proxy can send us on to it.
 async fn kiwi_ask(client: &Client, base: &Url) -> Result<(String, Url)> {
-	let status = base.join("status").map_err(|_| failed("Unreachable"))?;
+	let status = kiwi_direct(base).join("status").map_err(|_| failed("Unreachable"))?;
 	let response = client.get(status.clone())
 		.header("User-Agent", crate::net::user_agent_for(status.as_str()))
+		// It hangs up after each answer without saying so; the audio must not go out on that line.
+		.header("Connection", "close")
 		.timeout(CONNECT)
 		.send().await
 		.and_then(reqwest::Response::error_for_status)
-		.map_err(crate::net::http_err)?;
+		.map_err(|e| if e.is_connect() && !e.is_timeout() && kiwi_proxied(base) {
+			failed("kiwisdr.com refuses connections for now, try again in a few minutes")
+		} else {
+			crate::net::http_err(e)
+		})?;
 	let at = response.url().join("./").map_err(|_| failed("Unreachable"))?;
 	let text = response.text().await.map_err(crate::net::http_err)?;
 	if !text.lines().any(|l| l.starts_with("status=")) {
@@ -2359,6 +2384,20 @@ mod tests {
 			am_channel: 10_000,
 			..State::new(kind, "http://kiwi.example:8073/".into())
 		}
+	}
+
+	#[test]
+	fn a_relayed_kiwi_is_asked_on_its_own_port() {
+		let direct = |u: &str| kiwi_direct(&Url::parse(u).unwrap()).to_string();
+		assert_eq!(direct("http://1.proxy.kiwisdr.com"), "http://1.proxy.kiwisdr.com:8073/");
+		assert_eq!(direct("http://1.proxy2.kiwisdr.com/"), "http://1.proxy2.kiwisdr.com:8073/");
+		assert_eq!(direct("http://1.proxy.kiwisdr.com:8074/"), "http://1.proxy.kiwisdr.com:8074/");
+		assert_eq!(direct("http://kiwi.example/"), "http://kiwi.example/");
+		// A favorite, before any list is loaded.
+		let page = known_page("http://saved.proxy.kiwisdr.com/?f=4625usb").unwrap();
+		assert!(page.kind == Kind::Kiwi && page.unread);
+		assert!(is_known("http://saved.proxy.kiwisdr.com/"));
+		assert!(known_page("http://kiwisdr.com/").is_none());
 	}
 
 	#[test]

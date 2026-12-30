@@ -12,6 +12,16 @@ taken from this file by the release workflow.
 - New chat messages are spoken while the receiver plays. Announce Receiver Chat Messages in Settings turns that off.
 - Your Name on Radio Receivers in Settings is the name you write under. KiwiSDR receivers, which have no chat, show it in their list of listeners.
 
+## 0.3.44
+
+- KiwiSDR: about half of the receivers go through kiwisdr.com, which refuses you for some minutes if you connect often, such as when you arrow through a list. BlindRadio now connects less for each of them, and tells you when it is refused. It said only Unreachable.
+- Tune Receiver: Fewer Controls (Alt+L) keeps the focus. If you pressed it in one of the controls it hides, Escape and Tab could stop working.
+- Mac: Set Shortcut takes the Control key, by itself or with Command, Option and Shift. Control and Command are separate keys, so a shortcut on one leaves the other free.
+- Mac: Global Hotkeys show the keys they use. The defaults are Control+Option+Shift, as before, but the list said Cmd. If you set your own with Cmd, it now is Cmd; before, it was Control.
+- Linux: your screen reader says the name of a list, a tree or a slider, such as Volume. It said only "slider".
+- Linux: when you wait on Loading in Browse, the row says the first station once the list is there. It kept saying Loading.
+- Mac: the menus show the right shortcut. They left out the Command key.
+
 ## 0.3.43
 
 - Radio receivers open much faster. Digital Radio (DAB) takes about half as long the first time and opens at once after that. A country no longer waits for receivers that do not answer: it opens after 3 seconds at most, with those that did. BlindRadio asks them while you are still choosing a country, and remembers the answers.

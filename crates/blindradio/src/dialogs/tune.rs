@@ -327,6 +327,8 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		more.set_label(&if open.get() { s::fewer_controls() } else { s::more_controls() });
 		let (wide, high) = if open.get() { FULL_SIZE } else { SIZE };
 		dialog.set_size(Size::new(wide, high));
+		// Alt+L leaves focus where it was: hidden with its field, the window got no key at all.
+		more.set_focus();
 		show_more(open.get());
 	});
 	seek_down.show(state.can_seek());

@@ -429,7 +429,7 @@ pub fn bind(app: &Rc<RefCell<App>>) {
 			&& let Some(code) = key.get_key_code()
 			&& crate::action::is_text_edit_chord(
 				code,
-				key.control_down(),
+				crate::keys::Held::of(key),
 				key.alt_down(),
 				key.shift_down(),
 			) {
@@ -443,7 +443,7 @@ pub fn bind(app: &Rc<RefCell<App>>) {
 		let action = key.get_key_code().and_then(|code| {
 			if crate::action::space_stays_native(
 				code,
-				key.control_down(),
+				crate::keys::Held::of(&key),
 				key.alt_down(),
 				key.shift_down(),
 				on_list,
@@ -453,7 +453,7 @@ pub fn bind(app: &Rc<RefCell<App>>) {
 			app_key(
 				&a.borrow().settings,
 				code,
-				key.control_down(),
+				crate::keys::Held::of(&key),
 				key.alt_down(),
 				key.shift_down(),
 				true,

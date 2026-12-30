@@ -42,6 +42,7 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - OpenWebRX folder link ends in `#fm`, `#am`, `#dab`, `#vhf` (`Want`): goes to such a band by itself only when alone. Band change = moves all on that radio, ban by score: `BandRest`. Seek capped, uneven pace: FM-DX Scan Guard bans sweeps (50 even steps, 5 MHz).
 - `receiver/uber.rs` = UberSDR: POST `/connection`, then `/ws`, zstd frames. Rate changes with mode, resampled to 48 kHz. Commands gathered 100 ms, 429 = sent again.
 - `receiver/chat.rs` = receiver chats. `chat::write`, `chat::news(url, &mut seen)`, `State.chat`. FM-DX: `chat` socket, only if owner turned it on, no answer = none. OpenWebRX+: `allow_chat` in config, same socket. UberSDR: `ws/dxcluster`, `chat_enabled` in description, join only on first message (join is public). Own message = the server's echo, 10 s without = `Message not sent`. FM-DX lines carry writers' IPs: never show. Live tests: read only, never post on somebody's receiver.
+- `*.proxy.kiwisdr.com` = half of KiwiSDRs, listed without port. Relay limits connections per IP: too many = all refused for minutes, looks like "down", check from outside. `kiwi_direct` skips port 80 redirect, `moved` never asks again there. Tests: few plays.
 - `sources/receivers.rs` speed: `said` = one shared answer per receiver, `hearing` = open after `wait`, late answers still kept. Lists up to 2 h old shown while new ones load. `receiver::KNOWN` = kind by address: Kiwi, OpenWebRX, UberSDR play without reading page, `moved` reads it when that fails.
 - `sources/frequencies.rs` = EiBi schedules for Frequency Directory (`dialogs/frequencies.rs`). File name by season. Codes: `data/eibi-names.tsv`.
 - Left out: WebSDR (list forbids reuse), PhantomSDR (no FM), VibeServer (11 servers, 7 one person's), TV (no decoder). Checked 2026-12-30.
@@ -64,7 +65,10 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - Same station id can sit in several folders. Never find row by id first. Use row's parent (`DialTree::selected_home`).
 - Per-key path stays cheap: no `refresh_dial`, no disk, no window text. Each costs NVDA more than the app. Tree rebuild was ~600 ms on 210 rows. `now_playing` defers to poll, volume uses `save_settings_soon`.
 - Settings tabs: new control takes panel as parent. Alt letter unique per tab. Notebook fit ignores tab strip width: long tab title hides tabs behind arrows. UI test catches it (`Spinner`).
+- Linux: wx names the outer GTK widget, focus is on the inner one. `gtk_names.rs` hooks `focus-in-event`, copies the text of the label before the control. Same rule: label first.
+- Linux: wx `SetItemText` repaints only, no GTK `row-changed`, screen reader keeps old text. `a11y_tree::row_changed` sends it.
 - Hidden page control cannot take focus. Dialog `first` focus = notebook.
+- Mac: wx "control" = Command. Physical Control = `keys::Held.raw`, from raw key flags. Menu text must be `Ctrl`, `RawCtrl` (`menu_chord`), wx drops `Cmd`. Speech = `spoken_chord`. `global-hotkey` `Ctrl` = Control: `hotkeys::registered`.
 - New `Action`: `action.rs`, `keys.rs` (enum, `ALL` count, `tab`, `id`, `label`, `action`, `menu_key`), `menus.rs`, `app.rs` no-op arm if modal, `main_window::dispatch`.
 - UI tests: uiautomation `{space}` never delivers Space, use `press` table. Browser opening steals foreground, next key lost.
 - Windows shutdown: wx asks by closing the frame, any veto there blocks it. `main_window::bind` takes `QUERY_END_SESSION`, `END_SESSION` on the wx app, saves in `App::end_session`.
@@ -102,6 +106,7 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 ## Accepted, not fixable here
 - `uiautomation` patched to `vendor/uiautomation` (`Cargo.toml`), UI tests only: upstream uses chrono, RUSTSEC-2026-0543, for one stopwatch. Upstream drops chrono = delete `vendor/`, drop patch.
 - `shipfitter` patched to fork `serrebidev/shipfitter` branch `zip-9` (`Cargo.toml`): upstream pins zip 8, RUSTSEC-2026-0367, 0368, 0369, 0429. Upstream takes zip 9 = drop patch, delete fork.
+- `wx-utils` = `vendor/wx-utils`, 0.5.3 + Mac Control key (`raw_control_down`, `same_keys`, Control check box): upstream capture ignores it, issue 24. Version 0.5.999: `*` and shipfitter (`^0.5`) both pick it, upstream 0.6 would win over it silently. Upstream does it = delete, drop patch.
 - `paste` = `vendor/paste`, shim over `pastey` (`Cargo.toml` patch): wxdragon names paste, RUSTSEC-2024-0436. wxdragon moves to pastey = delete shim, drop patch.
 - `heapless` 0.8 unsound warnings RUSTSEC-2026-0574..0582: via `flacenc` 0.5.1 only, newest, still on 0.8. flacenc uses `heapless::Vec` of f64/u8 only, advisories hit Spsc, Deque, IndexMap, SortedLinkedList, treiber stack. flacenc takes heapless 0.9 = `cargo update`, drop line.
 - `unsafe` in `status_strip.rs`: COM vtables for UIA provider. No safe form without new dep.

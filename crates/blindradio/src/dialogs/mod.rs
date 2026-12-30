@@ -29,6 +29,7 @@ use wxdragon::prelude::*;
 use crate::action::{Action, app_key};
 use crate::app::App;
 use crate::bridge::WindowToken;
+use crate::keys::Held;
 use crate::main_window::dispatch;
 
 /// What a key pressed in a window does.
@@ -70,19 +71,20 @@ pub fn route_focused(
 	settings: &blindradio_core::settings::Settings,
 	own: &Action,
 	code: i32,
-	ctrl: bool,
+	held: impl Into<Held>,
 	alt: bool,
 	shift: bool,
 	in_text: bool,
 	on_list: bool,
 ) -> Route {
-	if in_text && crate::action::is_text_edit_chord(code, ctrl, alt, shift) {
+	let held: Held = held.into();
+	if in_text && crate::action::is_text_edit_chord(code, held, alt, shift) {
 		return Route::Pass;
 	}
-	if crate::action::space_stays_native(code, ctrl, alt, shift, on_list) {
+	if crate::action::space_stays_native(code, held, alt, shift, on_list) {
 		return Route::Pass;
 	}
-	route(settings, own, code, ctrl, alt, shift)
+	route(settings, own, code, held, alt, shift)
 }
 
 /// The class of the window a key event was aimed at: a char hook's
@@ -110,11 +112,11 @@ pub fn route(
 	settings: &blindradio_core::settings::Settings,
 	own: &Action,
 	code: i32,
-	ctrl: bool,
+	held: impl Into<Held>,
 	alt: bool,
 	shift: bool,
 ) -> Route {
-	match app_key(settings, code, ctrl, alt, shift, false) {
+	match app_key(settings, code, held, alt, shift, false) {
 		None => Route::Pass,
 		Some(Action::Close) => Route::Close,
 		Some(a) if a == *own => Route::FocusFirst,
@@ -157,7 +159,7 @@ pub fn run_with_refresh(
 				&a.borrow().settings,
 				&own,
 				code,
-				key.control_down(),
+				Held::of(&key),
 				key.alt_down(),
 				key.shift_down(),
 				in_text,

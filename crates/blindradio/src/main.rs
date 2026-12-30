@@ -9,6 +9,8 @@ mod bridge;
 mod clipboard;
 mod context_menu;
 mod dialogs;
+#[cfg(target_os = "linux")]
+mod gtk_names;
 mod help;
 mod hotkeys;
 mod i18n;
@@ -58,6 +60,8 @@ fn main() {
 		let saved = blindradio_core::settings::Settings::load(&app::data_dir());
 		i18n::init(saved.language.as_deref());
 		let win = main_window::build();
+		#[cfg(target_os = "linux")]
+		gtk_names::install();
 		let frame = win.frame;
 		let app = match App::new(win) {
 			Ok(a) => Rc::new(RefCell::new(a)),

@@ -103,8 +103,37 @@ impl HotkeyAction {
 pub fn bound(settings: &Settings, action: HotkeyAction) -> Option<KeyChord> {
 	match settings.hotkeys.get(action.id()) {
 		Some(text) => KeyChord::parse(text),
-		None => KeyChord::parse(action.default_chord()),
+		None => default_chord(action, cfg!(target_os = "macos")),
 	}
+}
+
+/// The default as it is registered. On a `mac` these always were on Control, not on Command,
+/// which is what a plain `Ctrl` means there.
+fn default_chord(action: HotkeyAction, mac: bool) -> Option<KeyChord> {
+	let mut chord = KeyChord::parse(action.default_chord())?;
+	if mac {
+		(chord.ctrl, chord.raw_ctrl) = (false, chord.ctrl);
+	}
+	Some(chord)
+}
+
+/// `chord` in the words the `global-hotkey` crate knows. Its `Ctrl` is physical Control on every
+/// system, ours is Command on a `mac`.
+#[cfg_attr(windows, allow(dead_code))]
+fn registered(chord: &KeyChord, mac: bool) -> String {
+	let mut parts = Vec::new();
+	for (held, name) in [
+		(chord.raw_ctrl || (chord.ctrl && !mac), "Ctrl"),
+		((chord.ctrl && mac) || chord.win, "Super"),
+		(chord.alt, "Alt"),
+		(chord.shift, "Shift"),
+	] {
+		if held {
+			parts.push(name);
+		}
+	}
+	parts.push(&chord.key);
+	parts.join("+")
 }
 
 /// Every action with its chord, `None` where the user cleared it.
@@ -228,7 +257,7 @@ mod platform {
 		let mut failed = Vec::new();
 		let mut bound: Vec<(u32, HotkeyAction)> = Vec::new();
 		for (chord, action) in bindings {
-			match chord.to_shortcut_string().parse::<HotKey>() {
+			match super::registered(&chord, cfg!(target_os = "macos")).parse::<HotKey>() {
 				Ok(hotkey) => match manager.register(hotkey) {
 					Ok(()) => bound.push((hotkey.id(), action)),
 					Err(_) => failed.push(chord),
@@ -300,7 +329,7 @@ impl wx_utils::shortcuts::ShortcutModel for Model {
 	fn chord(&self, _tab: usize, action: HotkeyAction) -> Option<KeyChord> {
 		match self.bindings.get(action.id()) {
 			Some(bound) => bound.clone(),
-			None => KeyChord::parse(action.default_chord()),
+			None => default_chord(action, cfg!(target_os = "macos")),
 		}
 	}
 
@@ -386,6 +415,18 @@ mod tests {
 				.key
 				.eq_ignore_ascii_case("P")
 		);
+	}
+
+	#[test]
+	fn mac_hotkeys_register_the_keys_they_show() {
+		let play = |mac| default_chord(HotkeyAction::PlayPause, mac).unwrap();
+		assert_eq!(play(true).to_shortcut_string(), "RawCtrl+Alt+Shift+P");
+		assert_eq!(registered(&play(true), true), "Ctrl+Alt+Shift+P");
+		assert_eq!(registered(&play(false), false), "Ctrl+Alt+Shift+P");
+		let user = |text| KeyChord::parse(text).unwrap();
+		assert_eq!(registered(&user("Ctrl+F9"), true), "Super+F9");
+		assert_eq!(registered(&user("RawCtrl+Ctrl+F9"), true), "Ctrl+Super+F9");
+		assert_eq!(registered(&user("Ctrl+F9"), false), "Ctrl+F9");
 	}
 
 	#[test]
