@@ -1,4 +1,4 @@
-//! Radios people share on the web, from their public lists: FM-DX, KiwiSDR, OpenWebRX and
+//! Radios people share on the web, from their public lists: FM-DX, KiwiSDR, UberSDR, OpenWebRX and
 //! SpyServer, sorted by what there is to hear and by country. Playing one is `receiver.rs`.
 
 use super::{Node, answers};
@@ -12,22 +12,37 @@ use serde_json::Value;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, OnceCell, mpsc};
 
 pub(super) const ROOT: &str = "receivers";
 const CACHE_AGE: Duration = Duration::from_secs(15 * 60);
 /// A list that did not answer is asked again sooner.
 const RETRY_AGE: Duration = Duration::from_secs(60);
-/// The bands an owner set up change rarely.
-const BANDS_AGE: Duration = Duration::from_secs(60 * 60);
-const ASK: Duration = Duration::from_secs(5);
-/// Receivers asked at the same time.
-const ASKED_AT_ONCE: usize = 48;
+/// Lists up to this old are shown while new ones are read: receivers come and go slowly.
+const STALE_AGE: Duration = Duration::from_secs(2 * 60 * 60);
+const LIST: Duration = Duration::from_secs(10);
+/// What an owner set up changes rarely.
+const SETUP_AGE: Duration = Duration::from_secs(60 * 60);
+/// A SpyServer fills up and frees up.
+const SPY_AGE: Duration = Duration::from_secs(10 * 60);
+const SILENT_AGE: Duration = Duration::from_secs(5 * 60);
+const ASK: Duration = Duration::from_secs(4);
+const ASK_SPY: Duration = Duration::from_secs(2);
+/// A folder opens after this long with those that have answered. The rest are still waited for, so
+/// the next one opens with them.
+const COUNTRY_WAIT: Duration = Duration::from_secs(3);
+const EVERYWHERE_WAIT: Duration = Duration::from_secs(12);
+/// Receivers asked at the same time. A Mac lets a program open only 256 connections and files.
+const ASKED_AT_ONCE: usize = 96;
 /// SpyServers one search tries to reach.
 const SEARCH_ASKS: usize = 12;
 /// A receiver farther than this from every place with a known country gets none.
 const NEAR_KM: f64 = 150.0;
 const ELSEWHERE: &str = "Other";
+/// The folder of FM receivers that let their guests tune.
+const TUNABLE: &str = "tune";
+/// How much of an owner's own words is kept.
+const ABOUT_LENGTH: usize = 600;
 
 fn title(want: Want) -> &'static str {
 	match want {
@@ -58,15 +73,32 @@ struct Point {
 }
 
 type Bands = Vec<(String, (u64, u64))>;
-/// When the list was read, how long it stays good, and the list.
-type Kept = (Instant, Duration, Arc<Vec<Row>>);
+
+/// The joined lists.
+struct Kept {
+	read: Instant,
+	/// When to read them again.
+	due: Instant,
+	/// Every list answered.
+	all: bool,
+	rows: Arc<Vec<Row>>,
+}
+
+/// What a receiver itself said. `None`: nothing, or not what was hoped for.
+#[derive(Clone, Default)]
+struct Said {
+	at: Option<Instant>,
+	/// One question at a time: whoever asks meanwhile gets the same answer.
+	bands: Arc<OnceCell<Option<Bands>>>,
+}
 
 pub(super) struct Receivers {
-	/// FM-DX, KiwiSDR, Receiverbook, rx-tx.info, Airspy.
-	lists: [String; 5],
+	/// FM-DX, KiwiSDR, Receiverbook, rx-tx.info, Airspy, UberSDR.
+	lists: [String; 6],
 	rows: Mutex<Option<Kept>>,
-	/// What OpenWebRX receivers said they are set up for, by address. `None`: no answer.
-	bands: Mutex<HashMap<String, (Instant, Option<Bands>)>>,
+	/// By address. OpenWebRX says what its bands are; a SpyServer that answers, and an FM-DX
+	/// receiver that lets guests tune, have an empty list.
+	said: parking_lot::Mutex<HashMap<String, Said>>,
 }
 
 fn folder(id: String, name: &str) -> Node {
@@ -100,6 +132,12 @@ fn text(value: &Value) -> Option<String> {
 	known(&plain(&raw))
 }
 
+/// An owner's own words, their lines joined.
+fn words(value: &Value) -> Option<String> {
+	let lines: Vec<String> = value.as_str()?.lines().filter_map(|l| known(&plain(l))).collect();
+	known(&lines.join("; ").chars().take(ABOUT_LENGTH).collect::<String>())
+}
+
 fn country_of(code: &str) -> Option<String> {
 	let code = code.trim().to_uppercase();
 	let name = super::moondust::country_name(&code);
@@ -121,7 +159,7 @@ fn row(kind: Kind, name: String, address: &str, place: Option<String>, country: 
 		_ => name,
 	};
 	// The dial must not open the ones beside the one playing.
-	crate::receiver::remember(url.as_str());
+	crate::receiver::remember(url.as_str(), kind);
 	Some(Row {
 		kind,
 		station: Station {
@@ -130,6 +168,7 @@ fn row(kind: Kind, name: String, address: &str, place: Option<String>, country: 
 				Kind::Kiwi => "kiwi",
 				Kind::OpenWebRx => "webrx",
 				Kind::SpyServer => "spy",
+				Kind::Uber => "uber",
 			}),
 			name,
 			url: url.to_string(),
@@ -161,7 +200,8 @@ fn fm_dx(list: &Value) -> Vec<Row> {
 		.filter(|r| r["status"].as_u64() == Some(ONLINE))
 		.filter_map(|r| {
 			let country = r["country"].as_str().and_then(country_of).or_else(|| text(&r["countryName"]));
-			let row = row(Kind::FmDx, text(&r["name"])?, r["url"].as_str()?, text(&r["city"]), country)?;
+			let mut row = row(Kind::FmDx, text(&r["name"])?, r["url"].as_str()?, text(&r["city"]), country)?;
+			row.station.details.about = words(&r["desc"]);
 			Some(Row { at: place(&r["coords"]), ..row })
 		})
 		.collect()
@@ -177,8 +217,29 @@ fn kiwi(list: &Value) -> Vec<Row> {
 				&& r["flagged"] != true
 		})
 		.filter_map(|r| {
-			let row = row(Kind::Kiwi, text(&r["name"])?, r["url"].as_str()?, text(&r["loc"]), None)?;
+			let mut row = row(Kind::Kiwi, text(&r["name"])?, r["url"].as_str()?, text(&r["loc"]), None)?;
+			row.station.details.antenna = words(&r["antenna"]);
+			// Its options follow, between invisible separators.
+			row.station.details.equipment = r["sdr_hw"].as_str()
+				.and_then(|hw| hw.split('\u{2063}').next())
+				.and_then(|hw| known(&plain(hw)));
 			Some(Row { at: place(&r["gps"]), ..row })
+		})
+		.collect()
+}
+
+/// UberSDR's own list, those with a place free that take a listener without a check for robots.
+fn uber(list: &Value) -> Vec<Row> {
+	list["instances"].as_array().into_iter().flatten()
+		.filter(|r| {
+			r["is_online"] == true && r["human_check"] != true && r["available_clients"].as_u64().unwrap_or(0) > 0
+		})
+		.filter_map(|r| {
+			let country = r["country_code"].as_str().and_then(country_of).or_else(|| text(&r["country_name"]));
+			let name = text(&r["name"]).or_else(|| text(&r["callsign"]))?;
+			let mut row = row(Kind::Uber, name, r["public_url"].as_str()?, text(&r["location"]), country)?;
+			row.station.details.call_sign = text(&r["callsign"]);
+			Some(Row { at: r["latitude"].as_f64().zip(r["longitude"].as_f64()).filter(|at| *at != (0.0, 0.0)), ..row })
 		})
 		.collect()
 }
@@ -260,7 +321,9 @@ fn spy_servers(list: &Value) -> Vec<Row> {
 			let at = at["lat"].as_f64().zip(at["long"].as_f64()).filter(|at| *at != (0.0, 0.0));
 			let region = if at.is_some_and(|(_, long)| long < -30.0) { format!("#{AMERICAN}") } else { String::new() };
 			let url = format!("sdr://{}:{}{region}", r["streamingHost"].as_str()?.trim(), r["streamingPort"].as_u64()?);
-			Some(Row { at, low: false, ..row(Kind::SpyServer, name, &url, None, None)? })
+			let mut row = row(Kind::SpyServer, name, &url, None, None)?;
+			row.station.details.equipment = text(&r["deviceType"]);
+			Some(Row { at, low: false, ..row })
 		})
 		.collect()
 }
@@ -329,9 +392,31 @@ fn wanting(row: &Row, want: Want) -> Station {
 		url.set_fragment(Some(want.id()));
 		station.url = url.into();
 		station.id = format!("webrx:{}", station.url);
-		crate::receiver::remember(&station.url);
+		crate::receiver::remember(&station.url, Kind::OpenWebRx);
 	}
 	station
+}
+
+/// One of the folders under Radio Receivers.
+#[derive(Clone, Copy)]
+struct Shelf {
+	want: Want,
+	/// Only receivers whose owner lets any listener tune.
+	guests_tune: bool,
+}
+
+impl Shelf {
+	fn of(slug: &str) -> Option<Shelf> {
+		if slug == TUNABLE {
+			return Some(Shelf { want: Want::Fm, guests_tune: true });
+		}
+		Want::ALL.into_iter().find(|w| w.id() == slug).map(|want| Shelf { want, guests_tune: false })
+	}
+
+	/// OpenWebRX is left out of the tunable ones: listeners tune there only inside the band it is on.
+	fn may_have(self, row: &Row) -> bool {
+		row.may_have(self.want) && !(self.guests_tune && row.kind == Kind::OpenWebRx)
+	}
 }
 
 impl Row {
@@ -339,7 +424,7 @@ impl Row {
 	fn may_have(&self, want: Want) -> bool {
 		match self.kind {
 			Kind::FmDx | Kind::SpyServer => want == Want::Fm,
-			Kind::Kiwi => want == Want::Am,
+			Kind::Kiwi | Kind::Uber => want == Want::Am,
 			Kind::OpenWebRx => if want == Want::Am { self.low } else { self.high },
 		}
 	}
@@ -350,26 +435,47 @@ impl Row {
 }
 
 impl Receivers {
-	pub(super) fn new(lists: [String; 5]) -> Self {
-		Self { lists, rows: Mutex::default(), bands: Mutex::default() }
+	pub(super) fn new(lists: [String; 6]) -> Arc<Self> {
+		Arc::new(Self { lists, rows: Mutex::default(), said: parking_lot::Mutex::default() })
 	}
 
 	/// Ready before the first search asks.
-	pub(super) async fn warm(&self, client: &Client) {
+	pub(super) async fn warm(self: &Arc<Self>, client: &Client) {
 		let _ = self.rows(client).await;
 	}
 
-	/// A list that fails leaves the others' rows.
-	async fn rows(&self, client: &Client) -> Result<Arc<Vec<Row>>> {
+	async fn rows(self: &Arc<Self>, client: &Client) -> Result<Arc<Vec<Row>>> {
 		let mut cache = self.rows.lock().await;
-		if let Some((read, age, rows)) = &*cache
-			&& read.elapsed() < *age
+		if let Some(kept) = &mut *cache
+			&& (Instant::now() < kept.due || kept.read.elapsed() < STALE_AGE)
 		{
-			return Ok(rows.clone());
+			if Instant::now() >= kept.due {
+				// Nobody else reads them meanwhile.
+				kept.due = Instant::now() + RETRY_AGE;
+				let (me, client) = (self.clone(), client.clone());
+				tokio::spawn(async move {
+					if let Ok(new) = me.read(&client).await {
+						let mut cache = me.rows.lock().await;
+						// A list that failed now would take its rows away.
+						if new.all || cache.as_ref().is_none_or(|old| !old.all) {
+							*cache = Some(new);
+						}
+					}
+				});
+			}
+			return Ok(kept.rows.clone());
 		}
-		let get = |i: usize| get_bytes_within(client, &self.lists[i], Duration::from_secs(20));
-		let (a, b, c, d, e) = tokio::join!(get(0), get(1), get(2), get(3), get(4));
-		let replies = [&a, &b, &c, &d, &e];
+		let new = self.read(client).await?;
+		let rows = new.rows.clone();
+		*cache = Some(new);
+		Ok(rows)
+	}
+
+	/// A list that fails leaves the others' rows.
+	async fn read(&self, client: &Client) -> Result<Kept> {
+		let get = |i: usize| get_bytes_within(client, &self.lists[i], LIST);
+		let (a, b, c, d, e, f) = tokio::join!(get(0), get(1), get(2), get(3), get(4), get(5));
+		let replies = [&a, &b, &c, &d, &e, &f];
 		let all = replies.iter().all(|r| r.is_ok());
 		if replies.iter().all(|r| r.is_err()) {
 			return Err(a.err().unwrap_or_else(|| CoreError::Http("Unreachable".into())));
@@ -384,6 +490,7 @@ impl Receivers {
 			rows.extend(kiwi(&json(b)));
 			rows.extend(open_web_rx(&page(c)));
 			rows.extend(spy_servers(&json(e)));
+			rows.extend(uber(&json(f)));
 			joined(rows, more, points)
 		})
 		.await
@@ -391,83 +498,111 @@ impl Receivers {
 		if rows.is_empty() {
 			return Err(CoreError::Http("Bad reply".into()));
 		}
-		let rows = Arc::new(rows);
-		*cache = Some((Instant::now(), if all { CACHE_AGE } else { RETRY_AGE }, rows.clone()));
-		Ok(rows)
+		let read = Instant::now();
+		Ok(Kept { read, due: read + if all { CACHE_AGE } else { RETRY_AGE }, all, rows: Arc::new(rows) })
 	}
 
-	/// The bands of an OpenWebRX receiver, by its own word.
-	async fn bands(&self, client: &Client, url: &str) -> Option<Bands> {
-		if let Some((read, bands)) = self.bands.lock().await.get(url)
-			&& read.elapsed() < BANDS_AGE
-		{
-			return bands.clone();
-		}
-		let status = Url::parse(url).ok()?.join("status.json").ok()?;
-		let bands = get_bytes_within(client, status.as_str(), ASK).await.ok()
-			.and_then(|body| serde_json::from_slice::<Value>(&body).ok())
-			.map(|status| web_bands(&status));
-		self.bands.lock().await.insert(url.to_owned(), (Instant::now(), bands.clone()));
-		bands
+	/// What the receiver at `url` said lately, or says to `ask` now.
+	async fn said(&self, url: &str, good: Duration, ask: impl Future<Output = Option<Bands>>) -> Option<Bands> {
+		let answer = {
+			let mut all = self.said.lock();
+			let said = all.entry(url.to_owned()).or_default();
+			let age = if said.bands.get().is_some_and(Option::is_some) { good } else { SILENT_AGE };
+			if said.at.is_some_and(|at| at.elapsed() >= age) {
+				*said = Said::default();
+			}
+			said.at.get_or_insert_with(Instant::now);
+			said.bands.clone()
+		};
+		answer.get_or_init(|| ask).await.clone()
 	}
 
-	async fn hears(&self, client: &Client, row: &Row, want: Want) -> bool {
+	async fn hears(&self, client: &Client, row: &Row, shelf: Shelf) -> bool {
+		let url = &row.station.url;
 		match row.kind {
-			Kind::FmDx | Kind::Kiwi => true,
-			Kind::OpenWebRx => self.bands(client, &row.station.url).await
-				.is_some_and(|bands| bands.iter().any(|(name, range)| want.fits(name, *range))),
-			Kind::SpyServer => match Url::parse(&row.station.url) {
-				Ok(url) => crate::receiver::spy_answers(&url, Duration::from_secs(4)).await,
-				Err(_) => false,
-			},
+			Kind::FmDx if shelf.guests_tune => self.said(url, SETUP_AGE, async {
+				let at = Url::parse(url).ok()?;
+				let page = get_bytes_within(client, url, ASK).await.ok()?;
+				crate::receiver::guests_tune(&at, &String::from_utf8_lossy(&page)).then(Vec::new)
+			}).await.is_some(),
+			Kind::FmDx | Kind::Kiwi | Kind::Uber => true,
+			Kind::OpenWebRx => self.said(url, SETUP_AGE, async {
+				let status = Url::parse(url).ok()?.join("status.json").ok()?;
+				let body = get_bytes_within(client, status.as_str(), ASK).await.ok()?;
+				Some(web_bands(&serde_json::from_slice(&body).ok()?))
+			}).await.is_some_and(|bands| bands.iter().any(|(name, range)| shelf.want.fits(name, *range))),
+			Kind::SpyServer => self.said(url, SPY_AGE, async {
+				crate::receiver::spy_answers(&Url::parse(url).ok()?, ASK_SPY).await.then(Vec::new)
+			}).await.is_some(),
 		}
 	}
 
-	/// Those of `rows` that have it now, in the same order.
-	async fn hearing(&self, client: &Client, rows: Vec<Row>, want: Want) -> Vec<Row> {
-		futures_util::stream::iter(rows)
-			.map(|row| async move {
-				let hears = self.hears(client, &row, want).await;
-				hears.then_some(row)
-			})
-			.buffered(ASKED_AT_ONCE)
-			.filter_map(std::future::ready)
-			.collect()
-			.await
+	/// Those of `rows` that say within `wait` that they have it now, in the same order. The others
+	/// are still asked after that: their answers are kept.
+	async fn hearing(self: &Arc<Self>, client: &Client, rows: Vec<Row>, shelf: Shelf, wait: Duration) -> Vec<Row> {
+		let deadline = tokio::time::Instant::now() + wait;
+		let (tx, mut rx) = mpsc::unbounded_channel();
+		let (me, client) = (self.clone(), client.clone());
+		tokio::spawn(async move {
+			futures_util::stream::iter(rows.into_iter().enumerate())
+				.for_each_concurrent(ASKED_AT_ONCE, |(at, row)| {
+					let (me, client, tx) = (&me, &client, &tx);
+					async move {
+						if me.hears(client, &row, shelf).await {
+							let _ = tx.send((at, row));
+						}
+					}
+				})
+				.await;
+		});
+		let mut heard = Vec::new();
+		while let Ok(Some(one)) = tokio::time::timeout_at(deadline, rx.recv()).await {
+			heard.push(one);
+		}
+		heard.sort_by_key(|(at, _)| *at);
+		heard.into_iter().map(|(_, row)| row).collect()
 	}
 
-	pub(super) async fn children(&self, client: &Client, id: &str) -> Result<Vec<Node>> {
+	pub(super) async fn children(self: &Arc<Self>, client: &Client, id: &str) -> Result<Vec<Node>> {
 		let mut path = id.splitn(3, '/').skip(1);
 		let Some(slug) = path.next() else {
-			return Ok(Want::ALL.map(|w| folder(format!("{ROOT}/{}", w.id()), title(w))).into());
+			let mut shelves: Vec<Node> = Want::ALL.map(|w| folder(format!("{ROOT}/{}", w.id()), title(w))).into();
+			shelves.insert(1, folder(format!("{ROOT}/{TUNABLE}"), "FM Radio You Can Tune"));
+			return Ok(shelves);
 		};
-		let Some(want) = Want::ALL.into_iter().find(|w| w.id() == slug) else {
+		let Some(shelf) = Shelf::of(slug) else {
 			return Ok(vec![]);
 		};
 		let country = path.next();
-		let mut rows: Vec<Row> = self.rows(client).await?.iter()
-			.filter(|r| r.may_have(want) && country.is_none_or(|c| r.country() == c))
+		let rows: Vec<Row> = self.rows(client).await?.iter()
+			.filter(|r| shelf.may_have(r) && country.is_none_or(|c| r.country() == c))
 			.cloned()
 			.collect();
-		// Few have DAB: without asking, most countries would open empty.
-		if country.is_some() || want == Want::Dab {
-			rows = self.hearing(client, rows, want).await;
+		if country.is_some() {
+			let rows = self.hearing(client, rows, shelf, COUNTRY_WAIT).await;
+			return Ok(rows.iter().map(|r| Node::Station(if shelf.guests_tune { r.station.clone() } else { wanting(r, shelf.want) })).collect());
 		}
-		if country.is_none() {
-			let countries: BTreeSet<&str> = rows.iter().map(Row::country).filter(|c| *c != ELSEWHERE).collect();
-			let other = rows.iter().any(|r| r.country() == ELSEWHERE).then_some(ELSEWHERE);
-			return Ok(countries.into_iter().chain(other).map(|c| folder(format!("{id}/{c}"), c)).collect());
-		}
-		Ok(rows.iter().map(|r| Node::Station(wanting(r, want))).collect())
+		let rows = if shelf.want == Want::Dab {
+			// Few have it: without asking, most countries would open empty.
+			self.hearing(client, rows, shelf, EVERYWHERE_WAIT).await
+		} else {
+			// Asked while the listener looks for a country, so that one opens at once.
+			self.hearing(client, rows.clone(), shelf, Duration::ZERO).await;
+			rows
+		};
+		let countries: BTreeSet<&str> = rows.iter().map(Row::country).filter(|c| *c != ELSEWHERE).collect();
+		let other = rows.iter().any(|r| r.country() == ELSEWHERE).then_some(ELSEWHERE);
+		Ok(countries.into_iter().chain(other).map(|c| folder(format!("{id}/{c}"), c)).collect())
 	}
 
-	pub(super) async fn search(&self, client: &Client, name: &str) -> Result<Vec<Station>> {
+	pub(super) async fn search(self: &Arc<Self>, client: &Client, name: &str) -> Result<Vec<Station>> {
 		let rows = self.rows(client).await?;
 		let (spy, mut found): (Vec<Row>, Vec<Row>) = rows.iter()
 			.filter(|r| answers(&r.station, name))
 			.cloned()
 			.partition(|r| r.kind == Kind::SpyServer);
-		found.extend(self.hearing(client, spy.into_iter().take(SEARCH_ASKS).collect(), Want::Fm).await);
+		let shelf = Shelf { want: Want::Fm, guests_tune: false };
+		found.extend(self.hearing(client, spy.into_iter().take(SEARCH_ASKS).collect(), shelf, ASK_SPY).await);
 		Ok(found.into_iter().map(|r| r.station).collect())
 	}
 }
@@ -485,16 +620,25 @@ mod tests {
 	fn lists_keep_what_can_play() {
 		let fm = fm_dx(&json!({"dataset": [
 			{"name": " Cheltenham", "city": "Cheltenham", "url": "https://a.example", "status": 1, "country": "gb", "coords": ["51.9", "-2.07"]},
-			{"name": "Off", "url": "https://b.example", "status": 0},
+			{"name": "Off", "url": "https://b.example", "status": 0, "desc": "x"},
 			{"name": "Home", "url": "http://192.168.1.4", "status": 1},
 		]}));
 		assert_eq!((names(&fm), fm[0].country(), fm[0].at), (vec!["Cheltenham"], "United Kingdom", Some((51.9, -2.07))));
 		let kiwis = kiwi(&json!({"receivers": [
-			{"name": "\\u26f0 Hill 🇳🇱🇳🇱 \\u25ba", "loc": "Assen", "url": "http://k.example:8073", "status": "active", "offline": false, "ext_api": 2},
+			{"name": "\\u26f0 Hill 🇳🇱🇳🇱 \\u25ba", "loc": "Assen", "url": "http://k.example:8073", "status": "active", "offline": false, "ext_api": 2, "antenna": "Loop\n42 m", "sdr_hw": "KiwiSDR 2 v1.902 \u{2063} GPS"},
 			{"name": "Web only", "url": "http://l.example:8073", "status": "active", "offline": false, "ext_api": 0},
 			{"name": "Unknown", "url": "http://m.example:8073", "status": "active", "offline": false},
 		]}));
 		assert_eq!(names(&kiwis), ["Hill ►, Assen"]);
+		let about = &kiwis[0].station.details;
+		assert_eq!((about.antenna.as_deref(), about.equipment.as_deref()), (Some("Loop; 42 m"), Some("KiwiSDR 2 v1.902")));
+		let ubers = uber(&json!({"instances": [
+			{"name": "Yard", "callsign": "KH2R", "location": "Kerhonkson, NY", "country_code": "us", "public_url": "https://u.example/", "is_online": true, "available_clients": 3, "latitude": 41.7, "longitude": -74.2},
+			{"name": "Full", "public_url": "https://v.example/", "is_online": true, "available_clients": 0},
+			{"name": "Robots out", "public_url": "https://w.example/", "is_online": true, "available_clients": 3, "human_check": true},
+		]}));
+		assert_eq!((names(&ubers), ubers[0].station.id.as_str()), (vec!["Yard, Kerhonkson, NY"], "uber:https://u.example/"));
+		assert!(ubers[0].may_have(Want::Am) && !ubers[0].may_have(Want::Fm));
 		let web = open_web_rx(r#"<script>var receivers = [{"label":"Bern","location":{"coordinates":[7.4,46.9]},"receivers":[
 			{"label":"HF","url":"http://o.example/","type":"OpenWebRX"},
 			{"label":"K","url":"http://p.example/","type":"KiwiSDR"}]}];

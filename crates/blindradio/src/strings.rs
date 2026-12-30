@@ -1227,6 +1227,46 @@ pub fn filter_width_said() -> String {
 pub fn filter_width_range() -> String {
 	patois::t("Enter a filter width from 0.05 kHz, or Automatic")
 }
+pub fn low_cut() -> String {
+	patois::t("Low Cut in H&z from the frequency")
+}
+pub fn high_cut() -> String {
+	patois::t("&High Cut in Hz from the frequency")
+}
+pub fn filter_cut_said() -> String {
+	patois::t("Filter {low} to {high} Hz")
+}
+pub fn cut_range() -> String {
+	patois::t("Enter a low cut and a higher high cut, in Hz")
+}
+pub fn frequencies_button() -> String {
+	patois::t("Frequenc&y Directory…")
+}
+pub fn frequencies_title() -> String {
+	patois::t("Frequency Directory, from EiBi")
+}
+pub fn frequencies_search() -> String {
+	patois::t("&Search for a station, country, language or kHz, then Enter")
+}
+pub fn frequencies_now() -> String {
+	patois::t("Only What Is On &Now")
+}
+pub fn frequencies_list() -> String {
+	patois::t("&Results")
+}
+pub fn frequencies_found() -> String {
+	patois::t("{count} found")
+}
+pub fn frequencies_first() -> String {
+	patois::t("First {shown} of {count} found")
+}
+pub fn frequencies_loading() -> String {
+	patois::t("Loading schedules")
+}
+/// Prefix: `Schedules not loaded: <reason>`.
+pub fn frequencies_failed() -> String {
+	patois::t("Schedules not loaded: ")
+}
 pub fn squelch() -> String {
 	patois::t("S&quelch, silent below")
 }
@@ -1272,6 +1312,12 @@ pub fn clear_recent_searches() -> String {
 pub fn recent_searches_cleared() -> String {
 	patois::t("Recent searches cleared")
 }
+pub fn open_station_website() -> String {
+	patois::t("Open &Website")
+}
+pub fn play_random_here() -> String {
+	patois::t("Play Rando&m from This List")
+}
 pub fn station_info_item() -> String {
 	patois::t("Station &Info…")
 }
@@ -1313,6 +1359,15 @@ pub fn info_sample_rate() -> String {
 }
 pub fn info_channels() -> String {
 	patois::t("Channels")
+}
+pub fn info_antenna() -> String {
+	patois::t("Antenna")
+}
+pub fn info_equipment() -> String {
+	patois::t("Equipment")
+}
+pub fn info_about() -> String {
+	patois::t("About")
 }
 pub fn info_homepage() -> String {
 	patois::t("Homepage")

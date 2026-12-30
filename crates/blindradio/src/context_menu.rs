@@ -46,6 +46,10 @@ pub enum Item {
 	EditStation,
 	FindReplacement,
 	StationInfo,
+	/// The station's page, where it has one.
+	Website,
+	/// Another station of the same list.
+	PlayRandom,
 	Export,
 	/// Every collection but Custom Stations: id, name, holds the station.
 	AddToCollection(Vec<(String, String, bool)>),
@@ -93,6 +97,8 @@ pub enum Choice {
 	EditStation,
 	FindReplacement,
 	StationInfo,
+	Website,
+	PlayRandom,
 	Export,
 	/// Into or out of the collection with this id.
 	Toggle(String),
@@ -147,6 +153,10 @@ pub fn items_for(
 				}
 				items.insert(4, Item::FindReplacement);
 			}
+			if website(st).is_some() {
+				let at = items.iter().position(|i| *i == Item::StationInfo).map_or(items.len(), |i| i + 1);
+				items.insert(at, Item::Website);
+			}
 			push_folder_menus(lib, &mut items);
 			// Imported stations get `custom:` ids too, so only Custom Stations membership counts.
 			let custom = lib
@@ -180,6 +190,11 @@ pub fn items_for(
 		}
 		Target::Other => Err(s::nothing_to_do()),
 	}
+}
+
+/// The station's page, when a browser can open it.
+pub fn website(station: &Station) -> Option<&str> {
+	station.details.homepage.as_deref().filter(|url| crate::help::is_web(url))
 }
 
 /// Add to Favorites Folder and Add to Collection Folder, when such folders exist.
@@ -333,6 +348,12 @@ pub fn popup(app: &Rc<RefCell<App>>, window: &dyn WxWidget, items: &[Item]) -> O
 					"",
 					ItemKind::Normal,
 				);
+			}
+			Item::Website => {
+				menu.append(add(Choice::Website), &s::open_station_website(), "", ItemKind::Normal);
+			}
+			Item::PlayRandom => {
+				menu.append(add(Choice::PlayRandom), &s::play_random_here(), "", ItemKind::Normal);
 			}
 			Item::StationInfo => {
 				menu.append(
@@ -653,6 +674,12 @@ pub fn apply(app: &Rc<RefCell<App>>, parent: &dyn WxWidget, station: &Station, c
 			return;
 		}
 		Choice::StationInfo => Action::StationInfo,
+		Choice::Website => {
+			if !website(station).is_some_and(crate::help::open_page) {
+				app.borrow_mut().say(&s::no_browser());
+			}
+			return;
+		}
 		Choice::Toggle(id) => return app.borrow_mut().toggle_in_collection(&id, station),
 		Choice::NewCollection => {
 			// Modal: outside the borrow.
@@ -681,8 +708,9 @@ pub fn apply(app: &Rc<RefCell<App>>, parent: &dyn WxWidget, station: &Station, c
 				&[],
 			);
 		}
-		// Collection owners handle their own.
+		// List and collection owners handle their own.
 		Choice::Rename
+		| Choice::PlayRandom
 		| Choice::PickFolder(_)
 		| Choice::Delete
 		| Choice::CopyFolder
@@ -746,6 +774,17 @@ mod tests {
 			items[3],
 			Item::AddToCollectionFolder(vec![(jazz, vec![0], "Jazz / Rock".into())])
 		);
+	}
+
+	#[test]
+	fn only_a_web_page_can_be_opened() {
+		let mut st = station("kiwi:1");
+		assert_eq!(website(&st), None);
+		st.details.homepage = Some("file:///etc/passwd".into());
+		assert_eq!(website(&st), None);
+		st.details.homepage = Some("HTTPS://kiwi.example/".into());
+		let items = items_for(&Target::Station(&st), &Library::default(), false).unwrap();
+		assert_eq!(items[3..5], [Item::StationInfo, Item::Website]);
 	}
 
 	#[test]

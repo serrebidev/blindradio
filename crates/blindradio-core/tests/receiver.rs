@@ -24,6 +24,7 @@ const BANDS: &str = r#"{"receiver":{"name":"Hill"},"sdrs":[{"name":"RTL","profil
 	{"name":"2 m","center_freq":145000000,"sample_rate":2000000},
 	{"name":"FM","center_freq":98000000,"sample_rate":2400000}]}]}"#;
 const KIWI: &str = r#"<script src="kiwisdr.min.js"></script>"#;
+const UBER: &str = "<title>Hill | UberSDR</title>";
 const STATUS: &str = "status=active\noffline=no\nname=Hill\nusers=0\nusers_max=4\next_api=4\nbands=0-30000000\nfreq_offset=0\n";
 
 /// What the receiver was told, and the FM frequency it is on.
@@ -34,6 +35,8 @@ struct Told {
 	mono: bool,
 	/// Control connections open now.
 	users: u32,
+	/// How often its page was read.
+	pages: u32,
 }
 type Shared = Arc<Mutex<Told>>;
 
@@ -48,12 +51,21 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 	let key = head.lines().filter_map(|l| l.split_once(": "))
 		.find(|(k, _)| k.eq_ignore_ascii_case("sec-websocket-key")).map(|(_, v)| v.trim());
 	let Some(key) = key else {
+		let body = head.lines().filter_map(|l| l.split_once(": "))
+			.find(|(k, _)| k.eq_ignore_ascii_case("content-length")).and_then(|(_, v)| v.trim().parse().ok());
+		// Closing on a body nobody read would lose the answer.
+		sock.read_exact(&mut vec![0; body.unwrap_or(0)]).await.ok()?;
 		let (khz, mono, users) = { let told = told.lock().unwrap(); (told.khz, u8::from(told.mono), told.users + 2) };
 		let (kind, body) = match path.as_str() {
 			"/api" => ("application/json", format!(r#"{{"freq":"{:.3}","sig":"48.4","ps":" KISS ","rt0":"","rt1":"","stForced":"{mono}","users":{users}}}"#, f64::from(khz) / 1000.0)),
 			"/status.json" => ("application/json", BANDS.into()),
 			"/status" => ("text/plain", STATUS.into()),
-			_ => ("text/html", page.to_owned()),
+			"/connection" => ("application/json", r#"{"allowed":true,"max_session_time":3600}"#.into()),
+			"/api/description" => ("application/json", r#"{"tuning_range":{"min_frequency":10000,"max_frequency":30000000}}"#.into()),
+			_ => {
+				told.lock().unwrap().pages += 1;
+				("text/html", page.to_owned())
+			}
 		};
 		let reply = format!("HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
 		return sock.write_all(reply.as_bytes()).await.ok();
@@ -65,6 +77,13 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 		"/audio" => include_bytes!("fixtures/tone.mp3").to_vec(),
 		// Stereo at the high rate, uncompressed.
 		"/ws/" => [&[6][..], &[0x10; 4800]].concat(),
+		path if path.starts_with("/ws?") => {
+			told.lock().unwrap().commands.push(path.to_owned());
+			// A tenth of a second at 12 kHz, -73 dBFS, as one unpacked block in a zstd frame.
+			let packet = [&b"CP\x02\x02"[..], &[0; 16], &12_000u32.to_le_bytes(), &[1], &(-73f32).to_le_bytes(), &[0; 8], &[0x10; 2400]].concat();
+			let size = packet.len() as u32;
+			[&[0x28, 0xb5, 0x2f, 0xfd, 0x60][..], &((size - 256) as u16).to_le_bytes(), &(size << 3 | 1).to_le_bytes()[..3], &packet[..]].concat()
+		}
 		// Flags, sequence, 540 for -73 dBm, then a tenth of a second of samples.
 		_ => [&b"SND"[..], &[0, 0, 0, 0, 0, 2, 28], &[0x10; 2400]].concat(),
 	};
@@ -143,7 +162,7 @@ fn play(engine: &Engine, url: &str) -> StationStream {
 		info: None,
 		details: Default::default(),
 	};
-	start(&station, &engine.ctx, Box::new(|_| {}))
+	start(&station, &engine.ctx, Box::new(|event| eprintln!("{event:?}")))
 }
 
 fn until(what: &str, mut done: impl FnMut() -> bool) {
@@ -216,9 +235,39 @@ fn kiwi_opens_on_the_saved_frequency_and_tunes() {
 	until("the session to end", || receiver::state(&url).is_none());
 	told.lock().unwrap().commands.clear();
 	let _stream = play(&engine, &url);
-	until("the saved frequency", || {
-		told.lock().unwrap().commands.iter().any(|c| c.ends_with("freq=4625.000"))
-	});
+	let began = Instant::now();
+	while !told.lock().unwrap().commands.iter().any(|c| c.ends_with("freq=4625.000")) {
+		let told = told.lock().unwrap();
+		assert!(began.elapsed() < WAIT, "the saved frequency: {:?}, {} pages", told.commands, told.pages);
+		drop(told);
+		std::thread::sleep(Duration::from_millis(20));
+	}
+	assert_eq!(told.lock().unwrap().pages, 1, "known by then: its page is not read again");
+}
+
+#[test]
+fn an_uber_sdr_plays_and_tunes() {
+	let (base, told) = serve(UBER);
+	let url = format!("{base}?freq=7055000&mode=lsb");
+	let engine = engine();
+	let stream = play(&engine, &url);
+	until("sound", || stream.ring.len_ms() > 100);
+	until("the signal", || state_is(&url, |s| s.describe() == "7055 kHz LSB" && s.signal == Some(-73)));
+	let asked = told.lock().unwrap().commands[0].clone();
+	assert!(asked.contains("frequency=7055000&mode=lsb&bandwidthLow=-2700&bandwidthHigh=-50"), "{asked}");
+	assert!(receiver::tune(&url, 9_410_000, Some("am")));
+	until("the command", || told.lock().unwrap().commands.iter().any(|c| c.contains("\"tune\"") && c.contains("9410000")));
+	until("the state", || state_is(&url, |s| s.describe() == "9410 kHz AM"));
+	assert_eq!(receiver::state(&url).unwrap().link().unwrap(), format!("{base}?freq=9410000&mode=am"));
+	assert!(receiver::change(&url, Change::Edges(-3000, 4000)));
+	until("the filter", || told.lock().unwrap().commands.iter().any(|c| c.contains("-3000") && c.contains("4000")));
+	told.lock().unwrap().commands.clear();
+	for khz in 9500..9540 {
+		assert!(receiver::tune(&url, khz * 1000, None));
+		std::thread::sleep(Duration::from_millis(5));
+	}
+	until("the end of a held arrow", || state_is(&url, |s| s.hz == 9_539_000));
+	assert!(told.lock().unwrap().commands.iter().filter(|c| c.contains("tune")).count() < 8, "it refuses a burst");
 }
 
 #[test]

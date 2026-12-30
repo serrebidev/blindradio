@@ -1144,6 +1144,12 @@ msgstr ""
 msgid "Recent searches cleared"
 msgstr ""
 
+msgid "Open &Website"
+msgstr ""
+
+msgid "Play Rando&m from This List"
+msgstr ""
+
 msgid "Station &Info…"
 msgstr ""
 
@@ -1172,6 +1178,15 @@ msgid "Sample rate"
 msgstr ""
 
 msgid "Channels"
+msgstr ""
+
+msgid "Antenna"
+msgstr ""
+
+msgid "Equipment"
+msgstr ""
+
+msgid "About"
 msgstr ""
 
 msgid "Homepage"
@@ -1878,6 +1893,45 @@ msgid "Filter {width}"
 msgstr ""
 
 msgid "Enter a filter width from 0.05 kHz, or Automatic"
+msgstr ""
+
+msgid "Low Cut in H&z from the frequency"
+msgstr ""
+
+msgid "&High Cut in Hz from the frequency"
+msgstr ""
+
+msgid "Filter {low} to {high} Hz"
+msgstr ""
+
+msgid "Enter a low cut and a higher high cut, in Hz"
+msgstr ""
+
+msgid "Frequenc&y Directory…"
+msgstr ""
+
+msgid "Frequency Directory, from EiBi"
+msgstr ""
+
+msgid "&Search for a station, country, language or kHz, then Enter"
+msgstr ""
+
+msgid "Only What Is On &Now"
+msgstr ""
+
+msgid "&Results"
+msgstr ""
+
+msgid "{count} found"
+msgstr ""
+
+msgid "First {shown} of {count} found"
+msgstr ""
+
+msgid "Loading schedules"
+msgstr ""
+
+msgid "Schedules not loaded: "
 msgstr ""
 
 msgid "S&quelch, silent below"

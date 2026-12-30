@@ -19,8 +19,9 @@ const SETTLES: Duration = Duration::from_millis(2500);
 /// How long a seek listens to one frequency, at least: the signal must be from there, and servers
 /// take listeners that hurry for robots.
 const SEEK_LISTENS: Duration = Duration::from_millis(900);
+const SHORTWAVE_END: u64 = 30_000_000;
 const SIZE: (i32, i32) = (480, 520);
-const FULL_SIZE: (i32, i32) = (480, 760);
+const FULL_SIZE: (i32, i32) = (480, 860);
 
 fn step_label(hz: u64) -> String {
 	format!("{} kHz", hz as f64 / 1000.0)
@@ -95,7 +96,7 @@ fn fill_widths(width: ComboBox, state: &State) {
 	let items: Vec<String> = std::iter::once(automatic.clone()).chain(state.widths().into_iter().map(width_label)).collect();
 	width.set_items(&items.iter().map(String::as_str).collect::<Vec<_>>());
 	// Filling the list empties the box.
-	width.change_value(&state.width.map_or(automatic, width_label));
+	width.change_value(&state.chosen_width().map_or(automatic, width_label));
 }
 
 /// Shows `text` in a read-only box without moving the reader's place in it.
@@ -185,6 +186,12 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let tune = Button::builder(&dialog).with_label(&s::tune_button()).build();
 	tune.set_default();
 	sizer.add(&tune, 0, SizerFlag::All, 5);
+	// Schedules are of shortwave and below, and picking from them must not move other listeners.
+	let directory = (!state.kind.is_shared() && state.low_hz < SHORTWAVE_END).then(|| {
+		let directory = Button::builder(&dialog).with_label(&s::frequencies_button()).build();
+		sizer.add(&directory, 0, SizerFlag::All, 5);
+		directory
+	});
 	// Few need the rest: it stays out of the way until asked for.
 	let more = Button::builder(&dialog).with_label(&s::more_controls()).build();
 	sizer.add(&more, 0, SizerFlag::All, 5);
@@ -228,6 +235,18 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			width.show(on);
 		}));
 		width
+	});
+	let cuts = state.edges().filter(|_| !shared).map(|(low, high)| {
+		let cut = |name: &str, hz: i64| {
+			label(name);
+			let cut = TextCtrl::builder(&dialog).with_value(&hz.to_string()).build();
+			sizer.add(&cut, 0, SizerFlag::Expand | SizerFlag::All, 5);
+			hidden.borrow_mut().push(Box::new(move |on| {
+				cut.show(on);
+			}));
+			cut
+		};
+		(cut(&s::low_cut(), low), cut(&s::high_cut(), high))
 	});
 	let antenna = (state.antennas.len() > 1).then(|| choice(&s::antenna(), &state.antennas, state.antenna));
 	let filters: Vec<CheckBox> = state.filters.iter()
@@ -292,7 +311,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		dialog.layout();
 	};
 	show_more(false);
-	let some = width.is_some() || antenna.is_some() || squelch.is_some() || mono.is_some() || !filters.is_empty();
+	let some = width.is_some() || cuts.is_some() || antenna.is_some() || squelch.is_some() || mono.is_some() || !filters.is_empty();
 	more.show(some);
 	let open = Cell::new(false);
 	more.on_click(move |_| {
@@ -310,8 +329,11 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	// late answer.
 	let target = Rc::new(Cell::new((state.hz, None::<Instant>)));
 	let url = station.url.clone();
+	// What the width box held when it was last filled: only what was changed there is sent.
+	let width_filled = Rc::new(RefCell::new(width.map(|w| w.get_value()).unwrap_or_default()));
 	let go = {
 		let (a, target, url, modes) = (app.clone(), target.clone(), url.clone(), modes.clone());
+		let filled = width_filled.clone();
 		Rc::new(move |hz: u64, aloud: bool| {
 			let chosen = mode.and_then(|m| m.get_selection()).and_then(|i| modes.get(i as usize).copied());
 			let mut app = a.borrow_mut();
@@ -322,9 +344,10 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			if let Some(mut now) = receiver::state(&url) {
 				if now.mode != chosen {
 					// Its widths are its own.
-					(now.mode, now.width) = (chosen, None);
+					now.changed_to(chosen);
 					if let Some(width) = width {
 						fill_widths(width, &now);
+						filled.replace(width.get_value());
 					}
 				}
 				now.hz = hz;
@@ -357,8 +380,6 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			a.borrow_mut().say(&s::seeking());
 		});
 	}
-	// What the width box held when it was last filled: only what was changed there is sent.
-	let width_filled = Rc::new(RefCell::new(width.map(|w| w.get_value()).unwrap_or_default()));
 	// The width in the box, when it differs from the receiver's.
 	let set_width = {
 		let (a, url, send, filled) = (app.clone(), url.clone(), send.clone(), width_filled.clone());
@@ -366,7 +387,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			let (Some(now), text) = (receiver::state(&url), box_.get_value()) else {
 				return;
 			};
-			if now.kind.is_shared() && *filled.borrow() == text {
+			if *filled.borrow() == text {
 				return;
 			}
 			let automatic = text.trim().is_empty() || text.trim() == s::automatic();
@@ -375,7 +396,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 				return a.borrow_mut().say(&s::filter_width_range());
 			}
 			filled.replace(text);
-			if wanted != now.width {
+			if wanted != now.chosen_width() {
 				send(Change::Width(wanted));
 				if !aloud {
 					return;
@@ -383,6 +404,26 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 				let said = wanted.map_or_else(s::automatic, |w| format!("{} kHz", width_label(w)));
 				a.borrow_mut().say_announced(&s::filter_width_said().replace("{width}", &said));
 			}
+		})
+	};
+	// The ends of the filter as last shown: only what was typed there is sent.
+	let cuts_shown = Rc::new(Cell::new(state.edges()));
+	let set_cuts = {
+		let (a, url, send, seen) = (app.clone(), url.clone(), send.clone(), cuts_shown.clone());
+		Rc::new(move || {
+			let (Some((low, high)), Some(now)) = (cuts, receiver::state(&url)) else {
+				return;
+			};
+			let (low, high) = (low.get_value(), high.get_value());
+			if seen.get().is_some_and(|(l, h)| low.trim() == l.to_string() && high.trim() == h.to_string()) {
+				return;
+			}
+			let Some((low, high)) = now.parse_edges(&low, &high) else {
+				return a.borrow_mut().say(&s::cut_range());
+			};
+			seen.set(Some((low, high)));
+			send(Change::Edges(low, high));
+			a.borrow_mut().say_announced(&s::filter_cut_said().replace("{low}", &low.to_string()).replace("{high}", &high.to_string()));
 		})
 	};
 	// Where others hear it, reading through the list must not change it: Tune does.
@@ -469,6 +510,9 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		{
 			return set_width(width, true);
 		}
+		if cuts.is_some_and(|(low, high)| low.has_focus() || high.has_focus()) {
+			return set_cuts();
+		}
 		// Enter in the tone field leaves the frequency alone.
 		if decoder.is_some_and(|(_, tone)| tone.has_focus()) {
 			return;
@@ -482,6 +526,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 				if let Some(width) = width {
 					set_width(width, true);
 				}
+				set_cuts();
 			}
 			None => {
 				let why = match now.other_band(&frequency.get_value()) {
@@ -510,6 +555,30 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	if let Some(mode) = mode {
 		let (g, t) = (go.clone(), target.clone());
 		mode.on_selection_changed(move |_| g(t.get().0, true));
+	}
+
+	let elsewhere: Rc<RefCell<Option<Action>>> = Rc::default();
+	if let Some(directory) = directory {
+		let (a, g, u, stop, next) = (app.clone(), go.clone(), url.clone(), seek.clone(), elsewhere.clone());
+		let modes = modes.clone();
+		directory.on_click(move |_| {
+			stop.borrow_mut().take();
+			let Some(now) = receiver::state(&u) else {
+				return a.borrow_mut().say(&s::receiver_gone());
+			};
+			let (switch, picked) = crate::dialogs::frequencies::show(&a, &dialog, now.low_hz..=now.high_hz);
+			if switch.is_some() {
+				next.replace(switch);
+				return dialog.end_modal(ID_CANCEL);
+			}
+			if let Some((hz, wanted)) = picked {
+				if let Some(mode) = mode {
+					select(mode, modes.iter().position(|m| m.id == wanted));
+				}
+				crate::speech::focus_returning();
+				g(hz, true);
+			}
+		});
 	}
 
 	let timer = Timer::new(&dialog);
@@ -579,6 +648,17 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			fill_widths(width, &now);
 			width_filled.replace(width.get_value());
 		}
+		// Another width or mode moves them. What is being typed stays.
+		if let Some((low, high)) = cuts
+			&& let Some(edges) = now.edges()
+			&& cuts_shown.get() != Some(edges)
+			&& !low.has_focus() && !high.has_focus()
+			&& target.get().1.is_none_or(|t| t.elapsed() > SETTLES)
+		{
+			cuts_shown.set(Some(edges));
+			low.change_value(&edges.0.to_string());
+			high.change_value(&edges.1.to_string());
+		}
 		if filters_set.get().is_none_or(|t| t.elapsed() > SETTLES) {
 			for (filter, (_, on)) in filters.iter().zip(&now.filters) {
 				if filter.get_value() != *on {
@@ -609,6 +689,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			mode.set_selection(at as u32);
 			if let Some(width) = width {
 				fill_widths(width, &now);
+				width_filled.replace(width.get_value());
 			}
 		}
 		if let Some((decoder, _)) = decoder
@@ -680,7 +761,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let next = crate::dialogs::run(app, dialog, Action::TuneReceiver, frequency, &token);
 	timer.stop();
 	app.borrow_mut().tuning = false;
-	next
+	next.or(elsewhere.take())
 }
 
 /// The receiver on the frequency it is on now, as its own station.

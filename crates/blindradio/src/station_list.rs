@@ -255,7 +255,10 @@ impl StationList {
 					a.borrow().station_clip.is_some(),
 				);
 				match (items, focused) {
-					(Ok(items), Some((index, st))) => {
+					(Ok(mut items), Some((index, st))) => {
+						if me.stations().len() > 1 {
+							items.insert(1, context_menu::Item::PlayRandom);
+						}
 						match context_menu::popup(&a, &me.list, &items) {
 							Some(context_menu::Choice::FindReplacement) => {
 								if let Some(url) = context_menu::find_replacement(&a, &me.list, &st) {
@@ -265,6 +268,10 @@ impl StationList {
 									}
 									me.set_stations(rows, index);
 								}
+							}
+							Some(context_menu::Choice::PlayRandom) => {
+								let rows = me.stations().to_vec();
+								a.borrow_mut().play_random(&rows);
 							}
 							Some(choice) => context_menu::apply(&a, &me.list, &st, choice),
 							None => {}

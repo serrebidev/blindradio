@@ -40,6 +40,7 @@ impl Node {
 pub const ADD_CAP: usize = 5000;
 
 pub mod directory;
+pub mod frequencies;
 pub mod icecast;
 pub mod iheart;
 pub mod internet_radio;
@@ -316,12 +317,15 @@ pub struct Endpoints {
 	pub radionet: String,
 	pub live365: String,
 	pub locus: String,
-	/// Radios shared on the web: FM-DX, KiwiSDR, OpenWebRX and SpyServer lists.
+	/// Radios shared on the web: FM-DX, KiwiSDR, OpenWebRX, SpyServer and UberSDR lists.
 	pub fmdx: String,
 	pub kiwi: String,
 	pub receiverbook: String,
 	pub rx_tx: String,
 	pub airspy: String,
+	pub uber: String,
+	/// EiBi's shortwave schedules: the folder its files are in.
+	pub eibi: String,
 	pub orb: String,
 	pub directory: String,
 	pub moondust: String,
@@ -357,6 +361,9 @@ impl Default for Endpoints {
 			receiverbook: "https://www.receiverbook.de/map".into(),
 			rx_tx: "https://rx-tx.info/map-sdr-points".into(),
 			airspy: "https://airspy.com/directory/status.json".into(),
+			uber: "https://instances.ubersdr.org/api/instances".into(),
+			// It has no HTTPS.
+			eibi: "http://www.eibispace.de/dx".into(),
 			orb: "https://onlineradiobox.com".into(),
 			directory: "https://git.serrebiradio.com/api/v1/repos/serrebi/BlindRadio-directory".into(),
 			moondust: "https://raw.githubusercontent.com/12moon-open/moondust/main".into(),
@@ -394,7 +401,8 @@ pub struct Sources {
 	radionet: radionet::RadioNet,
 	live365: live365::Live365,
 	locus: locus::Locus,
-	receivers: receivers::Receivers,
+	receivers: Arc<receivers::Receivers>,
+	frequencies: frequencies::Frequencies,
 	orb: orb::Orb,
 	played: played::Played,
 	directory: directory::Directory,
@@ -553,7 +561,9 @@ impl Sources {
 				endpoints.receiverbook,
 				endpoints.rx_tx,
 				endpoints.airspy,
+				endpoints.uber,
 			]),
+			frequencies: frequencies::Frequencies::new(endpoints.eibi),
 			directory: directory::Directory::new(endpoints.directory),
 			moondust: moondust::Moondust::new(endpoints.moondust, endpoints.moondust_archive),
 			rstreams: rstreams::Rstreams::new(endpoints.rstreams),
@@ -580,7 +590,13 @@ impl Sources {
 	/// Where downloaded directory files are kept between runs, such as Polska's playlist.
 	pub fn set_cache_dir(&self, dir: std::path::PathBuf) {
 		self.rstreams.set_dir(dir.clone());
+		self.frequencies.set_dir(dir.clone());
 		self.moondust.set_dir(dir);
+	}
+
+	/// What broadcasts and other stations are where on shortwave, for a receiver that can be tuned.
+	pub async fn broadcasts(&self) -> Result<Arc<Vec<frequencies::Broadcast>>> {
+		self.frequencies.all(&self.client).await
 	}
 
 	/// Turns folders off by browse id, such as `tunein` or `net/bbc`. Off means gone from Browse

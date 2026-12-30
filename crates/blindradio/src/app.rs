@@ -759,12 +759,8 @@ impl App {
 			Action::NextStation => self.played_step(1),
 			Action::MoveToPlayingStation => self.move_to_playing_station(),
 			Action::PlayRandom => {
-				let stations = self.win.stations.stations();
-				let playing = self.tuner.playing().map(|p| p.id.as_str());
-				match blindradio_core::station::random(&stations, playing) {
-					Some(i) => self.play(stations[i].clone()),
-					None => self.say(&s::nothing_to_play()),
-				}
+				let stations = self.win.stations.stations().to_vec();
+				self.play_random(&stations);
 			}
 			Action::ToggleFlatPlaylist => {
 				let Some(id) = dial_collection(&self.library, self.settings.main_list.as_deref())
@@ -1082,6 +1078,14 @@ impl App {
 		self.flush_line(now);
 		self.refresh_status_line(now);
 		self.refresh();
+	}
+
+	pub fn play_random(&mut self, stations: &[Station]) {
+		let playing = self.tuner.playing().map(|p| p.id.as_str());
+		match blindradio_core::station::random(stations, playing) {
+			Some(i) => self.play(stations[i].clone()),
+			None => self.say(&s::nothing_to_play()),
+		}
 	}
 
 	fn sleep_ended(&mut self, now: Instant) {

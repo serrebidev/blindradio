@@ -5,6 +5,20 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.43
+
+- Radio receivers open much faster. Digital Radio (DAB) takes about half as long the first time and opens at once after that. A country no longer waits for receivers that do not answer: it opens after 3 seconds at most, with those that did. BlindRadio asks them while you are still choosing a country, and remembers the answers.
+- KiwiSDR and OpenWebRX receivers start sooner, because BlindRadio no longer loads their web page first.
+- New: UberSDR receivers, about 80 of them, in AM and Shortwave. Each listener tunes alone, up to 30 MHz.
+- New: Frequency Directory in Tune Receiver tells you what to listen to on shortwave. Type a station, a country, a language or a frequency and press Enter, or go through what is on now. Enter on a result tunes the receiver to it, in the right mode. The schedules are from EiBi.
+- New: the folder FM Radio You Can Tune lists only FM receivers whose owner lets guests change the frequency.
+- Tune Receiver has Low Cut and High Cut under More Controls for KiwiSDR, UberSDR and OpenWebRX, so you can move one side of the filter and keep the other.
+- Fixed: a KiwiSDR or OpenWebRX receiver saved on a frequency could open on another one, if you left it right after tuning.
+- When you go from one KiwiSDR or UberSDR to another, the frequency stays the same.
+- Station Info tells you a receiver's antenna, equipment and what its owner says about it, where the lists have that.
+- Every station with a web page has Open Website in its context menu.
+- Play Random from This List is in the context menu in Browse, Search and Recently Played.
+
 ## 0.3.42
 
 - Saved buffers, simultaneous FLAC recordings and later parts of long recordings keep separate files when names collide.

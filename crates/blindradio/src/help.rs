@@ -33,6 +33,15 @@ pub fn open_website() -> bool {
 	launch_default_browser(s::WEBSITE, BrowserLaunchFlags::Default)
 }
 
+/// A station's own page in the browser. The address comes from a directory: only web ones open.
+pub fn open_page(url: &str) -> bool {
+	is_web(url) && launch_default_browser(url, BrowserLaunchFlags::Default)
+}
+
+pub fn is_web(url: &str) -> bool {
+	["http://", "https://"].iter().any(|scheme| url.get(..scheme.len()).is_some_and(|start| start.eq_ignore_ascii_case(scheme)))
+}
+
 /// Help > Report an issue: title and description asked here, where the screen
 /// reader knows the boxes, then GitHub's new-issue page opens with both filled
 /// in and the version line added. GitHub needs the user's own account, so the

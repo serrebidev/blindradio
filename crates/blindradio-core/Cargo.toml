@@ -32,6 +32,7 @@ quick-xml = { version = "*", features = ["serialize"] }
 scraper = "*"
 base64 = "*"
 flate2 = "*"
+ruzstd = { version = "*", default-features = false, features = ["std"] }
 cpal = "*"
 dirs = "*"
 hound = "*"

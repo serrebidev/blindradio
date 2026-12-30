@@ -89,6 +89,13 @@ pub struct Details {
 	pub homepage: Option<String>,
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub call_sign: Option<String>,
+	/// A web receiver's antenna, its hardware, and what its owner says about it.
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub antenna: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub equipment: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub about: Option<String>,
 	/// Why the directory says it will not play. Said only when playing it fails.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub unavailable: Option<String>,

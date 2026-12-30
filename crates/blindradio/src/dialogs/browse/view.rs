@@ -590,8 +590,12 @@ impl View {
 		{
 			items.push(context_menu::Item::Delete);
 		}
+		let beside = station.as_ref().and_then(|_| self.model.borrow().dial(f)).map(|(stations, _)| stations).unwrap_or_default();
 		let items = match items {
 			Ok(mut items) => {
+				if beside.len() > 1 {
+					items.insert(1, context_menu::Item::PlayRandom);
+				}
 				items.extend(extra);
 				items
 			}
@@ -654,6 +658,7 @@ impl View {
 		let deleted = station.is_some() && choice == Choice::DeleteCustom;
 		match (station, collection, choice) {
 			(Some(_), _, Choice::Delete) => self.delete(app, f),
+			(Some(_), _, Choice::PlayRandom) => app.borrow_mut().play_random(&beside),
 			(Some(st), _, choice) => context_menu::apply(app, &self.tree, &st, choice),
 			(None, Some((id, name)), Choice::Export) => {
 				let (stations, folders) = {

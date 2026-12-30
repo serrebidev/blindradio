@@ -8,6 +8,7 @@ pub mod destination;
 pub mod equalizer;
 pub mod favorites;
 pub mod features;
+pub mod frequencies;
 pub mod history;
 pub mod hotkeys;
 pub mod keys;

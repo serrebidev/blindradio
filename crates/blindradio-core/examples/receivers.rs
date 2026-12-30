@@ -1,5 +1,5 @@
 //! Plays receivers from the live lists and says what came: `cargo run -p blindradio-core --example receivers [per_list]`.
-//! Tunes each KiwiSDR and OpenWebRX once. Never tunes the others: people are listening. An
+//! Tunes each KiwiSDR, UberSDR and OpenWebRX once. Never tunes the others: people are listening. An
 //! OpenWebRX with nobody else on it goes to the band of its folder, as in the app.
 
 use std::sync::{Arc, Mutex};
@@ -45,7 +45,7 @@ fn main() -> blindradio_core::Result<()> {
 					&& let Some(s) = receiver::state(&station.url)
 				{
 					tuned = true;
-					if matches!(s.kind, Kind::Kiwi | Kind::OpenWebRx) {
+					if matches!(s.kind, Kind::Kiwi | Kind::OpenWebRx | Kind::Uber) {
 						receiver::tune(&station.url, s.step(s.hz, None, true), Some("usb"));
 					}
 				}

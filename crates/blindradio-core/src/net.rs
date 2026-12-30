@@ -237,6 +237,9 @@ fn open_at<'a>(
 		if let Some(page) = crate::receiver::spy_server(&url) {
 			return Ok(Opened::Receiver(Box::new(page)));
 		}
+		if !public_only && let Some(page) = crate::receiver::known_page(&url) {
+			return Ok(Opened::Receiver(Box::new(page)));
+		}
 		if crate::live::is_page(&url) {
 			if public_only {
 				return Err(not_a_stream());

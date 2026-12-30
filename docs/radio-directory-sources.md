@@ -360,7 +360,7 @@ only `-midfi.mp3`.
 
 ## Radio receivers (compared 2026-12-29)
 
-`sources/receivers.rs` joins five lists. Folders go by what can be heard, then by country.
+`sources/receivers.rs` joins six lists. Folders go by what can be heard, then by country.
 
 - FM-DX: `servers.fmdx.org/api/`, 518 online. All have FM.
 - KiwiSDR: `cdn.aethersdr.com/kiwi.json`, up to 30 MHz. Only those with `ext_api` slots.
@@ -371,6 +371,19 @@ only `-midfi.mp3`.
 - SpyServer: `airspy.com/directory/status.json`. Of 204 that reach FM about 30 answered, so each is
   asked before it is listed.
 
-Left out: WebSDR (its list forbids reuse without permission), UberSDR, PhantomSDR+ and NovaSDR (no
-FM; shortwave is covered), VibeServer (11 servers, most from one owner), rtl_tcp (no public list).
+- UberSDR (2026-12-30): `instances.ubersdr.org/api/instances`, 82 receivers up to 30 MHz, 80 online.
+  POST `/connection` with a fresh UUID, then WebSocket `/ws`. `format=pcm-zstd&version=2`: each
+  message is one zstd frame, 37 bytes of header, big-endian samples. 12 kHz for SSB and CW, 24 kHz for
+  the rest, so the rate changes with the mode. Version 4 is a codec of its own: not needed.
+  Commands are rate limited. Server code is GPL: protocol only, no code taken.
+
+Speed (2026-12-30): asking 591 OpenWebRX receivers took 13.9 s at 48 at once, 7.6 s at 96. Half answer
+in 0.7 s, 99 in 100 in 3.5 s. Of 126 SpyServers that reach FM, 19 answered; the others hang until the limit.
+
+Frequency Directory: `www.eibispace.de/dx/sked-b26.csv`, one file a season (a = summer, b = winter),
+8966 entries, Latin-1, no HTTPS. Free to use, copy and distribute, says its readme. Start and stop
+dates are day then month.
+
+Left out: WebSDR (its list forbids reuse without permission), PhantomSDR+ and NovaSDR (no FM; 12 of
+15 listed ones were asked on 2026-12-30, none answers like a KiwiSDR), VibeServer (11 servers, most from one owner), rtl_tcp (no public list).
 No TV: picture and sound are digital, wider than these receivers take in, and none has a decoder.

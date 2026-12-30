@@ -46,6 +46,8 @@ fn sources(mut routes: Vec<Route>) -> (TestServer, Arc<Sources>) {
 		receiverbook: format!("{}/receiverbook", s.base),
 		rx_tx: format!("{}/rx_tx", s.base),
 		airspy: format!("{}/airspy", s.base),
+		uber: format!("{}/uber", s.base),
+		eibi: format!("{}/eibi", s.base),
 		orb: s.base.clone(),
 		directory: s.base.clone(),
 		recommended: s.base.clone(),
@@ -1028,7 +1030,7 @@ async fn both_receiver_entries_respect_source_settings() {
 	assert!(src.enabled_roots().contains(&receivers));
 	assert!(src.children("dir", sort).await.unwrap().contains(&receivers));
 	let bands = src.children("receivers", sort).await.unwrap();
-	assert_eq!(bands.len(), 4);
+	assert_eq!(bands.len(), 5);
 	assert!(bands.contains(&folder("receivers/fm", "FM Radio")));
 	src.set_disabled([String::from("receivers")].into());
 	assert!(!src.enabled_roots().contains(&receivers));
@@ -1044,4 +1046,46 @@ async fn receiver_folders_work_when_only_airspy_answers() {
 	}]"#)]);
 	let countries = src.children("receivers/fm", Sort::default()).await.unwrap();
 	assert_eq!(countries.len(), 1);
+}
+
+#[tokio::test]
+async fn a_receiver_that_hangs_does_not_hold_its_folder() {
+	// 192.0.2.0/24 is kept for examples: nothing there ever answers.
+	let page = "<div data-lat=\"52.0\" data-lng=\"13.0\"><h3>Silent</h3>\n<a href=\"http://192.0.2.1/\">x</a><br />\n<b>DE</b>: Berlin<br />\nOpenWebRX [VHF]</div>";
+	let (_server, src) = sources(vec![
+		Route::Static { path: "/rx_tx".into(), content_type: "text/html".into(), body: page.into() },
+		json("/uber", r#"{"instances":[{"name":"Yard","location":"Bonn","country_code":"de","public_url":"https://u.example/","is_online":true,"available_clients":3}]}"#),
+	]);
+	let sort = Sort::default();
+	assert_eq!(src.children("receivers/fm", sort).await.unwrap(), [folder("receivers/fm/Germany", "Germany")]);
+	let began = Instant::now();
+	assert!(src.children("receivers/fm/Germany", sort).await.unwrap().is_empty());
+	assert!(began.elapsed() < Duration::from_secs(4), "{:?}", began.elapsed());
+	let began = Instant::now();
+	let am = src.children("receivers/am", sort).await.unwrap();
+	assert_eq!(am, [folder("receivers/am/Germany", "Germany")]);
+	let rows = src.children("receivers/am/Germany", sort).await.unwrap();
+	assert_eq!(rows.iter().map(Node::name).collect::<Vec<_>>(), ["Yard, Bonn"]);
+	assert!(began.elapsed() < Duration::from_secs(1), "nothing to ask there");
+}
+
+#[tokio::test]
+async fn the_shortwave_schedule_is_kept_between_runs() {
+	let season = "9410;0000-2400;;G;BBC;E;EAf;;1;;\r\n";
+	// Which file it is depends on the day.
+	let routes = || ["a", "b"].into_iter().flat_map(|half| (26..=40).map(move |year| Route::Static {
+		path: format!("/eibi/sked-{half}{year}.csv"),
+		content_type: "text/csv".into(),
+		body: season.as_bytes().to_vec(),
+	})).collect::<Vec<_>>();
+	let dir = tempfile::tempdir().unwrap();
+	let (server, src) = sources(routes());
+	src.set_cache_dir(dir.path().into());
+	let all = src.broadcasts().await.unwrap();
+	assert_eq!((all.len(), all[0].hz), (1, 9_410_000));
+	drop((server, src));
+	let (_server, again) = sources(vec![]);
+	assert!(again.broadcasts().await.is_err(), "nothing kept, nothing served");
+	again.set_cache_dir(dir.path().into());
+	assert_eq!(again.broadcasts().await.unwrap(), all);
 }

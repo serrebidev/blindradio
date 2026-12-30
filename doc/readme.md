@@ -194,13 +194,15 @@ Press Ctrl+G and choose Radio Receivers. You can also reach it under Directories
 Choose what you want to hear, then a country and a receiver.
 
 - FM Radio: FM broadcast stations.
+- FM Radio You Can Tune: only FM receivers that let any listener change the frequency.
 - AM and Shortwave: long wave, medium wave and shortwave, up to 30 MHz.
 - Digital Radio (DAB): receivers set up for DAB. Not every one can decode it.
 - Aircraft, Marine and Two-Way (VHF and UHF): live talk, also amateur radio. Expect long silences.
 
 Each folder is sorted by country. A receiver that does several things is in several folders. The
-receivers come from four networks: FM-DX, KiwiSDR, OpenWebRX and SpyServer. BlindRadio asks some of
-them first whether they can be used, so a country can take a few seconds to open, or be empty.
+receivers come from five networks: FM-DX, KiwiSDR, UberSDR, OpenWebRX and SpyServer. BlindRadio asks
+some of them first whether they can be used, so a country can take up to 3 seconds to open, or be
+empty. Digital Radio asks all of them and can take up to 12 seconds the first time.
 
 Play one like any station. The title is the frequency, or on FM the station's name and radio
 text. Search finds them by name or place. You can also paste the address of a receiver's page
@@ -222,11 +224,15 @@ Playback, Tune Receiver (Ctrl+Shift+T) opens while a receiver plays:
 - Step: how far Up and Down move. Automatic follows the band, such as 9 or 10 kHz on medium wave,
   100 kHz on FM, and the odd tenths, such as 98.5 and 98.7, on FM in the Americas.
 - Mode: AM, LSB, USB, CW and others. FM-DX and SpyServer have none. See Which mode to use, below.
+- Frequency Directory (KiwiSDR, UberSDR, and OpenWebRX below 30 MHz): what to listen to. See below.
 - More Controls shows the next ones, where the receiver has them:
 - Filter Width in kHz (not on SpyServer): how much of the band you hear. Narrow it to cut
   out a station next to yours, widen it for a fuller sound. Pick a usual width for the mode with
   Down, or type one and press Enter. Automatic is the mode's own width, and a new mode goes back to it.
   On FM-DX it changes the sound for everyone listening, and takes effect when you press Tune.
+- Low Cut and High Cut in Hz (KiwiSDR, UberSDR, OpenWebRX): the two ends of the filter, counted from
+  the frequency, so you can move one and keep the other. Below the frequency the number is
+  negative: LSB is about -2700 to -300. Type a number and press Enter.
 - Antenna and the tuner's own filters (FM-DX, where the owner allows it): these too are for everyone.
 - Squelch (OpenWebRX): silence while the signal is weaker than the level you pick, so you hear
   only the calls and not the noise between them. A level nearer zero needs a stronger signal.
@@ -238,15 +244,32 @@ Playback, Tune Receiver (Ctrl+Shift+T) opens while a receiver plays:
   station. It changes the sound for all its listeners.
 - Details: the frequency, station, signal, stereo, other listeners, and the range its owner allows.
   On FM-DX also the station code and how far away the transmitter is.
-- Add Frequency to Favorites saves a KiwiSDR or OpenWebRX receiver on the frequency it is on.
+- Add Frequency to Favorites saves a KiwiSDR, UberSDR or OpenWebRX receiver on the frequency it is on.
   Playing it later opens there.
 
 Automatic steps on a KiwiSDR follow the channels its owner has set for each band.
+When you play another KiwiSDR or UberSDR, it starts on the frequency you were on.
+
+### Frequency Directory
+
+Tune Receiver, Frequency Directory lists what is scheduled on the frequencies your receiver covers.
+At first it holds what is on now. Clear Only What Is On Now to see everything.
+
+Type in the search box and press Enter: part of a station, language, country or target area, a
+frequency in kHz, or a range such as 9400-9900. Several words must all fit, such as english africa.
+Then choose a result and press Enter or Tune. The receiver goes there in the right mode, and Tune
+Receiver stays open. Times are in UTC.
+
+A schedule says what is sent, not what you will hear: that depends on the time of day and how far
+away the transmitter is. Try a receiver nearer to it, or another one.
+
+The schedules are the work of Eike Bierwirth, EiBi (www.eibispace.de), who shares them freely.
+BlindRadio gets them when you first open the directory, and looks for new ones once a day at most.
 
 ### Which mode to use
 
 - AM: broadcast stations on long wave, medium wave and shortwave, and aircraft.
-- Synchronous AM (KiwiSDR): the same stations, steadier when the signal fades.
+- Synchronous AM (KiwiSDR, UberSDR): the same stations, steadier when the signal fades.
 - USB: amateur radio on 14 MHz and up, ships, aircraft over the oceans, and most data signals.
 - LSB: amateur radio below 10 MHz.
 - CW: Morse code.
@@ -259,13 +282,13 @@ If a voice sounds like a duck, change between USB and LSB, or tune in small step
 An FM-DX receiver is one radio shared by everyone listening to it. Tuning it changes what they
 all hear, so check the number of other listeners first, and expect others to tune it while you
 listen. While Tune Receiver is open, BlindRadio says where it moved. BlindRadio never tunes one
-unless you ask. Where the owner does not let listeners tune, Tune Receiver says what is on. A SpyServer is shared in the same way, and does not say how many others are listening. On KiwiSDR you tune only for yourself.
+unless you ask. Where the owner does not let listeners tune, Tune Receiver says what is on. A SpyServer is shared in the same way, and does not say how many others are listening. On KiwiSDR and UberSDR you tune only for yourself.
 On OpenWebRX you tune for yourself within a band, and choosing another band moves everyone on that
 radio. When you play one from a folder, BlindRadio changes its band for you only if nobody else is
 listening. Otherwise choose the band in Tune Receiver.
 
 Receivers have few places. BlindRadio connects only to the one you play, and leaves out
-KiwiSDRs whose owners allow only their own web page. Full means every place is taken, and some
+KiwiSDRs whose owners allow only their own web page and UberSDRs that check for robots. Full means every place is taken, and some
 owners limit how long you can listen.
 
 ## Favorites and recently played
@@ -273,7 +296,7 @@ owners limit how long you can listen.
 Ctrl+B lists Favorites as a tree: the root list plus folders you make with New Folder, such as
 News, Music or BBC. Remove, Move Up, Move Down and Export work on stations and folders alike,
 Shift+Up and Shift+Down move the focused station or folder. A station's context menu offers
-Play, Copy Stream URL, Station Info, Copy Station, Cut Station, Paste Station and Delete, and
+Play, Copy Stream URL, Station Info, Open Website, Copy Station, Cut Station, Paste Station and Delete, and
 moves it into another folder. Ctrl+H lists Recently Played.
 On the main window, Alt+1 to Alt+0 play favorites one to ten.
 

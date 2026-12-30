@@ -460,6 +460,9 @@ impl View {
 					Item::CopyStation,
 					Item::CutStation,
 				];
+				if context_menu::website(&station).is_some() {
+					items.insert(4, Item::Website);
+				}
 				{
 					let lib = app.borrow();
 					if !lib.library.fav_folders.is_empty() {
@@ -491,7 +494,7 @@ impl View {
 						self.refresh(app, None);
 					}
 					Some(Choice::Delete) => self.remove(app, row),
-					Some(choice @ (Choice::CopyUrl | Choice::StationInfo | Choice::FindReplacement)) => {
+					Some(choice @ (Choice::CopyUrl | Choice::StationInfo | Choice::Website | Choice::FindReplacement)) => {
 						context_menu::apply(app, &self.tree, &station, choice)
 					}
 					_ => {}
