@@ -11,6 +11,7 @@ taken from this file by the release workflow.
 - New: Playing Station Info tells you about the station you hear, with its stream URL, wherever the focus is. It is in the context menu of stations and folders while something plays, and in the Playback menu. You can give it a key in Keyboard Shortcuts.
 - Radio Receivers is in Browse once, on the first level. It is no longer under Directories too.
 - A shortcut such as Ctrl+G pressed in Station Info or Edit Station over Browse goes back to that Browse. Before, it opened a second one.
+- Linux: BlindRadio can be installed as a Nix package, for Sona Linux and NixOS. The system updates that copy, so Check for Updates says so.
 
 ## 0.3.45
 
