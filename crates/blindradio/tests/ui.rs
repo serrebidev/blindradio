@@ -630,8 +630,8 @@ fn a_tool_window_goes_back_to_the_window_under_it() {
 	assert!(app.find("Equalizer", Duration::from_millis(400)).is_none(), "Escape closes it");
 	let same = app.find("Search", Duration::from_secs(5)).expect("Search is still there");
 	assert_eq!(
-		same.get_native_window_handle().unwrap(),
-		search.get_native_window_handle().unwrap(),
+		Into::<isize>::into(same.get_native_window_handle().unwrap()),
+		Into::<isize>::into(search.get_native_window_handle().unwrap()),
 		"the same window"
 	);
 	app.press("{ctrl}e");
