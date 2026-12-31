@@ -28,8 +28,8 @@ fn refreshed_index(old: &[Station], index: Option<usize>, found: &[Station]) -> 
 }
 
 pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
-	let frame = app.borrow().win.frame;
-	let dialog = Dialog::builder(&frame, &s::detect_title()).build();
+	let parent = app.borrow().top_window();
+	let dialog = Dialog::builder(&*parent, &s::detect_title()).build();
 	let sizer = BoxSizer::builder(Orientation::Vertical).build();
 	// Each label is created just before the control it names.
 	let url_label = StaticText::builder(&dialog).with_label(&s::page_url()).build();

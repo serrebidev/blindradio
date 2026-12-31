@@ -250,9 +250,14 @@ pub fn fav_folder_list(lib: &Library) -> Vec<(Vec<usize>, String)> {
 }
 
 const FIRST_ID: Id = ID_HIGHEST + 5000;
+const PLAYING_INFO_ID: Id = FIRST_ID - 1;
 
-/// Pops the menu up on `window` and waits; `None` when it was dismissed.
+/// Pops the menu up on `window` and waits; `None` when it was dismissed. While something plays,
+/// every menu also has the playing station's info, whatever row it is on; that is done here.
 pub fn popup(app: &Rc<RefCell<App>>, window: &dyn WxWidget, items: &[Item]) -> Option<Choice> {
+	// The list of collections alone is a picker, not a menu about a row.
+	let playing = app.borrow().tuner.playing().is_some()
+		&& !items.iter().any(|item| matches!(item, Item::Collections(_)));
 	let mut choices = Vec::new();
 	let mut add = |c: Choice| {
 		choices.push(c);
@@ -484,10 +489,17 @@ pub fn popup(app: &Rc<RefCell<App>>, window: &dyn WxWidget, items: &[Item]) -> O
 			}
 		}
 	}
+	if playing {
+		menu.append(PLAYING_INFO_ID, &s::playing_station_info(), "", ItemKind::Normal);
+	}
 	open_on_first_item(window);
 	// wxMSW dispatches the choice before `popup_menu` returns.
 	window.popup_menu(&mut menu, None);
 	crate::speech::focus_returning();
+	if chosen.get()? == PLAYING_INFO_ID {
+		dispatch(app, Action::PlayingStationInfo);
+		return None;
+	}
 	let i = usize::try_from(chosen.get()?.checked_sub(FIRST_ID)?).ok()?;
 	let choice = choices.get(i)?.clone();
 	if let Choice::PickFolder(index) = choice {

@@ -616,6 +616,63 @@ fn one_window_at_a_time() {
 	);
 }
 
+/// A tool window opens over Search: Escape comes back to it, and a list's key from up there
+/// closes both.
+#[test]
+#[ignore = "needs a desktop"]
+fn a_tool_window_goes_back_to_the_window_under_it() {
+	let app = App::start("over", Library::default());
+	app.press("{ctrl}f");
+	let search = app.find("Search", Duration::from_secs(5)).expect("Search");
+	app.press("{ctrl}e");
+	assert!(app.find("Equalizer", Duration::from_secs(5)).is_some(), "opens over it");
+	app.press("{esc}");
+	assert!(app.find("Equalizer", Duration::from_millis(400)).is_none(), "Escape closes it");
+	let same = app.find("Search", Duration::from_secs(5)).expect("Search is still there");
+	assert_eq!(
+		same.get_native_window_handle().unwrap(),
+		search.get_native_window_handle().unwrap(),
+		"the same window"
+	);
+	app.press("{ctrl}e");
+	assert!(app.find("Equalizer", Duration::from_secs(5)).is_some(), "keys work in it again");
+	app.press("{ctrl}b");
+	assert!(app.find("Favorites", Duration::from_secs(5)).is_some(), "Favorites opens");
+	assert!(app.find("Search", Duration::from_millis(400)).is_none(), "Search closed");
+	app.press("{esc}");
+	assert!(app.find("Favorites", Duration::from_millis(400)).is_none());
+}
+
+/// The playing station's info, from another station's menu.
+#[test]
+#[ignore = "needs a desktop"]
+fn the_playing_station_has_its_info_on_any_row() {
+	let library = Library {
+		favorites: vec![station("custom:one", "One"), station("custom:two", "Two")],
+		..Library::default()
+	};
+	let settings = Settings { play_on_move: false, ..Settings::default() };
+	let app = App::with_settings("playing-info", library, settings);
+	app.press("{ctrl}b");
+	let window = app.find("Favorites", WAIT).expect("Favorites");
+	app.select_row(&window, "One");
+	app.press("{space}");
+	app.select_row(&window, "Two");
+	app.press("{shift}{f10}");
+	app.invoke(&app.menu_item("Playing Station Info…"));
+	let info = app.find("Station Info", Duration::from_secs(5)).expect("Station Info");
+	let text = app
+		.automation
+		.create_matcher()
+		.from(info)
+		.timeout(5000)
+		.name("Details")
+		.find_first()
+		.expect("details");
+	let value = text.get_pattern::<UIValuePattern>().unwrap().get_value().unwrap();
+	assert!(value.contains("Name: One") && value.contains("custom:one"), "{value}");
+}
+
 #[test]
 #[ignore = "needs a desktop"]
 fn volume_is_saved_at_rest_and_on_an_immediate_exit() {

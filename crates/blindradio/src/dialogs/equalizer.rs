@@ -267,14 +267,14 @@ fn slider(dialog: &Dialog, sizer: &BoxSizer, label: &str, min: i8, max: i8, valu
 }
 
 pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
-	let frame = app.borrow().win.frame;
+	let parent = app.borrow().top_window();
 	// This dialog sets the global equalizer, which the playing station may not be using.
 	let title = if app.borrow().playing_has_own_eq() {
 		s::equalizer_own_title()
 	} else {
 		s::equalizer_title()
 	};
-	let dialog = Dialog::builder(&frame, &title).build();
+	let dialog = Dialog::builder(&*parent, &title).build();
 	let current = app.borrow().settings.eq.clone();
 	let sizer = BoxSizer::builder(Orientation::Vertical).build();
 

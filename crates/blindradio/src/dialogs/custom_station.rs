@@ -76,9 +76,9 @@ fn name_button(
 }
 
 pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
-	let frame = app.borrow().win.frame;
+	let parent = app.borrow().top_window();
 	let token = WindowToken::new();
-	let dialog = Dialog::builder(&frame, &s::add_custom_title()).build();
+	let dialog = Dialog::builder(&*parent, &s::add_custom_title()).build();
 	let name_label = StaticText::builder(&dialog).with_label(&s::name()).build();
 	let name = TextCtrl::builder(&dialog).build();
 	let url_label = StaticText::builder(&dialog)
@@ -174,7 +174,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 /// (collections, favorites), so an imported playlist's station can be
 /// renamed and re-pointed in place.
 pub fn show_edit(app: &Rc<RefCell<App>>, station: &Station) -> Option<Action> {
-	let frame = app.borrow().win.frame;
+	let parent = app.borrow().top_window();
 	let token = WindowToken::new();
 	let current = app
 		.borrow()
@@ -183,7 +183,7 @@ pub fn show_edit(app: &Rc<RefCell<App>>, station: &Station) -> Option<Action> {
 		.get(&station.id)
 		.cloned()
 		.unwrap_or_default();
-	let dialog = Dialog::builder(&frame, &s::edit_station_title()).build();
+	let dialog = Dialog::builder(&*parent, &s::edit_station_title()).build();
 	let name_label = StaticText::builder(&dialog).with_label(&s::name()).build();
 	let name = TextCtrl::builder(&dialog).build();
 	name.set_value(&station.name);

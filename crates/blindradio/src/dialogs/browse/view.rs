@@ -906,6 +906,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		return None;
 	};
 	let memory = std::mem::take(&mut app.borrow_mut().browse);
+	let disabled = app.borrow().settings.disabled_sources.clone();
 	let mut model = {
 		let app = app.borrow();
 		BrowseModel::with_roots(memory, &app.library, app.sources.enabled_roots())
@@ -955,7 +956,12 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		&token,
 		move || v.refresh_local(&a),
 	);
-	app.borrow_mut().browse = view.model.borrow_mut().memory(view.sort.get());
+	let mut app = app.borrow_mut();
+	app.browse = view.model.borrow_mut().memory(view.sort.get());
+	// Settings opened over this window and turned folders on or off: read them again next time.
+	if app.settings.disabled_sources != disabled {
+		app.browse.forget();
+	}
 	next
 }
 

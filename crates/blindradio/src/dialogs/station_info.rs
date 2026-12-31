@@ -54,16 +54,16 @@ pub fn lines(station: &Station, live: Option<&StreamFormat>) -> String {
 }
 
 pub fn show(app: &Rc<RefCell<App>>, station: &Station) -> Option<Action> {
-	let (frame, live) = {
+	let (parent, live) = {
 		let a = app.borrow();
 		let live = a
 			.tuner
 			.playing()
 			.filter(|p| p.id == station.id)
 			.and_then(|_| a.tuner.format().cloned());
-		(a.win.frame, live)
+		(a.top_window(), live)
 	};
-	let dialog = Dialog::builder(&frame, &s::station_info_title()).build();
+	let dialog = Dialog::builder(&*parent, &s::station_info_title()).build();
 	let label = StaticText::builder(&dialog)
 		.with_label(&s::station_info_label())
 		.build();

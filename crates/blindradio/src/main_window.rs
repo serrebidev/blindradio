@@ -331,6 +331,17 @@ pub fn dispatch(app: &Rc<RefCell<App>>, action: Action) {
 				None => app.borrow_mut().say(&s::no_station_here()),
 			}
 		}
+		Action::PlayingStationInfo => {
+			let station = app.borrow().tuner.playing().cloned();
+			match station {
+				Some(st) => {
+					if let Some(next) = dialogs::station_info::show(app, &st) {
+						dispatch(app, next);
+					}
+				}
+				None => app.borrow_mut().say(&s::nothing_playing()),
+			}
+		}
 		a => app.borrow_mut().run(a),
 	}
 }

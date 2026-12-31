@@ -5,6 +5,13 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.46
+
+- Tune Receiver opens over Browse, Search and the other lists. Escape goes back there, on the same station, and Search still has its results. Before, you were in the main window and the search was gone. The Equalizer, Song History, Settings, Add Custom Station and Detect Audio Stream on Page now do the same.
+- New: Playing Station Info tells you about the station you hear, with its stream URL, wherever the focus is. It is in the context menu of stations and folders while something plays, and in the Playback menu. You can give it a key in Keyboard Shortcuts.
+- Radio Receivers is in Browse once, on the first level. It is no longer under Directories too.
+- A shortcut such as Ctrl+G pressed in Station Info or Edit Station over Browse goes back to that Browse. Before, it opened a second one.
+
 ## 0.3.45
 
 - New: Receiver Chat in Tune Receiver. Where a receiver has a chat, you can read what its listeners write and answer them. FM-DX, OpenWebRX and UberSDR receivers can have one. The button is there only where the owner has turned it on.

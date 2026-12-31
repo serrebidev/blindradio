@@ -1363,6 +1363,9 @@ pub fn play_random_here() -> String {
 pub fn station_info_item() -> String {
 	patois::t("Station &Info…")
 }
+pub fn playing_station_info() -> String {
+	patois::t("Pla&ying Station Info…")
+}
 pub fn station_info_title() -> String {
 	patois::t("Station Info")
 }

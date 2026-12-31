@@ -45,7 +45,9 @@ pub enum Route {
 	Close,
 }
 
-fn opens_window(a: &Action) -> bool {
+/// The windows that take the place of the one open. Every other window opens over it, and closing
+/// that one comes back: a search and its results must outlive a look at the receiver.
+fn replaces_window(a: &Action) -> bool {
 	matches!(
 		a,
 		Action::OpenSearch
@@ -53,14 +55,25 @@ fn opens_window(a: &Action) -> bool {
 			| Action::OpenFavorites
 			| Action::OpenRecent
 			| Action::OpenCollections
-			| Action::NewCustomStation
-			| Action::DetectStreams
-			| Action::SongHistory
-			| Action::TuneReceiver
-			| Action::Equalizer
 			| Action::GlobalHotkeys
 			| Action::KeyboardShortcuts
-			| Action::FeatureSettings
+	)
+}
+
+/// A window `run` has open.
+pub struct Open {
+	/// The shortcut that opens it.
+	own: Action,
+	pub dialog: Dialog,
+	/// The window to open once this one closes.
+	next: Rc<RefCell<Option<Action>>>,
+}
+
+/// Actions that open a window which can change the library behind the one it opens over.
+fn may_file(a: &Action) -> bool {
+	matches!(
+		a,
+		Action::NewCustomStation | Action::DetectStreams | Action::TuneReceiver | Action::FeatureSettings
 	)
 }
 
@@ -120,7 +133,7 @@ pub fn route(
 		None => Route::Pass,
 		Some(Action::Close) => Route::Close,
 		Some(a) if a == *own => Route::FocusFirst,
-		Some(a) if opens_window(&a) => Route::Switch(a),
+		Some(a) if replaces_window(&a) => Route::Switch(a),
 		Some(a) => Route::Run(a),
 	}
 }
@@ -148,6 +161,7 @@ pub fn run_with_refresh(
 ) -> Option<Action> {
 	let next = Rc::new(RefCell::new(None));
 	let (a, n) = (app.clone(), next.clone());
+	let mine = own.clone();
 	dialog.on_char_hook(move |e| {
 		let in_text = event_in_text(&e);
 		let on_list = event_on_list(&e);
@@ -172,10 +186,16 @@ pub fn run_with_refresh(
 		// Consumed, or the focused control gets it too.
 		key.event.skip(false);
 		match route {
+			// Open further down already: go back to it, not to a second one.
+			Route::Run(action) if a.borrow().windows.iter().any(|w| w.own == action) => {
+				*n.borrow_mut() = Some(action);
+				dialog.end_modal(ID_CANCEL);
+			}
 			Route::Run(action) => {
 				let pasted = action == Action::PasteStation;
+				let before = may_file(&action).then(|| a.borrow().library.clone());
 				dispatch(&a, action);
-				if pasted {
+				if pasted || before.is_some_and(|before| a.borrow().library != before) {
 					refresh();
 				}
 			}
@@ -189,8 +209,8 @@ pub fn run_with_refresh(
 		}
 	});
 	dialog.centre();
-	// Edit Station can open over Browse, Collections or Favorites: closing
-	// it hands everything back to the window still open underneath.
+	// A window over another one: closing it hands everything back to the
+	// one still open underneath.
 	let outer = {
 		let mut a = app.borrow_mut();
 		let outer = a
@@ -198,18 +218,20 @@ pub fn run_with_refresh(
 			.then(|| {
 				(
 					a.selected.clone(),
-					a.paste_home.clone(),
-					a.dialog_folder.clone(),
-					a.folder_dest.clone(),
+					a.paste_home.take(),
+					a.dialog_folder.take(),
+					a.folder_dest.take(),
 				)
 			});
 		a.dialog_open = true;
+		a.windows.push(Open { own: mine, dialog, next: next.clone() });
 		outer
 	};
 	dialog.show_modal();
 	token.close();
 	{
 		let mut a = app.borrow_mut();
+		a.windows.pop();
 		if let Some((selected, home, folder, dest)) = outer {
 			a.selected = selected;
 			a.paste_home = home;
@@ -231,7 +253,26 @@ pub fn run_with_refresh(
 		}
 	}
 	dialog.destroy();
-	next.take()
+	hand_down(app, next.take()?)
+}
+
+/// `next` was asked for in a window that has closed. With another one still open underneath, that
+/// one closes too and passes it on, unless it is the window asked for.
+fn hand_down(app: &Rc<RefCell<App>>, next: Action) -> Option<Action> {
+	let under = {
+		let a = app.borrow();
+		let Some(under) = a.windows.last() else {
+			return Some(next);
+		};
+		if under.own == next {
+			return None;
+		}
+		*under.next.borrow_mut() = Some(next);
+		under.dialog
+	};
+	// Not while the app is borrowed: hiding a window runs handlers.
+	under.end_modal(ID_CANCEL);
+	None
 }
 
 #[cfg(test)]
@@ -316,10 +357,16 @@ mod tests {
 			route(&own, key('B'), true, false, false),
 			Route::Switch(Action::OpenFavorites)
 		);
-		assert_eq!(
-			route(&own, key('T'), true, false, true),
-			Route::Switch(Action::TuneReceiver)
-		);
+		// These open over the window, which is still there after Escape.
+		for (c, shift, over) in [
+			('T', true, Action::TuneReceiver),
+			('T', false, Action::FeatureSettings),
+			('E', false, Action::Equalizer),
+			('Y', false, Action::SongHistory),
+			('N', false, Action::NewCustomStation),
+		] {
+			assert_eq!(route(&own, key(c), true, false, shift), Route::Run(over), "{c}");
+		}
 		assert_eq!(route(&own, WXK_ESCAPE, false, false, false), Route::Close);
 	}
 

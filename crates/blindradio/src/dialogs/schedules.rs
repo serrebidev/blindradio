@@ -246,8 +246,8 @@ fn with_station(stations: &[Station], own: &Station) -> (Vec<Station>, usize) {
 }
 
 pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
-	let frame = app.borrow().win.frame;
-	let dialog = Dialog::builder(&frame, &s::schedules_title()).build();
+	let parent = app.borrow().top_window();
+	let dialog = Dialog::builder(&*parent, &s::schedules_title()).build();
 	let label = StaticText::builder(&dialog)
 		.with_label(&s::schedules_list())
 		.build();

@@ -283,7 +283,7 @@ const FORMATS: [RecordFormat; 4] = [
 ];
 
 pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
-	let frame = app.borrow().win.frame;
+	let parent = app.borrow().top_window();
 	let current = app.borrow().settings.clone();
 	let token = WindowToken::new();
 	// The startup list choices: the default stations, every playlist merged,
@@ -296,7 +296,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		.map(|c| (c.id.clone(), c.name.clone()))
 		.collect();
 	collections.sort_by_key(|(_, name)| name.to_lowercase());
-	let dialog = Dialog::builder(&frame, &s::features_title()).build();
+	let dialog = Dialog::builder(&*parent, &s::features_title()).build();
 	let notebook = Notebook::builder(&dialog).build();
 
 	let (panel, sizer) = tab(&notebook, &s::tab_general());

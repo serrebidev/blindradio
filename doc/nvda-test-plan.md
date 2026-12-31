@@ -156,13 +156,14 @@ Expected speech is quoted. Numbered steps are one pass; note the step number wit
 
 71. Ctrl+P, Ctrl+S, Ctrl+M, Ctrl+Up, Ctrl+Down, Ctrl+D act in the main window and inside every
     dialog, including while typing in a text box, and plain letters still type.
-72. Ctrl+F, Ctrl+G, Ctrl+B, Ctrl+H, Ctrl+L, Ctrl+N close the open window and open that one; only
-    one window is ever open.
+72. Ctrl+F, Ctrl+G, Ctrl+B, Ctrl+H and Ctrl+L close the open window and open that one. Ctrl+Shift+T,
+    Ctrl+E, Ctrl+Y, Ctrl+N and Ctrl+Comma open over it: Escape goes back to the same row, and Search
+    still has its results.
 73. Escape closes any window; F1 opens the user guide.
 
 ## Radio receivers
 
-74. Browse, Directories, Radio Receivers reads four folders, and each opens to countries.
+74. Browse, Radio Receivers reads five folders, is not under Directories, and each opens to countries.
 75. Tune Receiver on an OpenWebRX receiver: Band reads its name and the number of other listeners.
     Arrowing through it changes nothing; Enter does, and the new frequency is spoken.
 76. More Controls shows the filter width and the rest, Tab reaches them by name, and Fewer Controls

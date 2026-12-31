@@ -106,6 +106,8 @@ pub enum Action {
 	EditStation,
 	/// The read-only facts about a station (context menu).
 	StationInfo,
+	/// The same for the station playing, wherever the focus is.
+	PlayingStationInfo,
 	OpenUrl,
 	/// File > Detect Audio Stream on Page…
 	DetectStreams,

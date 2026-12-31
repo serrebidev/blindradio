@@ -128,13 +128,14 @@ pub enum KeyAction {
 	Close,
 	PlayRandom,
 	TuneReceiver,
+	PlayingStationInfo,
 }
 
 use KeyAction as K;
 
 impl KeyAction {
 	/// Editor order: Playback tab, Stations tab, Recording tab, App tab.
-	pub const ALL: [KeyAction; 97] = [
+	pub const ALL: [KeyAction; 98] = [
 		K::PlayPause,
 		K::PlayPauseAlt,
 		K::Play,
@@ -233,6 +234,7 @@ impl KeyAction {
 		// Last: a chord the user already gave something else stays with that.
 		K::PlayRandom,
 		K::TuneReceiver,
+		K::PlayingStationInfo,
 	];
 
 	/// The editor tab: 0 Playback, 1 Stations, 2 Recording, 3 App.
@@ -310,6 +312,7 @@ impl KeyAction {
 			K::Stop => "stop",
 			K::PlayRandom => "play_random",
 			K::TuneReceiver => "tune_receiver",
+			K::PlayingStationInfo => "playing_station_info",
 			K::PreviousStation => "previous_station",
 			K::MoveToPlayingStation => "move_to_playing_station",
 			K::HideStations => "hide_stations",
@@ -416,6 +419,7 @@ impl KeyAction {
 			K::Stop => plain(&s::stop_menu()),
 			K::PlayRandom => plain(&s::play_random()),
 			K::TuneReceiver => plain(&s::tune_receiver()),
+			K::PlayingStationInfo => plain(&s::playing_station_info()),
 			K::PreviousStation => plain(&s::previous_station()),
 			K::MoveToPlayingStation => plain(&s::move_to_playing_station()),
 			K::HideStations => plain(&s::hide_stations()),
@@ -593,6 +597,7 @@ impl KeyAction {
 			K::Stop => Action::Stop,
 			K::PlayRandom => Action::PlayRandom,
 			K::TuneReceiver => Action::TuneReceiver,
+			K::PlayingStationInfo => Action::PlayingStationInfo,
 			K::PreviousStation => Action::PreviousStation,
 			K::MoveToPlayingStation => Action::MoveToPlayingStation,
 			K::HideStations => Action::HideStations,
@@ -793,6 +798,7 @@ pub fn menu_key(action: &Action) -> Option<KeyAction> {
 		Action::Stop => K::Stop,
 		Action::PlayRandom => K::PlayRandom,
 		Action::TuneReceiver => K::TuneReceiver,
+		Action::PlayingStationInfo => K::PlayingStationInfo,
 		Action::PreviousStation => K::PreviousStation,
 		Action::MoveToPlayingStation => K::MoveToPlayingStation,
 		Action::HideStations => K::HideStations,

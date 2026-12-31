@@ -94,7 +94,7 @@ BlacknWhita. Numbers are not spelled out: radio 1 does not find Radio One.
 Ctrl+G opens Browse with Directories, Networks, Radio Receivers, Collections and Custom Stations. Directories
 holds the BlindRadio Directory, Radio Browser, TuneIn, iHeartRadio, Icecast, SHOUTcast,
 Internet-Radio, IPRD, Recommended Radio Streams,
-Radio.net, Live365, Moondust, Online Radio Box, the Locus Sonus Soundmap and Radio Receivers.
+Radio.net, Live365, Moondust, Online Radio Box and the Locus Sonus Soundmap.
 The Soundmap carries live environmental audio. Credit [Locus Sonus Vitae](https://locusonus.org/)
 if you reuse its sounds. Moondust is the open station dataset from
 12moon commons (CC0), read live from its GitHub repo and filed by country; its streams are
@@ -190,7 +190,7 @@ own order. Internet-Radio, TuneIn, iHeartRadio and Networks have no ordering.
 
 ## Radio receivers
 
-Press Ctrl+G and choose Radio Receivers. You can also reach it under Directories.
+Press Ctrl+G and choose Radio Receivers.
 Choose what you want to hear, then a country and a receiver.
 
 - FM Radio: FM broadcast stations.
@@ -208,7 +208,8 @@ Play one like any station. The title is the frequency, or on FM the station's na
 text. Search finds them by name or place. You can also paste the address of a receiver's page
 into Open URL or Add Custom Station, or the address of a SpyServer, such as sdr://example.com:5555.
 
-Playback, Tune Receiver (Ctrl+Shift+T) opens while a receiver plays:
+Playback, Tune Receiver (Ctrl+Shift+T) opens while a receiver plays. From Browse, Search or another
+list it opens over that window, and Escape goes back there:
 
 - Band (OpenWebRX): the bands its owner set up. Pick one, then press Enter or Tune. This changes the
   band for everyone on the same radio, and the list says how many others are on the receiver. Some
@@ -546,6 +547,10 @@ is looked up as the window opens, so its slogan, genre, location, language and h
 lines a moment later, even for a station TuneIn will not play where you are. Sample rate and channels come
 from the stream itself, so they show while that station plays, and what the stream says about its
 codec and bitrate wins over the directory. Station Info has no key until you give it one in Keyboard Shortcuts.
+
+Playing Station Info opens the same window for the station you hear, wherever the focus is. Use it for
+a station you played from Search or Browse that is not in the main window. It is in the Playback menu,
+and in the context menu of stations and folders while something plays. You can give it a key too.
 
 ## Sound card
 
@@ -956,7 +961,7 @@ also use Control, which is a key of its own there.
 | Alt+V | Volume slider |
 | Ctrl+Comma, Ctrl+T | Settings |
 | F1 | This guide |
-| Escape | Close the window |
+| Escape | Close the window. Back to the one it was opened from, for Tune Receiver, Equalizer, Song History, Settings, Add Custom Station and Detect Audio Stream on Page |
 
 ## Global hotkeys
 

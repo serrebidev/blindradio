@@ -67,8 +67,8 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		app.borrow_mut().say(&s::nothing_playing());
 		return None;
 	};
-	let frame = app.borrow().win.frame;
-	let dialog = Dialog::builder(&frame, &s::song_history_title()).build();
+	let parent = app.borrow().top_window();
+	let dialog = Dialog::builder(&*parent, &s::song_history_title()).build();
 	let heading = StaticText::builder(&dialog).with_label("").build();
 	// The label first: wxMSW names the list after it.
 	let label = StaticText::builder(&dialog).with_label(&s::songs()).build();

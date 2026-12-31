@@ -32,7 +32,7 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - `app.rs` = `App`, `run`, `poll`. Children in `app/`: `status`, `dial`, `stations`, `recording`, `global_keys`. Child sees App privates. Child method called elsewhere = `pub(super)`.
 - `dialogs/browse.rs` = model + tests. `dialogs/browse/view.rs` = window.
 - `speech.rs` = message path: NVDA (`nvda.rs`), then JAWS (`jaws.rs`), then UIA live region. JAWS path never run under JAWS: won't launch it beside owner's NVDA.
-- `Settings.disabled_sources` = browse ids turned off (`tunein`, `net/bbc`), Sources tab in `dialogs/features.rs`. `Sources::set_disabled` filters Browse + Search. New directory: add to `Sources::directories`.
+- `Settings.disabled_sources` = browse ids turned off (`tunein`, `net/bbc`), Sources tab in `dialogs/features.rs`. `Sources::set_disabled` filters Browse + Search. New directory: add to `Sources::directories`. Radio Receivers stays in that list (Settings, Android), Browse filters it out of `dir`: it is a root.
 - `status_strip.rs` = own window + hand-built UIA provider, so NVDA+End finds status bar. Read its header before touching.
 - `sources/live365.rs` reads web page data, no open API. Site rewrite empties it. How: `docs/radio-directory-sources.md`.
 - Search = `Sources::search_each`: every directory own task, batches as they answer, each station with its row, best match first (`sources/relevance.rs`), receivers last. First batch waits up to 1.2 s for Radio Browser + TuneIn: user lands on it. `search` = all of it, same order (replacement, tests). New directory: add to `SEARCHED` + `ask_one`. Whole-list directory: add to `warm`, parse in `spawn_blocking`. Late task is let go, not aborted: its download fills the cache.
@@ -69,6 +69,8 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - Linux: wx `SetItemText` repaints only, no GTK `row-changed`, screen reader keeps old text. `a11y_tree::row_changed` sends it.
 - Hidden page control cannot take focus. Dialog `first` focus = notebook.
 - Mac: wx "control" = Command. Physical Control = `keys::Held.raw`, from raw key flags. Menu text must be `Ctrl`, `RawCtrl` (`menu_chord`), wx drops `Cmd`. Speech = `spoken_chord`. `global-hotkey` `Ctrl` = Control: `hotkeys::registered`.
+- Windows: `replaces_window` in `dialogs/mod.rs` = closes the open one (Search, Browse, lists). All others open over it, Escape goes back. Parent = `App::top_window()`, never the frame. `App::windows` = stack. Switch asked for deeper down: `hand_down` closes each window until the one asked for.
+- `context_menu::popup` adds Playing Station Info to every menu itself.
 - New `Action`: `action.rs`, `keys.rs` (enum, `ALL` count, `tab`, `id`, `label`, `action`, `menu_key`), `menus.rs`, `app.rs` no-op arm if modal, `main_window::dispatch`.
 - UI tests: uiautomation `{space}` never delivers Space, use `press` table. Browser opening steals foreground, next key lost.
 - Windows shutdown: wx asks by closing the frame, any veto there blocks it. `main_window::bind` takes `QUERY_END_SESSION`, `END_SESSION` on the wx app, saves in `App::end_session`.

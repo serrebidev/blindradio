@@ -1023,18 +1023,18 @@ async fn radionet_browse_and_search() {
 }
 
 #[tokio::test]
-async fn both_receiver_entries_respect_source_settings() {
+async fn receivers_are_a_root_only_and_respect_source_settings() {
 	let (_server, src) = sources(vec![]);
 	let receivers = folder("receivers", "Radio Receivers");
 	let sort = Sort::default();
 	assert!(src.enabled_roots().contains(&receivers));
-	assert!(src.children("dir", sort).await.unwrap().contains(&receivers));
+	assert!(!src.children("dir", sort).await.unwrap().contains(&receivers), "one entry in Browse");
+	assert!(Sources::directories().contains(&receivers), "Settings can still turn it off");
 	let bands = src.children("receivers", sort).await.unwrap();
 	assert_eq!(bands.len(), 5);
 	assert!(bands.contains(&folder("receivers/fm", "FM Radio")));
 	src.set_disabled([String::from("receivers")].into());
 	assert!(!src.enabled_roots().contains(&receivers));
-	assert!(!src.children("dir", sort).await.unwrap().contains(&receivers));
 	assert!(src.children("receivers", sort).await.unwrap().is_empty());
 }
 

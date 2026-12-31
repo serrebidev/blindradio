@@ -121,17 +121,17 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		} else {
 			format!("{}. {}", s::receiver_locked(), state.summary())
 		};
-		let frame = app.borrow().win.frame;
+		let parent = app.borrow().top_window();
 		// Its listeners can still ask somebody who may tune it.
 		let chat = state.hz != 0 && state.chat.is_some();
 		if chat {
 			crate::speech::focus_returning();
 		}
 		app.borrow_mut().say(&why);
-		return if chat { crate::dialogs::chat::show(app, &frame, &station) } else { None };
+		return if chat { crate::dialogs::chat::show(app, &*parent, &station) } else { None };
 	}
-	let frame = app.borrow().win.frame;
-	let dialog = Dialog::builder(&frame, &format!("{} - {}", s::tune_title(), station.name)).build();
+	let parent = app.borrow().top_window();
+	let dialog = Dialog::builder(&*parent, &format!("{} - {}", s::tune_title(), station.name)).build();
 	let sizer = BoxSizer::builder(Orientation::Vertical).build();
 	let label = |text: &str| {
 		let label = StaticText::builder(&dialog).with_label(text).build();
@@ -568,21 +568,15 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		mode.on_selection_changed(move |_| g(t.get().0, true));
 	}
 
-	let elsewhere: Rc<RefCell<Option<Action>>> = Rc::default();
 	if let Some(directory) = directory {
-		let (a, g, u, stop, next) = (app.clone(), go.clone(), url.clone(), seek.clone(), elsewhere.clone());
+		let (a, g, u, stop) = (app.clone(), go.clone(), url.clone(), seek.clone());
 		let modes = modes.clone();
 		directory.on_click(move |_| {
 			stop.borrow_mut().take();
 			let Some(now) = receiver::state(&u) else {
 				return a.borrow_mut().say(&s::receiver_gone());
 			};
-			let (switch, picked) = crate::dialogs::frequencies::show(&a, &dialog, now.low_hz..=now.high_hz);
-			if switch.is_some() {
-				next.replace(switch);
-				return dialog.end_modal(ID_CANCEL);
-			}
-			if let Some((hz, wanted)) = picked {
+			if let Some((hz, wanted)) = crate::dialogs::frequencies::show(&a, &dialog, now.low_hz..=now.high_hz) {
 				if let Some(mode) = mode {
 					select(mode, modes.iter().position(|m| m.id == wanted));
 				}
@@ -593,14 +587,10 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	}
 
 	{
-		let (a, stop, next) = (app.clone(), seek.clone(), elsewhere.clone());
+		let (a, stop) = (app.clone(), seek.clone());
 		chat.on_click(move |_| {
 			stop.borrow_mut().take();
-			let switch = crate::dialogs::chat::show(&a, &dialog, &station);
-			if switch.is_some() {
-				next.replace(switch);
-				dialog.end_modal(ID_CANCEL);
-			}
+			crate::dialogs::chat::show(&a, &dialog, &station);
 		});
 	}
 
@@ -791,7 +781,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let next = crate::dialogs::run(app, dialog, Action::TuneReceiver, frequency, &token);
 	timer.stop();
 	app.borrow_mut().tuning = false;
-	next.or(elsewhere.take())
+	next
 }
 
 /// The receiver on the frequency it is on now, as its own station.

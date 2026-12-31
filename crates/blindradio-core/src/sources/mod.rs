@@ -618,7 +618,8 @@ impl Sources {
 			.collect()
 	}
 
-	/// The station directories, the children of the `dir` root, in name order.
+	/// The station directories in name order. Radio Receivers is one, for Settings and Android, but
+	/// Browse has it as a root and not under `dir` as well.
 	pub fn directories() -> Vec<Node> {
 		let mut dirs: Vec<Node> = [
 			("rb", "Radio Browser"),
@@ -654,7 +655,11 @@ impl Sources {
 			return Ok(vec![]);
 		}
 		match head {
-			"dir" => Ok(self.enabled(Self::directories())),
+			"dir" => {
+				let mut dirs = self.enabled(Self::directories());
+				dirs.retain(|n| !matches!(n, Node::Folder { id, .. } if id == receivers::ROOT));
+				Ok(dirs)
+			}
 			"rb" => self.rb.children(&self.client, id, sort).await,
 			"tunein" => self.tunein.children(&self.client, id).await,
 			"iheart" => self.iheart.children(&self.client, id).await,

@@ -371,6 +371,8 @@ pub struct App {
 	pub browse: browse::Memory,
 	/// A modal window is open.
 	pub dialog_open: bool,
+	/// The windows `dialogs::run` has open, the one on top last.
+	pub windows: Vec<crate::dialogs::Open>,
 	/// Tune Receiver is open: it says the frequency itself.
 	pub tuning: bool,
 	/// The last message of a receiver's chat that was spoken.
@@ -534,6 +536,7 @@ impl App {
 			filters: None,
 			browse: browse::Memory::default(),
 			dialog_open: false,
+			windows: Vec::new(),
 			tuning: false,
 			chat_seen: 0,
 			menu_open: false,
@@ -667,6 +670,14 @@ impl App {
 	/// Empties the message line without a word.
 	pub fn clear_message(&mut self) {
 		self.win.message.set_label("");
+	}
+
+	/// What a new window opens over: the window on top, else the main one.
+	pub fn top_window(&self) -> Box<dyn WxWidget> {
+		match self.windows.last() {
+			Some(open) => Box::new(open.dialog),
+			None => Box::new(self.win.frame),
+		}
 	}
 
 	pub fn selected_or_playing(&self) -> Option<Station> {
@@ -932,6 +943,7 @@ impl App {
 			| Action::OpenUrl
 			| Action::DetectStreams
 			| Action::StationInfo
+			| Action::PlayingStationInfo
 			| Action::SongHistory
 			| Action::TuneReceiver
 			| Action::Equalizer

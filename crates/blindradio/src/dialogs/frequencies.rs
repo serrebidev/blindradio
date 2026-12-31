@@ -25,12 +25,12 @@ fn count_said(found: usize) -> String {
 	}
 }
 
-/// The window to open next, and the frequency and mode picked. `reach` is what the receiver covers.
+/// The frequency and mode picked. `reach` is what the receiver covers.
 pub fn show(
 	app: &Rc<RefCell<App>>,
 	parent: &dyn WxWidget,
 	reach: RangeInclusive<u64>,
-) -> (Option<Action>, Option<(u64, &'static str)>) {
+) -> Option<(u64, &'static str)> {
 	let dialog = Dialog::builder(parent, &s::frequencies_title()).build();
 	let sizer = BoxSizer::builder(Orientation::Vertical).build();
 	let label = |text: &str| {
@@ -127,9 +127,9 @@ pub fn show(
 		});
 	}
 	wanted.set_focus();
-	let next = super::run(app, dialog, Action::TuneReceiver, wanted, &token);
+	super::run(app, dialog, Action::TuneReceiver, wanted, &token);
 	app.borrow().bridge.cancel(request);
-	(next, picked.get())
+	picked.get()
 }
 
 #[cfg(test)]
