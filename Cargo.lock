@@ -196,7 +196,7 @@ dependencies = [
  "global-hotkey",
  "ksni",
  "libloading 0.9.1",
- "live-region 0.3.3 (git+https://github.com/trypsynth/live-region)",
+ "live-region",
  "parking_lot 0.13.0",
  "patois",
  "patois-build",
@@ -1613,19 +1613,6 @@ name = "litrs"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
-
-[[package]]
-name = "live-region"
-version = "0.3.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b3c726b63a8bc31584b55bd512caf673fe65215420cac2e1fc8d3901ccf5203"
-dependencies = [
- "objc",
- "pkg-config",
- "windows 0.62.2",
- "windows-core 0.62.2",
- "wxdragon",
-]
 
 [[package]]
 name = "live-region"
@@ -4488,7 +4475,7 @@ name = "wx-utils"
 version = "0.5.999"
 dependencies = [
  "key-chord",
- "live-region 0.3.3 (registry+https://github.com/rust-lang/crates.io-index)",
+ "live-region",
  "patois",
  "windows 0.62.2",
  "wxdragon",

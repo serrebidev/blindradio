@@ -52,6 +52,12 @@ pub fn now() -> u64 {
 		.unwrap_or_default()
 }
 
+/// Whether Nix installed this copy (Sona Linux, NixOS). Its folder is read-only, and its updates
+/// come from the system.
+pub fn from_nix() -> bool {
+	std::env::current_exe().is_ok_and(|exe| exe.starts_with("/nix/store"))
+}
+
 /// Runs off the UI thread; only the result comes back to it.
 pub fn check(parent: &dyn WxWidget, trigger: CheckTrigger) {
 	ui::run_update_check(config(), parent, UpdateChannel::Stable, trigger);

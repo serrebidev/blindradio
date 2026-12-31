@@ -559,6 +559,9 @@ pub fn report_issue_details() -> String {
 pub fn no_browser() -> String {
 	patois::t("Could not open the browser")
 }
+pub fn updated_by_system() -> String {
+	patois::t("Your system's software manager updates this copy")
+}
 pub fn check_updates() -> String {
 	patois::t("Check for &Updates")
 }

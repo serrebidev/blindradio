@@ -983,6 +983,7 @@ impl App {
 					}
 				}
 			}
+			Action::CheckForUpdates if update::from_nix() => self.say(&s::updated_by_system()),
 			Action::CheckForUpdates => update::check(&self.win.frame, CheckTrigger::Manual),
 		}
 		self.refresh();
@@ -1093,7 +1094,9 @@ impl App {
 			self.update_due = None;
 			self.settings.last_update_check = Some(update::now());
 			self.save_settings();
-			update::check(&self.win.frame, CheckTrigger::Automatic);
+			if !update::from_nix() {
+				update::check(&self.win.frame, CheckTrigger::Automatic);
+			}
 		}
 		if self.settings_due.is_some_and(|due| now >= due) {
 			self.save_settings();

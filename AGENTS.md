@@ -100,6 +100,11 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - Check after: `cargo xtask update-check <old version>`: asks Forgejo, downloads, verifies.
 - Build one OS by hand: `cargo xtask dist-windows` (`BLINDRADIO_UNSIGNED=1` skips signtool), `dist-macos`, `dist-linux` in `tools/linux` container. AppImage launch check passes only as exit 124.
 
+## Sona Linux
+- `package.nix` = Nix recipe. Git dependency moves in `Cargo.lock` (`cargo update`) = its `outputHashes` line too: `nix flake prefetch`.
+- Sona pins rev + hash in `sona-linux/Sona` `team-software/catalog.json`. After each release: PR there with new version, rev, hash. `update::from_nix` = own updater off.
+- One crate version from two sources breaks Nix vendoring: why `live-region` is patched in `Cargo.toml`.
+
 ## Signing key
 - `cargo xtask minisign-key <dir>` writes `minisign.key`, `minisign.pub`. Sign any file: `cargo xtask sign <file>…`.
 - Secret = repo secret `MINISIGN_KEY`, never git. Forgejo cannot read it back. Keep key file backed up.

@@ -1159,6 +1159,9 @@ msgstr ""
 msgid "Station &Info…"
 msgstr ""
 
+msgid "Your system's software manager updates this copy"
+msgstr ""
+
 msgid "Pla&ying Station Info…"
 msgstr ""
 
