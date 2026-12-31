@@ -667,6 +667,8 @@ fn the_playing_station_has_its_info_on_any_row() {
 		.from(info)
 		.timeout(5000)
 		.name("Details")
+		// Its label has the same name, and no value.
+		.filter_fn(Box::new(|e: &UIElement| Ok(e.get_pattern::<UIValuePattern>().is_ok())))
 		.find_first()
 		.expect("details");
 	let value = text.get_pattern::<UIValuePattern>().unwrap().get_value().unwrap();
