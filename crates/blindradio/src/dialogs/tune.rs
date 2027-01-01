@@ -362,6 +362,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	// late answer.
 	let target = Rc::new(Cell::new((state.hz, None::<Instant>)));
 	let url = station.url.clone();
+	let left = url.clone();
 	// What the width box held when it was last filled: only what was changed there is sent.
 	let width_filled = Rc::new(RefCell::new(width.map(|w| w.get_value()).unwrap_or_default()));
 	let go = {
@@ -400,27 +401,42 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		})
 	};
 	let seek: Rc<RefCell<Option<Seeking>>> = Rc::default();
+	// Stops a search and says which. One for the best spot goes back to where it began.
+	let halt: Rc<dyn Fn() -> Option<String>> = {
+		let (g, seek) = (go.clone(), seek.clone());
+		Rc::new(move || {
+			let search = seek.borrow_mut().take()?.search;
+			Some(match search {
+				Search::Station(..) => s::seek_stopped(),
+				Search::Spot { fine, _filter } => {
+					drop(_filter);
+					g(fine.from(), false);
+					s::fine_stopped()
+				}
+			})
+		})
+	};
 	if let Some([favorite, main, copy]) = add {
-		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), seek.clone());
+		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), halt.clone());
 		favorite.on_click(move |_| {
-			stop.borrow_mut().take();
+			stop();
 			let mut app = a.borrow_mut();
 			if let Some(tuned) = tuned(&mut app, &st, t.get().0) {
 				app.add_favorite_to(&[], &tuned);
 				app.refresh_dial();
 			}
 		});
-		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), seek.clone());
+		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), halt.clone());
 		main.on_click(move |_| {
-			stop.borrow_mut().take();
+			stop();
 			let mut app = a.borrow_mut();
 			if let Some(tuned) = tuned(&mut app, &st, t.get().0) {
 				app.add_to_main_list(&tuned);
 			}
 		});
-		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), seek.clone());
+		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), halt.clone());
 		copy.on_click(move |_| {
-			stop.borrow_mut().take();
+			stop();
 			let mut app = a.borrow_mut();
 			if let Some(tuned) = tuned(&mut app, &st, t.get().0) {
 				app.copy_text(&tuned.url);
@@ -428,10 +444,10 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		});
 	}
 	for (button, up) in [(seek_down, false), (seek_up, true)] {
-		let (a, seek, url, t) = (app.clone(), seek.clone(), url.clone(), target.clone());
+		let (a, seek, url, t, stop) = (app.clone(), seek.clone(), url.clone(), target.clone(), halt.clone());
 		button.on_click(move |_| {
-			if seek.borrow_mut().take().is_some() {
-				return a.borrow_mut().say(&s::seek_stopped());
+			if let Some(said) = stop() {
+				return a.borrow_mut().say(&said);
 			}
 			let Some(now) = receiver::state(&url) else {
 				return a.borrow_mut().say(&s::receiver_gone());
@@ -547,7 +563,13 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let (on_band, on_antenna, send) = (band_on.clone(), antenna_on.clone(), send.clone());
 	// Applies what was changed here. With nothing changed, it looks for the best spot.
 	tune.on_click(move |_| {
-		let running = stop.borrow_mut().take();
+		let running = stop.borrow_mut().take().map(|r| r.search);
+		// Back to where the search began, unless another frequency was typed meanwhile.
+		if let Some(Search::Spot { fine, .. }) = &running
+			&& receiver::state(&u).is_some_and(|now| now.number(t.get().0) == frequency.get_value())
+		{
+			g(fine.from(), false);
+		}
 		let mut acted = false;
 		if let Some((_, bands)) = bands
 			&& let Some(at) = chosen(bands).filter(|at| Some(*at) != on_band.get())
@@ -607,12 +629,9 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 				if acted {
 					return;
 				}
-				match running.map(|r| r.search) {
+				match running {
 					Some(Search::Station(..)) => return a.borrow_mut().say(&s::seek_stopped()),
-					Some(Search::Spot { fine, .. }) => {
-						g(fine.from(), false);
-						return a.borrow_mut().say(&s::fine_stopped());
-					}
+					Some(Search::Spot { .. }) => return a.borrow_mut().say(&s::fine_stopped()),
 					None => {}
 				}
 				now.hz = hz;
@@ -637,7 +656,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			}
 		}
 	});
-	let (g, t, u, stop) = (go.clone(), target.clone(), url.clone(), seek.clone());
+	let (g, t, u, stop) = (go.clone(), target.clone(), url.clone(), halt.clone());
 	frequency.bind_internal(EventType::KEY_DOWN, move |e: Event| {
 		let plain = !(e.control_down() || e.alt_down() || e.shift_down());
 		let up = match e.get_key_code() {
@@ -646,25 +665,25 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			_ => return e.skip(true),
 		};
 		e.skip(false);
-		stop.borrow_mut().take();
+		stop();
 		if let Some(now) = receiver::state(&u) {
 			let steps = step.get_selection().and_then(|i| now.steps().get((i as usize).checked_sub(1)?).copied());
 			g(now.step(t.get().0, steps, up), true);
 		}
 	});
 	if let Some(mode) = mode {
-		let (g, t, stop) = (go.clone(), target.clone(), seek.clone());
+		let (g, t, stop) = (go.clone(), target.clone(), halt.clone());
 		mode.on_selection_changed(move |_| {
-			stop.borrow_mut().take();
+			stop();
 			g(t.get().0, true);
 		});
 	}
 
 	if let Some(directory) = directory {
-		let (a, g, u, stop) = (app.clone(), go.clone(), url.clone(), seek.clone());
+		let (a, g, u, stop) = (app.clone(), go.clone(), url.clone(), halt.clone());
 		let modes = modes.clone();
 		directory.on_click(move |_| {
-			stop.borrow_mut().take();
+			stop();
 			let Some(now) = receiver::state(&u) else {
 				return a.borrow_mut().say(&s::receiver_gone());
 			};
@@ -679,9 +698,9 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	}
 
 	{
-		let (a, stop) = (app.clone(), seek.clone());
+		let (a, stop) = (app.clone(), halt.clone());
 		chat.on_click(move |_| {
-			stop.borrow_mut().take();
+			stop();
 			crate::dialogs::chat::show(&a, &dialog, &station);
 		});
 	}
@@ -840,9 +859,11 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			return;
 		};
 		if now.refused || !now.can_seek() || since.elapsed() > SETTLES * 2 {
-			let spot = matches!(search, Search::Spot { .. });
-			*seeking = None;
-			return a.borrow_mut().say(&if spot { s::fine_stopped() } else { s::seek_stopped() });
+			drop(seeking);
+			if let Some(said) = halt() {
+				a.borrow_mut().say(&said);
+			}
+			return;
 		}
 		// Now one tick more, now one less: a steady beat is what robots keep.
 		let odd = SystemTime::now().duration_since(UNIX_EPOCH).is_ok_and(|t| t.subsec_micros() % 2 == 1);
@@ -897,7 +918,11 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let token = WindowToken::new();
 	let next = crate::dialogs::run(app, dialog, Action::TuneReceiver, frequency, &token);
 	timer.stop();
-	seek.borrow_mut().take();
+	// The window is gone: `halt` would write in it.
+	if let Some(Search::Spot { fine, _filter }) = seek.borrow_mut().take().map(|r| r.search) {
+		drop(_filter);
+		receiver::tune(&left, fine.from(), None);
+	}
 	app.borrow_mut().tuning = false;
 	next
 }
