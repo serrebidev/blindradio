@@ -19,28 +19,19 @@ fn url_text(text: &str) -> Option<String> {
 
 /// Read once when a new URL field opens. Never change the clipboard itself.
 pub fn url() -> String {
-	let clipboard = Clipboard::get();
-	if !clipboard.open() {
-		return String::new();
-	}
-	let text = clipboard.get_text();
-	clipboard.close();
-	text.as_deref().and_then(url_text).unwrap_or_default()
+	Clipboard::get().get_text().as_deref().and_then(url_text).unwrap_or_default()
 }
 
-/// Puts `text` on the clipboard and reads it back.
+/// Puts `text` on the clipboard and reads it back. Each call opens the clipboard itself, and
+/// outside Windows that fails on one already open: never open it here.
 pub fn copy(text: &str) -> bool {
 	let clipboard = Clipboard::get();
-	if !clipboard.open() {
-		return false;
-	}
 	let set = clipboard.set_text(text);
 	let back = clipboard.get_text();
 	// Flush hands the text to the system for good. Unflushed clipboard
 	// data is owned by this process and dies with it, so a copied URL
 	// would vanish the moment BlindRadio closes.
 	clipboard.flush();
-	clipboard.close();
 	set && back.as_deref() == Some(text)
 }
 

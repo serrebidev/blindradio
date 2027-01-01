@@ -5517,20 +5517,14 @@
       {
         "slug": "mushroom-fm",
         "name": "Mushroom FM",
-        "url": "http://65.108.124.70:8676/live",
+        "url": "https://listen.mushroomfm.com/mushroomfm",
         "info": "Music from the 50s to the 80s"
       },
       {
         "slug": "mushroom-escape",
         "name": "Mushroom Escape",
-        "url": "http://65.108.124.70:8676/escape",
+        "url": "https://listen.mushroomfm.com/escape",
         "info": "Radio drama and comedy"
-      },
-      {
-        "slug": "mushroom-pot",
-        "name": "Mushroom Pot",
-        "url": "http://65.108.124.70:8676/mushroompot",
-        "info": "MP3 128k"
       }
     ]
   },
@@ -10132,6 +10126,4161 @@
         "name": "Sveriges Radio Finska",
         "url": "https://live1.sr.se/finska-aac-320",
         "info": "AAC 320k"
+      }
+    ]
+  },
+  {
+    "name": "RAI",
+    "slug": "rai",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "rai-radio-1",
+        "name": "Rai Radio 1",
+        "url": "https://icestreaming.rai.it/1.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-radio-2",
+        "name": "Rai Radio 2",
+        "url": "https://icestreaming.rai.it/2.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-radio-3",
+        "name": "Rai Radio 3",
+        "url": "https://icestreaming.rai.it/3.mp3",
+        "info": "MP3 320k"
+      },
+      {
+        "slug": "rai-radio-tutta-italiana",
+        "name": "Rai Radio Tutta Italiana",
+        "url": "https://icestreaming.rai.it/4.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-radio-3-classica",
+        "name": "Rai Radio 3 Classica",
+        "url": "https://icestreaming.rai.it/5.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-isoradio",
+        "name": "Rai Isoradio",
+        "url": "https://icestreaming.rai.it/6.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-gr-parlamento",
+        "name": "Rai GR Parlamento",
+        "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=173879&output=16",
+        "info": "AAC"
+      },
+      {
+        "slug": "rai-no-name-radio",
+        "name": "Rai No Name Radio",
+        "url": "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=8842169&output=16",
+        "info": "AAC"
+      },
+      {
+        "slug": "rai-radio-1-estero",
+        "name": "Rai Radio 1 Estero",
+        "url": "https://icestreaming.rai.it/8.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-radio-techete",
+        "name": "Rai Radio Techetè",
+        "url": "https://icestreaming.rai.it/9.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-radio-live",
+        "name": "Rai Radio Live",
+        "url": "https://icestreaming.rai.it/10.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-radio-kids",
+        "name": "Rai Radio Kids",
+        "url": "https://icestreaming.rai.it/11.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-isoradio-estero",
+        "name": "Rai Isoradio Estero",
+        "url": "https://icestreaming.rai.it/12.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rai-radio-1-sport",
+        "name": "Rai Radio 1 Sport",
+        "url": "https://icestreaming.rai.it/13.mp3",
+        "info": "MP3 256k"
+      }
+    ]
+  },
+  {
+    "name": "Radio 105",
+    "slug": "radio-105",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-105",
+        "name": "Radio 105",
+        "url": "https://icecast.unitedradio.it/Radio105.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "105-classics",
+        "name": "105 Classics",
+        "url": "https://icy.unitedradio.it/105Classics.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "105-dance-90",
+        "name": "105 Dance 90",
+        "url": "https://icy.unitedradio.it/105Dance90.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "105-hip-hop-rnb",
+        "name": "105 Hip Hop & RnB",
+        "url": "https://icy.unitedradio.it/105HipHopRnB.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "105-hits",
+        "name": "105 Hits",
+        "url": "https://icy.unitedradio.it/105Hits.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "105-miami",
+        "name": "105 Miami",
+        "url": "https://icy.unitedradio.it/105Miami.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "105-rap-italia",
+        "name": "105 Rap Italia",
+        "url": "https://icy.unitedradio.it/105RapItalia.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "105-story",
+        "name": "105 Story",
+        "url": "https://icy.unitedradio.it/105Story.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "zoo-radio",
+        "name": "Zoo Radio",
+        "url": "https://icy.unitedradio.it/105Zoo.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Virgin Radio Italia",
+    "slug": "virgin-radio-italia",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "virgin-radio",
+        "name": "Virgin Radio",
+        "url": "https://icy.unitedradio.it/Virgin.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "classic-rock",
+        "name": "Virgin Radio Classic Rock",
+        "url": "https://icy.unitedradio.it/VirginRockClassics.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hard-rock",
+        "name": "Virgin Radio Hard Rock",
+        "url": "https://icy.unitedradio.it/VirginHardRock.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rock-70",
+        "name": "Virgin Radio Rock 70",
+        "url": "https://icy.unitedradio.it/VirginRock70.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rock-80",
+        "name": "Virgin Radio Rock 80",
+        "url": "https://icy.unitedradio.it/VirginRock80.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rock-90",
+        "name": "Virgin Radio Rock 90",
+        "url": "https://icy.unitedradio.it/Virgin_03.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rock-2k",
+        "name": "Virgin Radio Rock 2K",
+        "url": "https://icy.unitedradio.it/Virgin_02.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rock-alternative",
+        "name": "Virgin Radio Rock Alternative",
+        "url": "https://icy.unitedradio.it/VirginRockAlternative.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rock-ballads",
+        "name": "Virgin Radio Rock Ballads",
+        "url": "https://icy.unitedradio.it/Virgin_06.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rock-hits",
+        "name": "Virgin Radio Rock Hits",
+        "url": "https://icy.unitedradio.it/VirginRockHits.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rock-party",
+        "name": "Virgin Radio Rock Party",
+        "url": "https://icy.unitedradio.it/VirginRockParty.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rockstar-ac-dc",
+        "name": "Virgin Radio Rockstar: AC/DC",
+        "url": "https://icy.unitedradio.it/um1026.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rockstar-aerosmith",
+        "name": "Virgin Radio Rockstar: Aerosmith",
+        "url": "https://icy.unitedradio.it/um1028.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rockstar-bon-jovi",
+        "name": "Virgin Radio Rockstar: Bon Jovi",
+        "url": "https://icy.unitedradio.it/um1027.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rockstar-guns-n-roses",
+        "name": "Virgin Radio Rockstar: Guns N' Roses",
+        "url": "https://icy.unitedradio.it/um1029.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rockstar-oasis",
+        "name": "Virgin Radio Rockstar: Oasis",
+        "url": "https://icy.unitedradio.it/um1030.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rockstar-pink-floyd",
+        "name": "Virgin Radio Rockstar: Pink Floyd",
+        "url": "https://icy.unitedradio.it/VirginRogerWaters.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rockstar-queen",
+        "name": "Virgin Radio Rockstar: Queen",
+        "url": "https://icy.unitedradio.it/Virgin_05.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rockstar-rolling-stones",
+        "name": "Virgin Radio Rockstar: Rolling Stones",
+        "url": "https://icy.unitedradio.it/VirginSpecialEvent.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "R101",
+    "slug": "r101",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "r101",
+        "name": "R101",
+        "url": "https://icecast.unitedradio.it/r101_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "r101-80",
+        "name": "R101 80",
+        "url": "https://icy.unitedradio.it/R10180.aac",
+        "info": "AAC 96k"
+      },
+      {
+        "slug": "r101-enjoy-the-music",
+        "name": "R101 Enjoy The Music",
+        "url": "https://icy.unitedradio.it/101Legend.aac",
+        "info": "AAC 96k"
+      },
+      {
+        "slug": "r101-la-banda-di-r101",
+        "name": "R101 La Banda di R101",
+        "url": "https://icy.unitedradio.it/R101LaBanda.aac",
+        "info": "AAC 96k"
+      },
+      {
+        "slug": "r101-made-in-italy",
+        "name": "R101 Made in Italy",
+        "url": "https://icy.unitedradio.it/R101MadeInItaly.aac",
+        "info": "AAC 96k"
+      },
+      {
+        "slug": "r101-urban-night",
+        "name": "R101 Urban Night",
+        "url": "https://icy.unitedradio.it/101UrbanNight.aac",
+        "info": "AAC 96k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Monte Carlo",
+    "slug": "radio-monte-carlo",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-monte-carlo",
+        "name": "Radio Monte Carlo",
+        "url": "https://icecast.unitedradio.it/RMC.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-hits",
+        "name": "RMC Hits",
+        "url": "https://icy.unitedradio.it/rmcweb001",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-buddha-bar",
+        "name": "RMC Buddha-Bar",
+        "url": "https://icy.unitedradio.it/rmcweb002",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-r-b",
+        "name": "RMC R&B",
+        "url": "https://icy.unitedradio.it/rmcweb003",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-cool",
+        "name": "RMC Cool",
+        "url": "https://icy.unitedradio.it/rmcweb004",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-italia",
+        "name": "RMC Italia",
+        "url": "https://icy.unitedradio.it/rmcweb005",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-love-songs",
+        "name": "RMC Love Songs",
+        "url": "https://icy.unitedradio.it/rmcweb006",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-great-artists",
+        "name": "RMC Great Artists",
+        "url": "https://icy.unitedradio.it/rmcweb007",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-80",
+        "name": "RMC 80",
+        "url": "https://icy.unitedradio.it/rmcweb008",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-90",
+        "name": "RMC 90",
+        "url": "https://icy.unitedradio.it/rmcweb009",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-marine",
+        "name": "RMC Marine",
+        "url": "https://icy.unitedradio.it/rmcweb010",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-new-classics",
+        "name": "RMC New Classics",
+        "url": "https://icy.unitedradio.it/rmcweb011",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-nights-story",
+        "name": "RMC Nights Story",
+        "url": "https://icy.unitedradio.it/rmcweb012",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-romantic-rock",
+        "name": "RMC Romantic Rock",
+        "url": "https://icy.unitedradio.it/rmcweb015",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-party",
+        "name": "RMC Party",
+        "url": "https://icy.unitedradio.it/rmcweb018",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-vip-lounge",
+        "name": "RMC VIP Lounge",
+        "url": "https://icy.unitedradio.it/rmcweb020",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-running",
+        "name": "RMC Running",
+        "url": "https://icy.unitedradio.it/rmcweb021",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-voyage-voyage",
+        "name": "RMC Voyage Voyage",
+        "url": "https://icy.unitedradio.it/rmcweb022",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-disco-funk",
+        "name": "RMC Disco Funk",
+        "url": "https://icy.unitedradio.it/rmcweb025",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rmc-planet",
+        "name": "RMC Planet",
+        "url": "https://icy.unitedradio.it/rmcweb026",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Subasio",
+    "slug": "radio-subasio",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-subasio",
+        "name": "Radio Subasio",
+        "url": "https://icy.unitedradio.it/Subasio.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-subasio-plus",
+        "name": "Radio Subasio+",
+        "url": "https://icy.unitedradio.it/SubasioPiu.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-suby",
+        "name": "Radio Suby",
+        "url": "https://icy.unitedradio.it/Suby.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "subasio-collection",
+        "name": "Subasio Collection",
+        "url": "https://icy.unitedradio.it/SubasioCollection.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "subasio-per-un-ora-d-amore",
+        "name": "Subasio Per un'ora d'amore",
+        "url": "https://icy.unitedradio.it/SubasioPerUnOraDAmore.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "United Music",
+    "slug": "united-music",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "hits-italia",
+        "name": "United Music Hits Italia",
+        "url": "https://icy.unitedradio.it/um011.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "italia-2000",
+        "name": "United Music Italia 2000",
+        "url": "https://icy.unitedradio.it/um013.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "italia-70",
+        "name": "United Music Italia 70",
+        "url": "https://icy.unitedradio.it/um020.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "italia-80",
+        "name": "United Music Italia 80",
+        "url": "https://icy.unitedradio.it/um016.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "italia-90",
+        "name": "United Music Italia 90",
+        "url": "https://icy.unitedradio.it/um018.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "viva-napoli",
+        "name": "United Music Viva Napoli",
+        "url": "https://icy.unitedradio.it/um017.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rock-italiano",
+        "name": "United Music Rock Italiano",
+        "url": "https://icy.unitedradio.it/um076.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-festival",
+        "name": "United Music Radio Festival",
+        "url": "https://icy.unitedradio.it/um073.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hits-60",
+        "name": "United Music Hits 60",
+        "url": "https://icy.unitedradio.it/um054.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hip-hop",
+        "name": "United Music Hip Hop",
+        "url": "https://icy.unitedradio.it/um049.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "chillout",
+        "name": "United Music Chillout",
+        "url": "https://icy.unitedradio.it/um095.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "lounge",
+        "name": "United Music Lounge",
+        "url": "https://icy.unitedradio.it/um026.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cinema",
+        "name": "United Music Cinema",
+        "url": "https://icy.unitedradio.it/um058.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Deejay",
+    "slug": "radio-deejay",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-deejay",
+        "name": "Radio Deejay",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiodeejay/radiodeejay/master_ma.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "deejay-30-songs",
+        "name": "Deejay 30 Songs",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiodeejay30songs/radiodeejay30songs/master_ma.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "deejay-one-two-one-two",
+        "name": "Deejay One Two One Two",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/deejayonetwoonetwo/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "deejay-suona-italia",
+        "name": "Deejay Suona Italia",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/deejaysuonaitalia/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "deejay-time",
+        "name": "Deejay Time",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/deejaytime/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "deejay-linetti",
+        "name": "Deejay Linetti",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/deejaywfmlinus/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "deejay-80",
+        "name": "Deejay 80",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/deejay80/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "deejay-gasolina",
+        "name": "Deejay Gasolina",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/deejaygasolina/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "deejay-on-the-road",
+        "name": "Deejay On The Road",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/deejayontheroad/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "deejay-one-love",
+        "name": "Deejay One Love",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/deejayonelove/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "deejay-tropical-pizza",
+        "name": "Deejay Tropical Pizza",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/deejaytropicalpizza/playlist.m3u8",
+        "info": "AAC 128k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Capital",
+    "slug": "radio-capital",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-capital",
+        "name": "Radio Capital",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiocapital/radiocapital/master_ma.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "capital-funky-town",
+        "name": "Capital Funky Town",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiocapitalfunkytown/radiocapitalfunkytown/master_ma.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "capital-classic-rock",
+        "name": "Capital Classic Rock",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/capitalclassicrock/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "capital-soft",
+        "name": "Capital Soft",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/capitalsoft/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "capital-w-l-italia",
+        "name": "Capital W L'Italia",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/capitalwitalia/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "capital-music",
+        "name": "Capital Music",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/webradio/capitalmusic/playlist.m3u8",
+        "info": "AAC 128k"
+      }
+    ]
+  },
+  {
+    "name": "m2o",
+    "slug": "m2o",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "m2o",
+        "name": "m2o",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiom2o/radiom2o/master_ma.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "m2o-dance",
+        "name": "m2o Dance",
+        "url": "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiom2odance/radiom2odance/master_ma.m3u8",
+        "info": "AAC"
+      }
+    ]
+  },
+  {
+    "name": "RTL 102.5",
+    "slug": "rtl-102-5",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "rtl-102-5",
+        "name": "RTL 102.5",
+        "url": "https://streamingv2.shoutcast.com/rtl-1025",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rtl-102-5-best",
+        "name": "RTL 102.5 Best",
+        "url": "https://streamingv2.shoutcast.com/rtl-1025-best",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rtl-102-5-bro-sis",
+        "name": "RTL 102.5 Bro & Sis",
+        "url": "https://streamingv2.shoutcast.com/rtl-1025-broandsis",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "rtl-102-5-romeo-juliet",
+        "name": "RTL 102.5 Romeo & Juliet",
+        "url": "https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S8448465/zTYa1Z5Op9ue/playlist_audio.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "rtl-102-5-napule",
+        "name": "RTL 102.5 Napulè",
+        "url": "https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S27134503/0f9AhuwKlhnZ/playlist_audio.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "rtl-102-5-doc",
+        "name": "RTL 102.5 Doc",
+        "url": "https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S51100361/0Fb4R3k82b5Z/playlist_audio.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "rtl-102-5-news",
+        "name": "RTL 102.5 News",
+        "url": "https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S38122967/2lyQRIAAGgRR/playlist_audio.m3u8",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-zeta",
+        "name": "Radio Zeta",
+        "url": "https://streamingv2.shoutcast.com/radio-zeta",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "radiofreccia",
+        "name": "Radiofreccia",
+        "url": "https://streamingv2.shoutcast.com/radiofreccia",
+        "info": "MP3 256k"
+      }
+    ]
+  },
+  {
+    "name": "RDS",
+    "slug": "rds",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "rds-100-grandi-successi",
+        "name": "RDS 100% Grandi Successi",
+        "url": "https://stream.rds.radio/audio/rds.stream_aac/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "rds-next",
+        "name": "RDS Next",
+        "url": "https://stream.rds.radio/audio/rdsnext.stream_aac/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "rds-relax",
+        "name": "RDS Relax",
+        "url": "https://stream.rds.radio/audio/rdsrelax.stream_aac/playlist.m3u8",
+        "info": "AAC 128k"
+      },
+      {
+        "slug": "discoradio",
+        "name": "Discoradio",
+        "url": "http://icstream.rds.radio/disco",
+        "info": "MP3 256k"
+      }
+    ]
+  },
+  {
+    "name": "RSI",
+    "slug": "rsi",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "rete-uno",
+        "name": "Rete Uno",
+        "url": "https://stream.srg-ssr.ch/srgssr/reteuno/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "rete-due",
+        "name": "Rete Due",
+        "url": "https://stream.srg-ssr.ch/srgssr/retedue/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "rete-tre",
+        "name": "Rete Tre",
+        "url": "https://stream.srg-ssr.ch/srgssr/retetre/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-swiss-classic-italiano",
+        "name": "Radio Swiss Classic Italiano",
+        "url": "https://stream.srg-ssr.ch/srgssr/rsc_it/aac/192",
+        "info": "AAC 192k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Italia",
+    "slug": "radio-italia",
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-italia",
+        "name": "Radio Italia",
+        "url": "https://radioitaliasmi.akamaized.net/hls/live/2093120/RISMI/master.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "radio-italia-trend",
+        "name": "Radio Italia Trend",
+        "url": "https://stream4.xdevel.com/audio0s976608-1379/stream/icecast.audio",
+        "info": "AAC"
+      },
+      {
+        "slug": "radio-italia-sanremo",
+        "name": "Radio Italia Sanremo",
+        "url": "https://stream4.xdevel.com/audio2s976608-1381/stream/icecast.audio",
+        "info": "AAC"
+      }
+    ]
+  },
+  {
+    "name": "Radio 24",
+    "slug": "radio-24",
+    "listed": true,
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-24",
+        "name": "Radio 24",
+        "url": "http://shoutcast2.radio24.it:8000/;",
+        "info": "MP3 64k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Maria",
+    "slug": "radio-maria",
+    "listed": true,
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-maria",
+        "name": "Radio Maria",
+        "url": "http://dreamsiteradiocp.com:8092/;",
+        "info": "MP3"
+      }
+    ]
+  },
+  {
+    "name": "Radio Vaticana Italia",
+    "slug": "radio-vaticana-italia",
+    "listed": true,
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-vaticana-italia",
+        "name": "Radio Vaticana Italia",
+        "url": "https://radio.vaticannews.va/stream-it",
+        "info": "MP3"
+      }
+    ]
+  },
+  {
+    "name": "Radio InBlu2000",
+    "slug": "radio-inblu2000",
+    "listed": true,
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-inblu2000",
+        "name": "Radio InBlu2000",
+        "url": "https://www.radioinblu.it/live-stream/inblu2000-playlist.m3u8",
+        "info": "AAC"
+      }
+    ]
+  },
+  {
+    "name": "ACI Radio",
+    "slug": "aci-radio",
+    "listed": true,
+    "language": "it",
+    "stations": [
+      {
+        "slug": "aci-radio",
+        "name": "ACI Radio",
+        "url": "https://nr7.newradio.it:18003/stream",
+        "info": "MP3"
+      }
+    ]
+  },
+  {
+    "name": "Radio Kiss Kiss",
+    "slug": "radio-kiss-kiss",
+    "listed": true,
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-kiss-kiss",
+        "name": "Radio Kiss Kiss",
+        "url": "http://ice07.fluidstream.net:8080/KissKiss.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Radicale",
+    "slug": "radio-radicale",
+    "listed": true,
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-radicale",
+        "name": "Radio Radicale",
+        "url": "http://live.radioradicale.it/live.mp3",
+        "info": "MP3"
+      }
+    ]
+  },
+  {
+    "name": "Radio Sportiva",
+    "slug": "radio-sportiva",
+    "listed": true,
+    "language": "it",
+    "stations": [
+      {
+        "slug": "radio-sportiva",
+        "name": "Radio Sportiva",
+        "url": "https://sportiva.inmystream.it/stream/sportiva",
+        "info": "AAC"
+      }
+    ]
+  },
+  {
+    "name": "LatteMiele",
+    "slug": "lattemiele",
+    "listed": true,
+    "language": "it",
+    "stations": [
+      {
+        "slug": "lattemiele",
+        "name": "LatteMiele",
+        "url": "https://sr15.inmystream.it/stream/lattemiele",
+        "info": "MP3 256k"
+      }
+    ]
+  },
+  {
+    "name": "Deutschlandfunk",
+    "slug": "deutschlandfunk",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "deutschlandfunk",
+        "name": "Deutschlandfunk",
+        "url": "https://st01.sslstream.dlf.de/dlf/01/high/aac/stream.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "deutschlandfunk-kultur",
+        "name": "Deutschlandfunk Kultur",
+        "url": "https://st02.sslstream.dlf.de/dlf/02/high/aac/stream.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "deutschlandfunk-nova",
+        "name": "Deutschlandfunk Nova",
+        "url": "https://st03.sslstream.dlf.de/dlf/03/high/aac/stream.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "dokumente-und-debatten",
+        "name": "Deutschlandfunk Dokumente und Debatten",
+        "url": "https://st04.sslstream.dlf.de/dlf/04/high/aac/stream.aac",
+        "info": "AAC 192k"
+      }
+    ]
+  },
+  {
+    "name": "BR",
+    "slug": "br",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "bayern-1-oberbayern",
+        "name": "Bayern 1 Oberbayern",
+        "url": "https://dispatcher.rndfnk.com/br/br1/obb/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bayern-1-franken",
+        "name": "Bayern 1 Franken",
+        "url": "https://dispatcher.rndfnk.com/br/br1/franken/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bayern-1-mainfranken",
+        "name": "Bayern 1 Mainfranken",
+        "url": "https://dispatcher.rndfnk.com/br/br1/mainfranken/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bayern-1-niederbayern-oberpfalz",
+        "name": "Bayern 1 Niederbayern/Oberpfalz",
+        "url": "https://dispatcher.rndfnk.com/br/br1/nbopf/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bayern-1-schwaben",
+        "name": "Bayern 1 Schwaben",
+        "url": "https://dispatcher.rndfnk.com/br/br1/schwaben/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bayern-2",
+        "name": "Bayern 2",
+        "url": "https://dispatcher.rndfnk.com/br/br2/live/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bayern-3",
+        "name": "Bayern 3",
+        "url": "https://dispatcher.rndfnk.com/br/br3/live/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "br-klassik",
+        "name": "BR-Klassik",
+        "url": "https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "br24",
+        "name": "BR24",
+        "url": "https://dispatcher.rndfnk.com/br/br24/live/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "br-heimat",
+        "name": "BR Heimat",
+        "url": "https://dispatcher.rndfnk.com/br/brheimat/live/mp3/mid",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "hr",
+    "slug": "hr",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "hr1",
+        "name": "hr1",
+        "url": "https://dispatcher.rndfnk.com/hr/hr1/live/mp3/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hr2-kultur",
+        "name": "hr2-kultur",
+        "url": "https://dispatcher.rndfnk.com/hr/hr2/live/mp3/high",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "hr3",
+        "name": "hr3",
+        "url": "https://dispatcher.rndfnk.com/hr/hr3/live/mp3/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hr4",
+        "name": "hr4",
+        "url": "https://dispatcher.rndfnk.com/hr/hr4/live/mp3/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hr4-mittelhessen",
+        "name": "hr4 Mittelhessen",
+        "url": "https://dispatcher.rndfnk.com/hr/hr4/mittelhessen/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hr4-nordhessen",
+        "name": "hr4 Nordhessen",
+        "url": "https://dispatcher.rndfnk.com/hr/hr4/nordhessen/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hr-info",
+        "name": "hr-iNFO",
+        "url": "https://dispatcher.rndfnk.com/hr/hrinfo/live/mp3/high",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "you-fm",
+        "name": "You FM",
+        "url": "https://dispatcher.rndfnk.com/hr/youfm/live/mp3/high",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "MDR",
+    "slug": "mdr",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "mdr-sachsen",
+        "name": "MDR Sachsen",
+        "url": "http://mdr-284280-0.sslcast.mdr.de/mdr/284280/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-sachsen-chemnitz",
+        "name": "MDR Sachsen Chemnitz",
+        "url": "http://mdr-284280-1.sslcast.mdr.de/mdr/284280/1/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-sachsen-dresden",
+        "name": "MDR Sachsen Dresden",
+        "url": "http://mdr-284280-2.sslcast.mdr.de/mdr/284280/2/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-sachsen-leipzig",
+        "name": "MDR Sachsen Leipzig",
+        "url": "http://mdr-284280-3.sslcast.mdr.de/mdr/284280/3/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-sachsen-anhalt",
+        "name": "MDR Sachsen-Anhalt",
+        "url": "http://mdr-284290-0.sslcast.mdr.de/mdr/284290/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-thuringen",
+        "name": "MDR Thüringen",
+        "url": "http://mdr-284300-0.sslcast.mdr.de/mdr/284300/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-kultur",
+        "name": "MDR Kultur",
+        "url": "http://mdr-284310-0.sslcast.mdr.de/mdr/284310/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-jump",
+        "name": "MDR Jump",
+        "url": "http://mdr-284320-0.sslcast.mdr.de/mdr/284320/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-sputnik",
+        "name": "MDR Sputnik",
+        "url": "http://mdr-284330-0.sslcast.mdr.de/mdr/284330/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-sputnik-club",
+        "name": "MDR Sputnik Club",
+        "url": "http://mdr-284331-2.sslcast.mdr.de/mdr/284331/2/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-aktuell",
+        "name": "MDR Aktuell",
+        "url": "http://mdr-284340-0.sslcast.mdr.de/mdr/284340/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-schlagerwelt-sachsen",
+        "name": "MDR Schlagerwelt Sachsen",
+        "url": "http://mdr-990801-0.sslcast.mdr.de/mdr/990801/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-schlagerwelt-sachsen-anhalt",
+        "name": "MDR Schlagerwelt Sachsen-Anhalt",
+        "url": "http://mdr-990701-0.sslcast.mdr.de/mdr/990701/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mdr-schlagerwelt-thuringen",
+        "name": "MDR Schlagerwelt Thüringen",
+        "url": "http://mdr-990601-0.sslcast.mdr.de/mdr/990601/0/mp3/high/stream.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "NDR",
+    "slug": "ndr",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "ndr-1-niedersachsen-hannover",
+        "name": "NDR 1 Niedersachsen Hannover",
+        "url": "https://icecast.ndr.de/ndr/ndr1niedersachsen/hannover/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-1-niedersachsen-oldenburg",
+        "name": "NDR 1 Niedersachsen Oldenburg",
+        "url": "https://icecast.ndr.de/ndr/ndr1niedersachsen/oldenburg/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-1-radio-mv-schwerin",
+        "name": "NDR 1 Radio MV Schwerin",
+        "url": "https://icecast.ndr.de/ndr/ndr1radiomv/schwerin/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-1-radio-mv-greifswald",
+        "name": "NDR 1 Radio MV Greifswald",
+        "url": "https://icecast.ndr.de/ndr/ndr1radiomv/greifswald/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-1-welle-nord-kiel",
+        "name": "NDR 1 Welle Nord Kiel",
+        "url": "https://icecast.ndr.de/ndr/ndr1wellenord/kiel/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-1-welle-nord-flensburg",
+        "name": "NDR 1 Welle Nord Flensburg",
+        "url": "https://icecast.ndr.de/ndr/ndr1wellenord/flensburg/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-1-welle-nord-lubeck",
+        "name": "NDR 1 Welle Nord Lübeck",
+        "url": "https://icecast.ndr.de/ndr/ndr1wellenord/luebeck/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-90-3",
+        "name": "NDR 90,3",
+        "url": "https://icecast.ndr.de/ndr/ndr903/hamburg/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-2-hamburg",
+        "name": "NDR 2 Hamburg",
+        "url": "https://icecast.ndr.de/ndr/ndr2/hamburg/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-2-mecklenburg-vorpommern",
+        "name": "NDR 2 Mecklenburg-Vorpommern",
+        "url": "https://icecast.ndr.de/ndr/ndr2/mecklenburgvorpommern/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-2-niedersachsen",
+        "name": "NDR 2 Niedersachsen",
+        "url": "https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-2-schleswig-holstein",
+        "name": "NDR 2 Schleswig-Holstein",
+        "url": "https://icecast.ndr.de/ndr/ndr2/schleswigholstein/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-blue",
+        "name": "NDR Blue",
+        "url": "https://icecast.ndr.de/ndr/ndrblue/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-info-hamburg",
+        "name": "NDR Info Hamburg",
+        "url": "https://icecast.ndr.de/ndr/ndrinfo/hamburg/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-info-mecklenburg-vorpommern",
+        "name": "NDR Info Mecklenburg-Vorpommern",
+        "url": "https://icecast.ndr.de/ndr/ndrinfo/mecklenburgvorpommern/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-info-niedersachsen",
+        "name": "NDR Info Niedersachsen",
+        "url": "https://icecast.ndr.de/ndr/ndrinfo/niedersachsen/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-info-schleswig-holstein",
+        "name": "NDR Info Schleswig-Holstein",
+        "url": "https://icecast.ndr.de/ndr/ndrinfo/schleswigholstein/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-info-spezial",
+        "name": "NDR Info Spezial",
+        "url": "https://icecast.ndr.de/ndr/ndrinfospezial/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-kultur",
+        "name": "NDR Kultur",
+        "url": "https://icecast.ndr.de/ndr/ndrkultur/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ndr-schlager",
+        "name": "NDR Schlager",
+        "url": "https://icecast.ndr.de/ndr/ndrschlager/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "n-joy",
+        "name": "N-JOY",
+        "url": "https://icecast.ndr.de/ndr/njoy/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Bremen",
+    "slug": "radio-bremen",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "bremen-eins",
+        "name": "Bremen Eins",
+        "url": "https://icecast.radiobremen.de/rb/bremeneins/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bremen-zwei",
+        "name": "Bremen Zwei",
+        "url": "https://icecast.radiobremen.de/rb/bremenzwei/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bremen-vier",
+        "name": "Bremen Vier",
+        "url": "https://icecast.radiobremen.de/rb/bremenvier/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bremen-next",
+        "name": "Bremen Next",
+        "url": "https://icecast.radiobremen.de/rb/bremennext/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "rbb",
+    "slug": "rbb",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "antenne-brandenburg",
+        "name": "Antenne Brandenburg",
+        "url": "https://dispatcher.rndfnk.com/rbb/antennebrandenburg/live/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "fritz",
+        "name": "Fritz",
+        "url": "https://dispatcher.rndfnk.com/rbb/fritz/live/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio3",
+        "name": "radio3",
+        "url": "https://dispatcher.rndfnk.com/rbb/rbbkultur/live/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radioeins",
+        "name": "radioeins",
+        "url": "https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rbb-88-8",
+        "name": "rbb 88.8",
+        "url": "https://dispatcher.rndfnk.com/rbb/rbb888/live/mp3/mid",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "rbb24-inforadio",
+        "name": "rbb24 Inforadio",
+        "url": "https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "SR",
+    "slug": "sr",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "sr-1",
+        "name": "SR 1",
+        "url": "https://liveradio.sr.de/sr/sr1/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "sr-kultur",
+        "name": "SR kultur",
+        "url": "https://liveradio.sr.de/sr/sr2/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "sr-3-saarlandwelle",
+        "name": "SR 3 Saarlandwelle",
+        "url": "https://liveradio.sr.de/sr/sr3/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "SWR",
+    "slug": "swr",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "swr1-baden-wurttemberg",
+        "name": "SWR1 Baden-Württemberg",
+        "url": "https://liveradio.swr.de/sw282p3/swr1bw/play.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "swr1-rheinland-pfalz",
+        "name": "SWR1 Rheinland-Pfalz",
+        "url": "https://liveradio.swr.de/sw282p3/swr1rp/play.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "swr-kultur",
+        "name": "SWR Kultur",
+        "url": "https://liveradio.swr.de/sw282p3/swr2/play.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "swr3",
+        "name": "SWR3",
+        "url": "https://liveradio.swr.de/sw282p3/swr3/play.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "swr4-baden-wurttemberg",
+        "name": "SWR4 Baden-Württemberg",
+        "url": "https://liveradio.swr.de/sw282p3/swr4bw/play.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "swr4-rheinland-pfalz",
+        "name": "SWR4 Rheinland-Pfalz",
+        "url": "https://liveradio.swr.de/sw282p3/swr4rp/play.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "swr4-freiburg",
+        "name": "SWR4 Freiburg",
+        "url": "https://liveradio.swr.de/sw282p3/swr4fr/play.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "swr4-mannheim",
+        "name": "SWR4 Mannheim",
+        "url": "https://liveradio.swr.de/sw282p3/swr4ma/play.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "swr4-ulm",
+        "name": "SWR4 Ulm",
+        "url": "https://liveradio.swr.de/sw282p3/swr4ul/play.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "swr-aktuell",
+        "name": "SWR Aktuell",
+        "url": "https://liveradio.swr.de/sw282p3/swraktuell/play.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "dasding",
+        "name": "DASDING",
+        "url": "https://liveradio.swr.de/sw282p3/dasding/play.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "WDR",
+    "slug": "wdr",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "1live",
+        "name": "1LIVE",
+        "url": "https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "1live-diggi",
+        "name": "1LIVE Diggi",
+        "url": "https://wdr-1live-diggi.icecastssl.wdr.de/wdr/1live/diggi/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-2-rheinland",
+        "name": "WDR 2 Rheinland",
+        "url": "https://wdr-wdr2-rheinland.icecastssl.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-2-ruhrgebiet",
+        "name": "WDR 2 Ruhrgebiet",
+        "url": "https://wdr-wdr2-ruhrgebiet.icecastssl.wdr.de/wdr/wdr2/ruhrgebiet/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-2-munsterland",
+        "name": "WDR 2 Münsterland",
+        "url": "https://wdr-wdr2-muensterland.icecastssl.wdr.de/wdr/wdr2/muensterland/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-2-ostwestfalen-lippe",
+        "name": "WDR 2 Ostwestfalen-Lippe",
+        "url": "https://wdr-wdr2-ostwestfalenlippe.icecastssl.wdr.de/wdr/wdr2/ostwestfalenlippe/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-2-sudwestfalen",
+        "name": "WDR 2 Südwestfalen",
+        "url": "https://wdr-wdr2-suedwestfalen.icecastssl.wdr.de/wdr/wdr2/suedwestfalen/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-2-aachen-und-region",
+        "name": "WDR 2 Aachen und Region",
+        "url": "https://wdr-wdr2-aachenundregion.icecastssl.wdr.de/wdr/wdr2/aachenundregion/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-2-bergisches-land",
+        "name": "WDR 2 Bergisches Land",
+        "url": "https://wdr-wdr2-bergischesland.icecastssl.wdr.de/wdr/wdr2/bergischesland/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-2-rhein-und-ruhr",
+        "name": "WDR 2 Rhein und Ruhr",
+        "url": "https://wdr-wdr2-rheinruhr.icecastssl.wdr.de/wdr/wdr2/rheinruhr/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-3",
+        "name": "WDR 3",
+        "url": "https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "wdr-4",
+        "name": "WDR 4",
+        "url": "https://wdr-wdr4-live.icecastssl.wdr.de/wdr/wdr4/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wdr-5",
+        "name": "WDR 5",
+        "url": "https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "cosmo",
+        "name": "COSMO",
+        "url": "https://wdr-cosmo-live.icecastssl.wdr.de/wdr/cosmo/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "die-maus",
+        "name": "Die Maus",
+        "url": "https://wdr-diemaus-live.icecastssl.wdr.de/wdr/diemaus/live/mp3/128/stream.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "ORF",
+    "slug": "orf",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "o1",
+        "name": "Ö1",
+        "url": "https://orf-live.ors-shoutcast.at/oe1-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "o1-campus",
+        "name": "Ö1 Campus",
+        "url": "https://orf-live.ors-shoutcast.at/campus-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "hitradio-o3",
+        "name": "Hitradio Ö3",
+        "url": "https://orf-live.ors-shoutcast.at/oe3-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "fm4",
+        "name": "FM4",
+        "url": "https://orf-live.ors-shoutcast.at/fm4-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-burgenland",
+        "name": "Radio Burgenland",
+        "url": "https://orf-live.ors-shoutcast.at/bgl-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-karnten",
+        "name": "Radio Kärnten",
+        "url": "https://orf-live.ors-shoutcast.at/ktn-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-niederosterreich",
+        "name": "Radio Niederösterreich",
+        "url": "https://orf-live.ors-shoutcast.at/noe-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-oberosterreich",
+        "name": "Radio Oberösterreich",
+        "url": "https://orf-live.ors-shoutcast.at/ooe-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-salzburg",
+        "name": "Radio Salzburg",
+        "url": "https://orf-live.ors-shoutcast.at/sbg-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-slovenski-spored",
+        "name": "Radio Slovenski spored",
+        "url": "https://orf-live.ors-shoutcast.at/slo-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-steiermark",
+        "name": "Radio Steiermark",
+        "url": "https://orf-live.ors-shoutcast.at/stm-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-tirol",
+        "name": "Radio Tirol",
+        "url": "https://orf-live.ors-shoutcast.at/tir-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-vorarlberg",
+        "name": "Radio Vorarlberg",
+        "url": "https://orf-live.ors-shoutcast.at/vbg-q2a",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "radio-wien",
+        "name": "Radio Wien",
+        "url": "https://orf-live.ors-shoutcast.at/wie-q2a",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "SRF",
+    "slug": "srf",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "radio-srf-1",
+        "name": "Radio SRF 1",
+        "url": "https://stream.srg-ssr.ch/srgssr/srf1/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-1-aargau-solothurn",
+        "name": "Radio SRF 1 Aargau Solothurn",
+        "url": "https://stream.srg-ssr.ch/srgssr/regi_ag_so/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-1-basel-baselland",
+        "name": "Radio SRF 1 Basel Baselland",
+        "url": "https://stream.srg-ssr.ch/srgssr/regi_bs_bl/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-1-bern-freiburg-wallis",
+        "name": "Radio SRF 1 Bern Freiburg Wallis",
+        "url": "https://stream.srg-ssr.ch/srgssr/regi_be_fr_vs/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-1-graubunden",
+        "name": "Radio SRF 1 Graubünden",
+        "url": "https://stream.srg-ssr.ch/srgssr/regi_gr/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-1-ostschweiz",
+        "name": "Radio SRF 1 Ostschweiz",
+        "url": "https://stream.srg-ssr.ch/srgssr/regi_ost/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-1-zentralschweiz",
+        "name": "Radio SRF 1 Zentralschweiz",
+        "url": "https://stream.srg-ssr.ch/srgssr/regi_zentr/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-1-zurich-schaffhausen",
+        "name": "Radio SRF 1 Zürich Schaffhausen",
+        "url": "https://stream.srg-ssr.ch/srgssr/regi_zh_sh/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-2-kultur",
+        "name": "Radio SRF 2 Kultur",
+        "url": "https://stream.srg-ssr.ch/srgssr/srf2/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-3",
+        "name": "Radio SRF 3",
+        "url": "https://stream.srg-ssr.ch/srgssr/srf3/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-4-news",
+        "name": "Radio SRF 4 News",
+        "url": "https://stream.srg-ssr.ch/srgssr/srf4news/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-musikwelle",
+        "name": "Radio SRF Musikwelle",
+        "url": "https://stream.srg-ssr.ch/srgssr/srfmw/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-srf-virus",
+        "name": "Radio SRF Virus",
+        "url": "https://stream.srg-ssr.ch/srgssr/srfvirus/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-swiss-pop",
+        "name": "Radio Swiss Pop",
+        "url": "https://stream.srg-ssr.ch/srgssr/rsp/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-swiss-jazz",
+        "name": "Radio Swiss Jazz",
+        "url": "https://stream.srg-ssr.ch/srgssr/rsj/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-swiss-classic",
+        "name": "Radio Swiss Classic",
+        "url": "https://stream.srg-ssr.ch/srgssr/rsc_de/aac/192",
+        "info": "AAC 192k"
+      }
+    ]
+  },
+  {
+    "name": "RTS",
+    "slug": "rts",
+    "language": "fr",
+    "stations": [
+      {
+        "slug": "la-premiere",
+        "name": "La Première",
+        "url": "https://stream.srg-ssr.ch/srgssr/la-1ere/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "espace-2",
+        "name": "Espace 2",
+        "url": "https://stream.srg-ssr.ch/srgssr/espace-2/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "couleur-3",
+        "name": "Couleur 3",
+        "url": "https://stream.srg-ssr.ch/srgssr/couleur3/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "option-musique",
+        "name": "Option Musique",
+        "url": "https://stream.srg-ssr.ch/srgssr/option-musique/aac/192",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-swiss-classic-francais",
+        "name": "Radio Swiss Classic Français",
+        "url": "https://stream.srg-ssr.ch/srgssr/rsc_fr/aac/192",
+        "info": "AAC 192k"
+      }
+    ]
+  },
+  {
+    "name": "RADIO BOB!",
+    "slug": "radio-bob",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "radio-bob-live",
+        "name": "RADIO BOB! Live",
+        "url": "https://streams.radiobob.de/bob-live/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "ac-dc",
+        "name": "RADIO BOB! AC/DC",
+        "url": "https://streams.radiobob.de/bob-acdc/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "80er-rock",
+        "name": "RADIO BOB! 80er Rock",
+        "url": "https://streams.radiobob.de/bob-80srock/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "90er-rock",
+        "name": "RADIO BOB! 90er Rock",
+        "url": "https://streams.radiobob.de/bob-90srock/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "alternative-rock",
+        "name": "RADIO BOB! Alternative Rock",
+        "url": "https://streams.radiobob.de/bob-alternative/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "blues",
+        "name": "RADIO BOB! Blues",
+        "url": "https://streams.radiobob.de/blues/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "classic-rock",
+        "name": "RADIO BOB! Classic Rock",
+        "url": "https://streams.radiobob.de/bob-classicrock/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "country",
+        "name": "RADIO BOB! Country",
+        "url": "https://streams.radiobob.de/country/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "death-metal",
+        "name": "RADIO BOB! Death Metal",
+        "url": "https://streams.radiobob.de/deathmetal/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "grunge",
+        "name": "RADIO BOB! Grunge",
+        "url": "https://streams.radiobob.de/bob-grunge/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "kuschelrock",
+        "name": "RADIO BOB! Kuschelrock",
+        "url": "https://streams.radiobob.de/bob-kuschelrock/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "metal",
+        "name": "RADIO BOB! Metal",
+        "url": "https://streams.radiobob.de/bob-metal/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "metalcore",
+        "name": "RADIO BOB! Metalcore",
+        "url": "https://streams.radiobob.de/metalcore/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "metallica",
+        "name": "RADIO BOB! Metallica",
+        "url": "https://streams.radiobob.de/metallica/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "mittelalter-rock",
+        "name": "RADIO BOB! Mittelalter Rock",
+        "url": "https://streams.radiobob.de/mittelalter/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "nu-metal",
+        "name": "RADIO BOB! Nu Metal",
+        "url": "https://streams.radiobob.de/numetal/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "power-metal",
+        "name": "RADIO BOB! Power Metal",
+        "url": "https://streams.radiobob.de/powermetal/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "progressive-rock",
+        "name": "RADIO BOB! Progressive Rock",
+        "url": "https://streams.radiobob.de/progrock/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "punk",
+        "name": "RADIO BOB! Punk",
+        "url": "https://streams.radiobob.de/bob-punk/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "queen",
+        "name": "RADIO BOB! Queen",
+        "url": "https://streams.radiobob.de/bob-queen/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "rock-made-in-germany",
+        "name": "RADIO BOB! Rock made in Germany",
+        "url": "https://streams.radiobob.de/rockmadeingermany/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "rockparty",
+        "name": "RADIO BOB! Rockparty",
+        "url": "https://streams.radiobob.de/rockparty/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "symphonic-metal",
+        "name": "RADIO BOB! Symphonic Metal",
+        "url": "https://streams.radiobob.de/symphmetal/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "unplugged",
+        "name": "RADIO BOB! Unplugged",
+        "url": "https://streams.radiobob.de/bob-chillout/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "wacken-nonstop",
+        "name": "RADIO BOB! Wacken Nonstop",
+        "url": "https://streams.radiobob.de/bob-wacken/mp3-192/",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "Klassik Radio",
+    "slug": "klassik-radio",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "klassik-radio",
+        "name": "Klassik Radio",
+        "url": "https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3",
+        "info": "MP3"
+      },
+      {
+        "slug": "barock",
+        "name": "Klassik Radio Barock",
+        "url": "https://stream.klassikradio.de/barock/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "dreams",
+        "name": "Klassik Radio Dreams",
+        "url": "https://stream.klassikradio.de/dreams/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "feelgood-klassik",
+        "name": "Klassik Radio Feelgood Klassik",
+        "url": "https://stream.klassikradio.de/feelgoodklassik/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "filmklassiker",
+        "name": "Klassik Radio Filmklassiker",
+        "url": "https://stream.klassikradio.de/filmklassiker/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "lounge",
+        "name": "Klassik Radio Lounge",
+        "url": "https://stream.klassikradio.de/lounge/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "lounge-beat",
+        "name": "Klassik Radio Lounge Beat",
+        "url": "https://stream.klassikradio.de/lounge-beat/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "movie",
+        "name": "Klassik Radio Movie",
+        "url": "https://live.streams.klassikradio.de/klassikradio-movie/stream/mp3",
+        "info": "MP3"
+      },
+      {
+        "slug": "nature",
+        "name": "Klassik Radio Nature",
+        "url": "https://stream.klassikradio.de/nature/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "opera",
+        "name": "Klassik Radio Opera",
+        "url": "https://stream.klassikradio.de/opera/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "piano-new-classics",
+        "name": "Klassik Radio Piano New Classics",
+        "url": "https://stream.klassikradio.de/pianonewclassics/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "pure-bach",
+        "name": "Klassik Radio Pure Bach",
+        "url": "https://stream.klassikradio.de/purebach/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "pure-mozart",
+        "name": "Klassik Radio Pure Mozart",
+        "url": "https://stream.klassikradio.de/mozart/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "rock-meets-classic",
+        "name": "Klassik Radio Rock meets Classic",
+        "url": "https://stream.klassikradio.de/rockclassic/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "schiller",
+        "name": "Klassik Radio Schiller",
+        "url": "https://stream.klassikradio.de/schiller/mp3-192/",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "sunshine live",
+    "slug": "sunshine-live",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "sunshine-live",
+        "name": "sunshine live",
+        "url": "https://stream.sunshine-live.de/live/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "90er",
+        "name": "sunshine live 90er",
+        "url": "https://stream.sunshine-live.de/90er/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "chillout",
+        "name": "sunshine live Chillout",
+        "url": "https://stream.sunshine-live.de/sp8/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "classics",
+        "name": "sunshine live Classics",
+        "url": "https://stream.sunshine-live.de/classics/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "edm",
+        "name": "sunshine live EDM",
+        "url": "https://stream.sunshine-live.de/edm/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "hardcore",
+        "name": "sunshine live Hardcore",
+        "url": "https://stream.sunshine-live.de/Hardcore/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "house",
+        "name": "sunshine live House",
+        "url": "https://stream.sunshine-live.de/house/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "lounge",
+        "name": "sunshine live Lounge",
+        "url": "https://stream.sunshine-live.de/lounge/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "melodic-techno",
+        "name": "sunshine live Melodic Techno",
+        "url": "https://stream.sunshine-live.de/melodic-techno/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "tech-house",
+        "name": "sunshine live Tech House",
+        "url": "https://stream.sunshine-live.de/sp4/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "techno",
+        "name": "sunshine live Techno",
+        "url": "https://stream.sunshine-live.de/techno/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "time-warp",
+        "name": "sunshine live Time Warp",
+        "url": "https://stream.sunshine-live.de/timewarp/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "trance",
+        "name": "sunshine live Trance",
+        "url": "https://stream.sunshine-live.de/trance/mp3-192/",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "80s80s",
+    "slug": "80s80s",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "80s80s",
+        "name": "80s80s",
+        "url": "https://streams.80s80s.de/web/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "bowie",
+        "name": "80s80s Bowie",
+        "url": "https://streams.80s80s.de/bowie/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "dark-wave",
+        "name": "80s80s Dark Wave",
+        "url": "https://streams.80s80s.de/darkwave/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "depeche-mode",
+        "name": "80s80s Depeche Mode",
+        "url": "https://streams.80s80s.de/dm/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "funk-soul",
+        "name": "80s80s Funk & Soul",
+        "url": "https://streams.80s80s.de/soul/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "in-the-mix",
+        "name": "80s80s In the Mix",
+        "url": "https://streams.80s80s.de/mix/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "italo-disco-in-the-mix",
+        "name": "80s80s Italo Disco in the Mix",
+        "url": "https://streams.80s80s.de/italodiscomix/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "italo-hits",
+        "name": "80s80s Italo Hits",
+        "url": "https://streams.80s80s.de/italohits/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "live",
+        "name": "80s80s Live",
+        "url": "https://streams.80s80s.de/livemusic/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "maxis",
+        "name": "80s80s Maxis",
+        "url": "https://streams.80s80s.de/maxis/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "michael-jackson",
+        "name": "80s80s Michael Jackson",
+        "url": "https://streams.80s80s.de/mj/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "queen",
+        "name": "80s80s Queen",
+        "url": "https://streams.80s80s.de/queen/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "reggae",
+        "name": "80s80s Reggae",
+        "url": "https://streams.80s80s.de/reggae/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "rock",
+        "name": "80s80s Rock",
+        "url": "https://streams.80s80s.de/rock/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "techno",
+        "name": "80s80s Techno",
+        "url": "https://streams.80s80s.de/techno/mp3-192/",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "90s90s",
+    "slug": "90s90s",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "90s90s-hits",
+        "name": "90s90s Hits",
+        "url": "https://streams.90s90s.de/pop/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "90s90s-und-2000er",
+        "name": "90s90s und 2000er",
+        "url": "https://streams.90s90s.de/90s00s/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "dance",
+        "name": "90s90s Dance",
+        "url": "https://streams.90s90s.de/eurodance/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "dance-radio",
+        "name": "90s90s Dance Radio",
+        "url": "https://streams.90s90s.de/danceradio/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "grunge",
+        "name": "90s90s Grunge",
+        "url": "https://streams.90s90s.de/grunge/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "hip-hop-rap",
+        "name": "90s90s Hip Hop & Rap",
+        "url": "https://streams.90s90s.de/hiphop/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "house",
+        "name": "90s90s House",
+        "url": "https://streams.90s90s.de/house/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "in-the-mix",
+        "name": "90s90s In the Mix",
+        "url": "https://streams.90s90s.de/inthemix/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "lovesongs",
+        "name": "90s90s Lovesongs",
+        "url": "https://streams.90s90s.de/love/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "rnb",
+        "name": "90s90s RnB",
+        "url": "https://streams.90s90s.de/rnb/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "rave",
+        "name": "90s90s Rave",
+        "url": "https://streams.90s90s.de/rave/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "techno",
+        "name": "90s90s Techno",
+        "url": "https://streams.90s90s.de/techno/mp3-192/",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "trance",
+        "name": "90s90s Trance",
+        "url": "https://streams.90s90s.de/trance/mp3-192/",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "bigFM",
+    "slug": "bigfm",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "bigfm-deutschland",
+        "name": "bigFM Deutschland",
+        "url": "https://stream.bigfm.de/deutschland/mp3-128/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bigfm-hessen",
+        "name": "bigFM Hessen",
+        "url": "https://stream.bigfm.de/hessen/mp3-128/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "dance",
+        "name": "bigFM Dance",
+        "url": "https://stream.bigfm.de/dance/mp3-128/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "afrobeats",
+        "name": "bigFM Afrobeats",
+        "url": "https://stream.bigfm.de/dancehall/mp3-128/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "deutschrap-rasiert",
+        "name": "bigFM Deutschrap rasiert",
+        "url": "https://stream.bigfm.de/rapfeature/mp3-128/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "oldschool-deutschrap",
+        "name": "bigFM Oldschool Deutschrap",
+        "url": "https://stream.bigfm.de/oldschooldeutschrap/mp3-128/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "house-beats",
+        "name": "bigFM House Beats",
+        "url": "https://stream.bigfm.de/deeptechhouse/mp3-128/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "us-rap-hip-hop",
+        "name": "bigFM US Rap & Hip-Hop",
+        "url": "https://stream.bigfm.de/ushiphop/mp3-128/",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "tomorrowland-one-world-radio",
+        "name": "bigFM Tomorrowland One World Radio",
+        "url": "https://stream.bigfm.de/tomorrowland/mp3-128/",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Hit Radio FFH",
+    "slug": "hit-radio-ffh",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "hit-radio-ffh",
+        "name": "Hit Radio FFH",
+        "url": "https://mp3.ffh.de/radioffh/hqlivestream.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ffh-80er",
+        "name": "FFH 80er",
+        "url": "https://mp3.ffh.de/ffhchannels/hq80er.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ffh-country",
+        "name": "FFH Country",
+        "url": "https://mp3.ffh.de/ffhchannels/hqcountry.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ffh-rock",
+        "name": "FFH Rock",
+        "url": "https://mp3.ffh.de/ffhchannels/hqrock.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ffh-soundtrack",
+        "name": "FFH Soundtrack",
+        "url": "https://mp3.ffh.de/ffhchannels/hqsoundtrack.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ffh-top-40",
+        "name": "FFH Top 40",
+        "url": "https://mp3.ffh.de/ffhchannels/hqtop40.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Absolut Radio",
+    "slug": "absolut-radio",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "absolut-bella",
+        "name": "Absolut Bella",
+        "url": "https://absolut-bella.live-sm.absolutradio.de/absolut-bella/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "absolut-coffeemusic",
+        "name": "Absolut Coffeemusic",
+        "url": "https://absolut-coffeemusic.live-sm.absolutradio.de/absolut-coffeemusic/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "absolut-hot",
+        "name": "Absolut Hot",
+        "url": "https://absolut-top.live-sm.absolutradio.de/absolut-hot/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "absolut-lovesongs",
+        "name": "Absolut Lovesongs",
+        "url": "https://absolut-lovesongs.live-sm.absolutradio.de/absolut-lovesongs/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "absolut-oldie-classics",
+        "name": "Absolut Oldie Classics",
+        "url": "https://absolut-oldieclassics.live-sm.absolutradio.de/absolut-oldieclassics/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "absolut-relax",
+        "name": "Absolut Relax",
+        "url": "https://absolut-relax.live-sm.absolutradio.de/absolut-relax/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "absolut-rock",
+        "name": "Absolut Rock",
+        "url": "https://absolut-rock.live-sm.absolutradio.de/absolut-rock/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "absolut-top",
+        "name": "Absolut Top",
+        "url": "https://absolut-top.live-sm.absolutradio.de/absolut-top/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "absolut-top-clubnight",
+        "name": "Absolut Top Clubnight",
+        "url": "https://absolut-clubnight.live-sm.absolutradio.de/absolut-clubnight/stream/mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Antenne Bayern",
+    "slug": "antenne-bayern",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "antenne-bayern",
+        "name": "Antenne Bayern",
+        "url": "https://stream.antenne.de/antenne/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "70er-hits",
+        "name": "Antenne Bayern 70er Hits",
+        "url": "https://stream.antenne.de/70er-hits/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "80er-kulthits",
+        "name": "Antenne Bayern 80er Kulthits",
+        "url": "https://stream.antenne.de/80er-kulthits/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "classic-rock-live",
+        "name": "Antenne Bayern Classic Rock Live",
+        "url": "https://stream.antenne.de/classic-rock-live/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "fresh-4-you",
+        "name": "Antenne Bayern Fresh 4 You",
+        "url": "https://stream.antenne.de/fresh/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "happy-hits",
+        "name": "Antenne Bayern Happy Hits",
+        "url": "https://stream.antenne.de/happy-hits/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "lovesongs",
+        "name": "Antenne Bayern Lovesongs",
+        "url": "https://stream.antenne.de/lovesongs/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mallorca-party",
+        "name": "Antenne Bayern Mallorca Party",
+        "url": "https://stream.antenne.de/mallorca-party/stream/mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Rock Antenne",
+    "slug": "rock-antenne",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "rock-antenne",
+        "name": "Rock Antenne",
+        "url": "https://stream.rockantenne.de/rockantenne/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "80er-rock",
+        "name": "Rock Antenne 80er Rock",
+        "url": "https://stream.rockantenne.de/80er-rock/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "alternative",
+        "name": "Rock Antenne Alternative",
+        "url": "https://stream.rockantenne.de/alternative/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "blues-rock",
+        "name": "Rock Antenne Blues Rock",
+        "url": "https://stream.rockantenne.de/blues-rock/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hair-metal",
+        "name": "Rock Antenne Hair Metal",
+        "url": "https://stream.rockantenne.de/hair-metal/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "heavy-metal",
+        "name": "Rock Antenne Heavy Metal",
+        "url": "https://stream.rockantenne.de/heavy-metal/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "melodic-rock",
+        "name": "Rock Antenne Melodic Rock",
+        "url": "https://stream.rockantenne.de/melodic-rock/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "modern-metal",
+        "name": "Rock Antenne Modern Metal",
+        "url": "https://stream.rockantenne.de/modern-metal/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "munich-city-nights",
+        "name": "Rock Antenne Munich City Nights",
+        "url": "https://stream.rockantenne.de/munich-city-nights/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "soft-rock",
+        "name": "Rock Antenne Soft Rock",
+        "url": "https://stream.rockantenne.de/soft-rock/stream/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "symphonic-rock",
+        "name": "Rock Antenne Symphonic Rock",
+        "url": "https://stream.rockantenne.de/symphonic-rock/stream/mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "NPO",
+    "slug": "npo",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "npo-radio-1",
+        "name": "NPO Radio 1",
+        "url": "https://icecast.omroep.nl/radio1-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "npo-radio-2",
+        "name": "NPO Radio 2",
+        "url": "https://icecast.omroep.nl/radio2-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "npo-3fm",
+        "name": "NPO 3FM",
+        "url": "https://icecast.omroep.nl/3fm-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "npo-3fm-alternative",
+        "name": "NPO 3FM Alternative",
+        "url": "https://icecast.omroep.nl/3fm-alternative-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "npo-klassiek",
+        "name": "NPO Klassiek",
+        "url": "https://icecast.omroep.nl/radio4-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "npo-radio-5",
+        "name": "NPO Radio 5",
+        "url": "https://icecast.omroep.nl/radio5-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "npo-blend",
+        "name": "NPO Blend",
+        "url": "https://icecast.omroep.nl/npoblend-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "sterren-nl",
+        "name": "Sterren NL",
+        "url": "https://icecast.omroep.nl/radio2-sterrennl-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "funx",
+        "name": "FunX",
+        "url": "https://icecast.omroep.nl/funx-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "funx-amsterdam",
+        "name": "FunX Amsterdam",
+        "url": "https://icecast.omroep.nl/funx-amsterdam-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "funx-arab",
+        "name": "FunX Arab",
+        "url": "https://icecast.omroep.nl/funx-arab-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "funx-fissa",
+        "name": "FunX Fissa",
+        "url": "https://icecast.omroep.nl/funx-dance-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "funx-hip-hop",
+        "name": "FunX Hip Hop",
+        "url": "https://icecast.omroep.nl/funx-hiphop-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "funx-latin",
+        "name": "FunX Latin",
+        "url": "https://icecast.omroep.nl/funx-latin-bb-mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "funx-slow-jamz",
+        "name": "FunX Slow Jamz",
+        "url": "https://icecast.omroep.nl/funx-slowjamz-bb-mp3",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "Qmusic",
+    "slug": "qmusic",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "qmusic",
+        "name": "Qmusic",
+        "url": "https://stream.qmusic.nl/qmusic/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "qmusic-90s-00s",
+        "name": "Qmusic 90s & 00s",
+        "url": "https://stream.qmusic.nl/90s-00s/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "qmusic-foute-uur",
+        "name": "Qmusic Foute Uur",
+        "url": "https://stream.qmusic.nl/fouteuur/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "qmusic-limburg",
+        "name": "Qmusic Limburg",
+        "url": "https://icecast-qmusicnl-cdp.triple-it.nl/Qmusic_qlmb_high.aac",
+        "info": "AAC 96k"
+      },
+      {
+        "slug": "qmusic-non-stop",
+        "name": "Qmusic Non-Stop",
+        "url": "https://stream.qmusic.nl/nonstop/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "qmusic-top-40",
+        "name": "Qmusic Top 40",
+        "url": "https://stream.qmusic.nl/top40/mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Radio 538",
+    "slug": "radio-538",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "radio-538",
+        "name": "Radio 538",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "538-greatest-hits",
+        "name": "538 Greatest Hits",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR08.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "538-dance-department",
+        "name": "538 Dance Department",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR01.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "538-hitzone",
+        "name": "538 Hitzone",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR11.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "538-ibiza",
+        "name": "538 Ibiza",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR19.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "538-nonstop",
+        "name": "538 Nonstop",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR09.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "538-party",
+        "name": "538 Party",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR16.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "538-top-50",
+        "name": "538 Top 50",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR13.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "538-90s",
+        "name": "538 90s",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR21.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Radio 10",
+    "slug": "radio-10",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "radio-10",
+        "name": "Radio 10",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "60s-70s-hits",
+        "name": "Radio 10 60s & 70s Hits",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR18.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "80s-hits",
+        "name": "Radio 10 80s Hits",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR20.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "90s-hits",
+        "name": "Radio 10 90s Hits",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR22.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "disco-classics",
+        "name": "Radio 10 Disco Classics",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR23.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "non-stop",
+        "name": "Radio 10 Non-Stop",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR15.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "soul-jazz",
+        "name": "Radio 10 Soul & Jazz",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR04.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "top-4000",
+        "name": "Radio 10 Top 4000",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR24.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Sky Radio",
+    "slug": "sky-radio",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "sky-radio",
+        "name": "Sky Radio",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "80s-hits",
+        "name": "Sky Radio 80s Hits",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR04.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "00s-10s",
+        "name": "Sky Radio 00s & 10s",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR05.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "hits",
+        "name": "Sky Radio Hits",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR01.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "top-1000",
+        "name": "Sky Radio Top 1000",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR07.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "lovesongs",
+        "name": "Sky Radio Lovesongs",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR03.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "non-stop",
+        "name": "Sky Radio Non-Stop",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR24.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "smooth-hits",
+        "name": "Sky Radio Smooth Hits",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR15.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Radio Veronica",
+    "slug": "radio-veronica",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "radio-veronica",
+        "name": "Radio Veronica",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "goud-van-oud",
+        "name": "Veronica Goud van Oud",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/DAB01_AAC.aac",
+        "info": "AAC 96k"
+      },
+      {
+        "slug": "non-stop",
+        "name": "Veronica Non-Stop",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/DAB02_AAC.aac",
+        "info": "AAC 96k"
+      },
+      {
+        "slug": "top-1000-allertijden",
+        "name": "Veronica Top 1000 Allertijden",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WEB06_AAC.aac",
+        "info": "AAC 96k"
+      }
+    ]
+  },
+  {
+    "name": "SLAM!",
+    "slug": "slam",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "slam",
+        "name": "SLAM!",
+        "url": "https://stream.slam.nl/slam_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "juize",
+        "name": "SLAM! Juize",
+        "url": "https://stream.slam.nl/web09_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "nonstop",
+        "name": "SLAM! Nonstop",
+        "url": "https://stream.slam.nl/web10_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "wkndmx",
+        "name": "SLAM! WKNDMX",
+        "url": "https://stream.slam.nl/web11_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mixmarathon",
+        "name": "SLAM! MixMarathon",
+        "url": "https://stream.slam.nl/web13_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "slam-10s",
+        "name": "SLAM! 10s",
+        "url": "https://stream.slam.nl/web14_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "slam-00s",
+        "name": "SLAM! 00s",
+        "url": "https://stream.slam.nl/web15_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "housuh-in-de-pauzuh",
+        "name": "SLAM! Housuh in de Pauzuh",
+        "url": "https://stream.slam.nl/web16_mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "KINK",
+    "slug": "kink",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "kink",
+        "name": "KINK",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KINK.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "kink-90s",
+        "name": "KINK 90s",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KINK_90S.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "kink-distortion",
+        "name": "KINK Distortion",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KINK_DISTORTION.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "kink-80s",
+        "name": "KINK 80s",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KINK_DNA.mp3",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "100% NL",
+    "slug": "100-nl",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "100-nl",
+        "name": "100% NL",
+        "url": "https://stream.100p.nl/100pctnl.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "feest",
+        "name": "100% NL Feest",
+        "url": "https://stream.100p.nl/web01_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "non-stop",
+        "name": "100% NL Non-Stop",
+        "url": "https://stream.100p.nl/web02_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "70s-80s",
+        "name": "100% NL 70s & 80s",
+        "url": "https://stream.100p.nl/web03_mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Sublime",
+    "slug": "sublime",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "sublime",
+        "name": "Sublime",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "new-jazz",
+        "name": "Sublime New Jazz",
+        "url": "https://stream.sublime.nl/web21_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "soul-classics",
+        "name": "Sublime Soul Classics",
+        "url": "https://stream.sublime.nl/web22_mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "sunday-chill",
+        "name": "Sublime Sunday Chill",
+        "url": "https://stream.sublime.nl/web23_mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "BNR Nieuwsradio",
+    "slug": "bnr-nieuwsradio",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "bnr-nieuwsradio",
+        "name": "BNR Nieuwsradio",
+        "url": "https://stream.bnr.nl/bnr_mp3_128_20",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "bnr-business-beats",
+        "name": "BNR Business Beats",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/BNR_BUSINESS_BEATS.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Groot Nieuws Radio",
+    "slug": "groot-nieuws-radio",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "groot-nieuws-radio",
+        "name": "Groot Nieuws Radio",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/GNR.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "blijde-klanken",
+        "name": "Groot Nieuws Radio Blijde Klanken",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/GNRBK.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "non-stop",
+        "name": "Groot Nieuws Radio Non-Stop",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/GNRNONSTOP.mp3",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "Grand Prix Radio",
+    "slug": "grand-prix-radio",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "grand-prix-radio",
+        "name": "Grand Prix Radio",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/GRAND_PRIX_RADIO.mp3",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "grand-prix-radio-classics",
+        "name": "Grand Prix Radio Classics",
+        "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/GPRCLASSICS.mp3",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "VRT",
+    "slug": "vrt",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "radio-1",
+        "name": "VRT Radio 1",
+        "url": "https://icecast.vrtcdn.be/radio1-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-1-classics",
+        "name": "VRT Radio 1 Classics",
+        "url": "https://icecast.vrtcdn.be/radio1_classics-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-2-antwerpen",
+        "name": "VRT Radio 2 Antwerpen",
+        "url": "https://icecast.vrtcdn.be/ra2ant-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-2-limburg",
+        "name": "VRT Radio 2 Limburg",
+        "url": "https://icecast.vrtcdn.be/ra2lim-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-2-oost-vlaanderen",
+        "name": "VRT Radio 2 Oost-Vlaanderen",
+        "url": "https://icecast.vrtcdn.be/ra2ovl-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-2-vlaams-brabant",
+        "name": "VRT Radio 2 Vlaams-Brabant",
+        "url": "https://icecast.vrtcdn.be/ra2vlb-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-2-west-vlaanderen",
+        "name": "VRT Radio 2 West-Vlaanderen",
+        "url": "https://icecast.vrtcdn.be/ra2wvl-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-bene",
+        "name": "VRT Radio Bene",
+        "url": "https://icecast.vrtcdn.be/radiobene-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "radio-2-relax",
+        "name": "VRT Radio 2 Relax",
+        "url": "https://icecast.vrtcdn.be/radio2_unwind-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "klara",
+        "name": "Klara",
+        "url": "https://icecast.vrtcdn.be/klara-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "klara-continuo",
+        "name": "Klara Continuo",
+        "url": "https://icecast.vrtcdn.be/klaracontinuo-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mnm",
+        "name": "MNM",
+        "url": "https://icecast.vrtcdn.be/mnm-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "mnm-hits",
+        "name": "MNM Hits",
+        "url": "https://icecast.vrtcdn.be/mnm_hits-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "studio-brussel",
+        "name": "Studio Brussel",
+        "url": "https://icecast.vrtcdn.be/stubru-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "de-tijdloze",
+        "name": "Studio Brussel De Tijdloze",
+        "url": "https://icecast.vrtcdn.be/stubru_tijdloze-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "de-jaren-nul",
+        "name": "Studio Brussel De Jaren Nul",
+        "url": "https://icecast.vrtcdn.be/stubru_dejarennul-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "untz",
+        "name": "Studio Brussel UNTZ",
+        "url": "https://icecast.vrtcdn.be/stubru_untz-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "vuurland",
+        "name": "Studio Brussel Vuurland",
+        "url": "https://icecast.vrtcdn.be/stubru_tgs-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "zware-gitaren",
+        "name": "Studio Brussel Zware Gitaren",
+        "url": "https://icecast.vrtcdn.be/stubru_bruut-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "ketnet-hits",
+        "name": "Ketnet Hits",
+        "url": "https://icecast.vrtcdn.be/ketnetradio-high.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "vrt-nws",
+        "name": "VRT NWS",
+        "url": "https://icecast.vrtcdn.be/vrtnws-high.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Joe",
+    "slug": "joe",
+    "language": "nl",
+    "stations": [
+      {
+        "slug": "joe",
+        "name": "Joe",
+        "url": "https://streams.radio.dpgmedia.cloud/redirect/joe_fm/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "joe-80s-90s",
+        "name": "Joe 80s & 90s",
+        "url": "https://streams.radio.dpgmedia.cloud/redirect/joe_80s_90s/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "joe-easy",
+        "name": "Joe Easy",
+        "url": "https://streams.radio.dpgmedia.cloud/redirect/joe_easy/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "joe-gold",
+        "name": "Joe Gold",
+        "url": "https://streams.radio.dpgmedia.cloud/redirect/joe_gold/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "joe-lage-landen",
+        "name": "Joe Lage Landen",
+        "url": "https://streams.radio.dpgmedia.cloud/redirect/joe_lage_landen/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "joe-top-2000",
+        "name": "Joe Top 2000",
+        "url": "https://streams.radio.dpgmedia.cloud/redirect/top2000/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "joe-nederland",
+        "name": "Joe Nederland",
+        "url": "https://icecast-qmusicnl-cdp.triple-it.nl/Joe_nl.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "willy",
+        "name": "Willy",
+        "url": "https://streams.radio.dpgmedia.cloud/redirect/willy_be/mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "willy-class-x",
+        "name": "Willy Class X",
+        "url": "https://streams.radio.dpgmedia.cloud/redirect/willy_be_class_x/mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "DR",
+    "slug": "dr",
+    "language": "da",
+    "stations": [
+      {
+        "slug": "p1",
+        "name": "DR P1",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p1/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p2",
+        "name": "DR P2",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p2/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p3",
+        "name": "DR P3",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p3/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-bornholm",
+        "name": "DR P4 Bornholm",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4bornholm/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-esbjerg",
+        "name": "DR P4 Esbjerg",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4esbjerg/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-fyn",
+        "name": "DR P4 Fyn",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4fyn/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-kobenhavn",
+        "name": "DR P4 København",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4kobenhavn/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-midt-vest",
+        "name": "DR P4 Midt & Vest",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4midtvest/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-nordjylland",
+        "name": "DR P4 Nordjylland",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4nordjylland/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-sjaelland",
+        "name": "DR P4 Sjælland",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4sjaelland/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-syd",
+        "name": "DR P4 Syd",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4syd/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-trekanten",
+        "name": "DR P4 Trekanten",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4trekanten/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p4-ostjylland",
+        "name": "DR P4 Østjylland",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p4ostjylland/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-bornholm",
+        "name": "DR P5 Bornholm",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5bornholm/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-esbjerg",
+        "name": "DR P5 Esbjerg",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5esbjerg/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-fyn",
+        "name": "DR P5 Fyn",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5fyn/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-kobenhavn",
+        "name": "DR P5 København",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5kobenhavn/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-midt-vest",
+        "name": "DR P5 Midt & Vest",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5midtvest/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-nordjylland",
+        "name": "DR P5 Nordjylland",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5nordjylland/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-sjaelland",
+        "name": "DR P5 Sjælland",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5sjaelland/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-syd",
+        "name": "DR P5 Syd",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5syd/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-trekanten",
+        "name": "DR P5 Trekanten",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5trekanten/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p5-ostjylland",
+        "name": "DR P5 Østjylland",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p5ostjylland/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p6-beat",
+        "name": "DR P6 Beat",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p6/masterab.m3u8",
+        "info": "AAC 320k"
+      },
+      {
+        "slug": "p8-jazz",
+        "name": "DR P8 Jazz",
+        "url": "https://drliveradio2.akamaized.net/hls/live/2118698/p8/masterab.m3u8",
+        "info": "AAC 320k"
+      }
+    ]
+  },
+  {
+    "name": "NRK",
+    "slug": "nrk",
+    "language": "no",
+    "stations": [
+      {
+        "slug": "p1-ostlandssendingen",
+        "name": "NRK P1 Østlandssendingen",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_ostlandssendingen_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-buskerud",
+        "name": "NRK P1 Buskerud",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_buskerud_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-finnmark",
+        "name": "NRK P1 Finnmark",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_finnmark_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-innlandet",
+        "name": "NRK P1 Innlandet",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_hedmark_og_oppland_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-hordaland",
+        "name": "NRK P1 Hordaland",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_hordaland_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-more-og-romsdal",
+        "name": "NRK P1 Møre og Romsdal",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_more_og_romsdal_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-nordland",
+        "name": "NRK P1 Nordland",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_nordland_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-rogaland",
+        "name": "NRK P1 Rogaland",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_rogaland_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-sogn-og-fjordane",
+        "name": "NRK P1 Sogn og Fjordane",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_sogn_og_fjordane_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-sorlandet",
+        "name": "NRK P1 Sørlandet",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_sorlandet_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-telemark",
+        "name": "NRK P1 Telemark",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_telemark_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-troms",
+        "name": "NRK P1 Troms",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_troms_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-trondelag",
+        "name": "NRK P1 Trøndelag",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_trondelag_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-vestfold",
+        "name": "NRK P1 Vestfold",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_vestfold_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-ostfold",
+        "name": "NRK P1 Østfold",
+        "url": "https://lyd.nrk.no/nrk_radio_p1_ostfold_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p1-plus",
+        "name": "NRK P1+",
+        "url": "https://lyd.nrk.no/nrk_radio_p1pluss_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p2",
+        "name": "NRK P2",
+        "url": "https://lyd.nrk.no/nrk_radio_p2_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p3",
+        "name": "NRK P3",
+        "url": "https://lyd.nrk.no/nrk_radio_p3_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "p13",
+        "name": "NRK P13",
+        "url": "https://lyd.nrk.no/nrk_radio_p13_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "mp3",
+        "name": "NRK mP3",
+        "url": "https://lyd.nrk.no/nrk_radio_mp3_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "nyheter",
+        "name": "NRK Nyheter",
+        "url": "https://lyd.nrk.no/nrk_radio_alltid_nyheter_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "klassisk",
+        "name": "NRK Klassisk",
+        "url": "https://lyd.nrk.no/nrk_radio_klassisk_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "jazz",
+        "name": "NRK Jazz",
+        "url": "https://lyd.nrk.no/nrk_radio_jazz_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "folkemusikk",
+        "name": "NRK Folkemusikk",
+        "url": "https://lyd.nrk.no/nrk_radio_folkemusikk_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "sport",
+        "name": "NRK Sport",
+        "url": "https://lyd.nrk.no/nrk_radio_sport_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "super",
+        "name": "NRK Super",
+        "url": "https://lyd.nrk.no/nrk_radio_super_mp3_h",
+        "info": "MP3 192k"
+      },
+      {
+        "slug": "sapmi",
+        "name": "NRK Sápmi",
+        "url": "https://lyd.nrk.no/nrk_radio_sami_mp3_h",
+        "info": "MP3 192k"
+      }
+    ]
+  },
+  {
+    "name": "Yle",
+    "slug": "yle",
+    "language": "fi",
+    "stations": [
+      {
+        "slug": "yle-radio-1",
+        "name": "Yle Radio 1",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000869/yleradio1/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "ylex",
+        "name": "YleX",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000870/ylex/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-klassinen",
+        "name": "Yle Klassinen",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000872/yleklassinen/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-sami-radio",
+        "name": "Yle Sámi Radio",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000899/ylesami/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-x3m",
+        "name": "Yle X3M",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000877/ylex3m/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-vega-huvudstadsregionen",
+        "name": "Yle Vega Huvudstadsregionen",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000878/ylevega/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-vega-ostnyland",
+        "name": "Yle Vega Östnyland",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000895/ylevega-ostnyland/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-vega-vastnyland",
+        "name": "Yle Vega Västnyland",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000896/ylevega-vastnyland/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-vega-osterbotten",
+        "name": "Yle Vega Österbotten",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000897/ylevega-osterbotten/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-vega-aboland",
+        "name": "Yle Vega Åboland",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000898/ylevega-aboland/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-helsinki",
+        "name": "Yle Radio Suomi Helsinki",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000871/ylers/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-hameenlinna",
+        "name": "Yle Radio Suomi Hämeenlinna",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000879/ylers-hml/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-joensuu",
+        "name": "Yle Radio Suomi Joensuu",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000880/ylers-joensuu/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-jyvaskyla",
+        "name": "Yle Radio Suomi Jyväskylä",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000881/ylers-jkl/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-kajaani",
+        "name": "Yle Radio Suomi Kajaani",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000882/ylers-kajaani/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-kokkola",
+        "name": "Yle Radio Suomi Kokkola",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000884/ylers-kokkola/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-kotka",
+        "name": "Yle Radio Suomi Kotka",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000885/ylers-kotka/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-kuopio",
+        "name": "Yle Radio Suomi Kuopio",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000886/ylers-kuopio/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-lahti",
+        "name": "Yle Radio Suomi Lahti",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000887/ylers-lahti/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-lappeenranta",
+        "name": "Yle Radio Suomi Lappeenranta",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000888/ylers-lpr/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-mikkeli",
+        "name": "Yle Radio Suomi Mikkeli",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000889/ylers-mikkeli/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-oulu",
+        "name": "Yle Radio Suomi Oulu",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000890/ylers-oulu/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-pori",
+        "name": "Yle Radio Suomi Pori",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000891/ylers-pori/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-rovaniemi",
+        "name": "Yle Radio Suomi Rovaniemi",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000892/ylers-rovaniemi/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-seinajoki",
+        "name": "Yle Radio Suomi Seinäjoki",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000900/ylers-sjk/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-tampere",
+        "name": "Yle Radio Suomi Tampere",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000893/ylers-tampere/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-turku",
+        "name": "Yle Radio Suomi Turku",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000894/ylers-turku/master.m3u8",
+        "info": "AAC 256k"
+      },
+      {
+        "slug": "yle-radio-suomi-vaasa",
+        "name": "Yle Radio Suomi Vaasa",
+        "url": "https://yleradiolive5.akamaized.net/hls/live/20000901/ylers-vaasa/master.m3u8",
+        "info": "AAC 256k"
+      }
+    ]
+  },
+  {
+    "name": "RTP",
+    "slug": "rtp",
+    "language": "pt",
+    "stations": [
+      {
+        "slug": "antena-1",
+        "name": "Antena 1",
+        "url": "https://streaming-live.rtp.pt/liveradio/antena180a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "antena-1-acores",
+        "name": "Antena 1 Açores",
+        "url": "https://streaming-live.rtp.pt/liveradio/antena1acores80a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "antena-1-fado",
+        "name": "Antena 1 Fado",
+        "url": "https://streaming-live.rtp.pt/liveradio/antena1fado80a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "antena-1-madeira",
+        "name": "Antena 1 Madeira",
+        "url": "https://streaming-live.rtp.pt/liveradio/antena1madeira80a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "antena-2",
+        "name": "Antena 2",
+        "url": "https://streaming-live.rtp.pt/liveradio/antena280a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "antena-2-jazzin",
+        "name": "Antena 2 Jazzin",
+        "url": "https://streaming-live.rtp.pt/liveradio/antena2jazzin80a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "antena-2-opera",
+        "name": "Antena 2 Ópera",
+        "url": "https://streaming-live.rtp.pt/liveradio/antena2opera80a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "antena-3",
+        "name": "Antena 3",
+        "url": "https://streaming-live.rtp.pt/liveradio/antena380a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "antena-3-madeira",
+        "name": "Antena 3 Madeira",
+        "url": "https://streaming-live.rtp.pt/liveradio/antena3madeira80a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "rdp-africa",
+        "name": "RDP África",
+        "url": "https://streaming-live.rtp.pt/liveradio/rdpafrica80a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "rdp-internacional",
+        "name": "RDP Internacional",
+        "url": "https://streaming-live.rtp.pt/liveradio/rdpint80a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "radio-lusitania",
+        "name": "Rádio Lusitânia",
+        "url": "https://streaming-live.rtp.pt/liveradio/lusitania80a/playlist.m3u8",
+        "info": "AAC"
+      },
+      {
+        "slug": "radio-zig-zag",
+        "name": "Rádio Zig Zag",
+        "url": "https://streaming-live.rtp.pt/liveradio/zigzag80a/playlist.m3u8",
+        "info": "AAC"
+      }
+    ]
+  },
+  {
+    "name": "Český rozhlas",
+    "slug": "cesky-rozhlas",
+    "language": "cs",
+    "stations": [
+      {
+        "slug": "radiozurnal",
+        "name": "ČRo Radiožurnál",
+        "url": "https://rozhlas.stream/radiozurnal_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radiozurnal-sport",
+        "name": "ČRo Radiožurnál Sport",
+        "url": "https://rozhlas.stream/radiozurnal_sport_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "dvojka",
+        "name": "ČRo Dvojka",
+        "url": "https://rozhlas.stream/dvojka_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "vltava",
+        "name": "ČRo Vltava",
+        "url": "https://rozhlas.stream/vltava_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "plus",
+        "name": "ČRo Plus",
+        "url": "https://rozhlas.stream/plus_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-wave",
+        "name": "ČRo Radio Wave",
+        "url": "https://rozhlas.stream/wave_mp3_256.mp3",
+        "info": "MP3 256k"
+      },
+      {
+        "slug": "d-dur",
+        "name": "ČRo D-dur",
+        "url": "https://rozhlas.stream/ddur_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "jazz",
+        "name": "ČRo Jazz",
+        "url": "https://rozhlas.stream/jazz_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "junior",
+        "name": "ČRo Junior",
+        "url": "https://rozhlas.stream/radio_junior_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "pohoda",
+        "name": "ČRo Pohoda",
+        "url": "https://rozhlas.stream/pohoda_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "radio-prague-international",
+        "name": "ČRo Radio Prague International",
+        "url": "https://rozhlas.stream/radio_prague_int_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "brno",
+        "name": "ČRo Brno",
+        "url": "https://rozhlas.stream/brno_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ceske-budejovice",
+        "name": "ČRo České Budějovice",
+        "url": "https://rozhlas.stream/ceske_budejovice_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "hradec-kralove",
+        "name": "ČRo Hradec Králové",
+        "url": "https://rozhlas.stream/hradec_kralove_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "karlovy-vary",
+        "name": "ČRo Karlovy Vary",
+        "url": "https://rozhlas.stream/karlovy_vary_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "liberec",
+        "name": "ČRo Liberec",
+        "url": "https://rozhlas.stream/liberec_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "olomouc",
+        "name": "ČRo Olomouc",
+        "url": "https://rozhlas.stream/olomouc_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "ostrava",
+        "name": "ČRo Ostrava",
+        "url": "https://rozhlas.stream/ostrava_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "pardubice",
+        "name": "ČRo Pardubice",
+        "url": "https://rozhlas.stream/pardubice_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "plzen",
+        "name": "ČRo Plzeň",
+        "url": "https://rozhlas.stream/plzen_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "praha",
+        "name": "ČRo Praha",
+        "url": "https://rozhlas.stream/radio_dab_praha_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "sever",
+        "name": "ČRo Sever",
+        "url": "https://rozhlas.stream/sever_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "stredni-cechy",
+        "name": "ČRo Střední Čechy",
+        "url": "https://rozhlas.stream/region_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "vysocina",
+        "name": "ČRo Vysočina",
+        "url": "https://rozhlas.stream/vysocina_high.aac",
+        "info": "AAC 192k"
+      },
+      {
+        "slug": "zlin",
+        "name": "ČRo Zlín",
+        "url": "https://rozhlas.stream/zlin_high.aac",
+        "info": "AAC 192k"
       }
     ]
   }

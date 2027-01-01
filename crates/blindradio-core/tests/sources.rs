@@ -375,11 +375,19 @@ async fn children_dispatch_by_prefix() {
 		src.children("net", Sort::default()).await.unwrap(),
 		vec![
 			folder("net/zh", "Chinese"),
+			folder("net/cs", "Czech"),
+			folder("net/da", "Danish"),
+			folder("net/nl", "Dutch"),
 			folder("net/en", "English"),
 			folder("net/et", "Estonian"),
+			folder("net/fi", "Finnish"),
 			folder("net/fr", "French"),
+			folder("net/de", "German"),
+			folder("net/it", "Italian"),
 			folder("net/ja", "Japanese"),
+			folder("net/no", "Norwegian"),
 			folder("net/pl", "Polish"),
+			folder("net/pt", "Portuguese"),
 			folder("net/ro", "Romanian"),
 			folder("net/ru", "Russian"),
 			folder("net/es", "Spanish"),
@@ -578,9 +586,11 @@ async fn the_station_asked_for_comes_first() {
 			true
 		})
 		.await;
-		assert_eq!(got[..2], ["SLAM!", "SLAM 100.5"], "{query}: {got:?}");
 		let whole: Vec<String> = src.search(&q(query)).await.into_iter().map(|s| s.name).collect();
 		assert_eq!(whole, got);
+		// Radio Browser has it, and so does Networks.
+		got.dedup();
+		assert_eq!(got[..2], ["SLAM!", "SLAM 100.5"], "{query}: {got:?}");
 	}
 	let all = src.search(&q("slam")).await;
 	assert_eq!(all.last().unwrap().name, "Radio Islam");

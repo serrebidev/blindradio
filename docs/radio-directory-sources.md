@@ -387,3 +387,9 @@ dates are day then month.
 Left out: WebSDR (its list forbids reuse without permission), PhantomSDR+ and NovaSDR (no FM; 12 of
 15 listed ones were asked on 2026-12-30, none answers like a KiwiSDR), VibeServer (11 servers, most from one owner), rtl_tcp (no public list).
 No TV: picture and sound are digital, wider than these receivers take in, and none has a decoder.
+
+## 2027-01-01 networks audit
+
+- All old entries checked: Mushroom FM moved to `listen.mushroomfm.com` (old server asks listeners to retune), Mushroom Pot is 404 and removed. WHFF Pop Hits answered 503, kept.
+- 66 networks, 614 stations added, each one opened: Italian, German, Dutch, Danish, Norwegian, Finnish, Portuguese, Czech, and RTS in French. Addresses from Radio Browser and `Tundrak/IPTV-Italia`, on the broadcasters' own hosts. Names follow the stream's `icy-name` where the directory was behind (KINK DNA is KINK 80s, Sky Radio 90's Hits is 00s & 10s).
+- Left out: Christmas channels, Pinguin Radio (no answer), RAI GR Parlamento on `icestreaming.rai.it` (403, relinker works), BR Schlager, BR24live, Puls, MDR Klassik, MDR Tweens, UnserDing (404 at the guessed addresses).

@@ -5,6 +5,15 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.48
+
+- Seek Down and Tune and Seek Up and Tune are in Tune Receiver for every receiver: now also KiwiSDR, UberSDR, and OpenWebRX and FM-DX on AM, shortwave and narrow FM. There they go by signal strength, so a seek can stop on noise or pass a weak station. Only digital radio has no seek.
+- The Tune button finds the best spot of the station you hear. When you have changed nothing in Tune Receiver, it tries a little to each side and stays where the station is strongest, on FM, AM and shortwave. Before, it did nothing then. Press it again to stop.
+- New: Copy Stream URL in Tune Receiver, also Ctrl+U there, copies an address that opens the receiver on the frequency it is on. You can paste it into Open URL, Add Custom Station or Edit Station. Before, Ctrl+U there copied the URL of the selected station.
+- New under Networks: Italian, German, Dutch, Danish, Norwegian, Finnish, Portuguese and Czech, 66 networks with 614 stations in all. Among them RAI, Radio 105, Radio Deejay and RTL 102.5; the ARD broadcasters, Deutschlandfunk, ORF and SRF; NPO, VRT, Qmusic and Radio 538; DR, NRK, Yle, RTP and Český rozhlas. French also has RTS.
+- Linux and Mac: copying a stream URL, and filling in a copied URL when a URL field opens, work. Before, the clipboard stayed as it was.
+- Mushroom FM and Mushroom Escape use their new address. Mushroom Pot is gone from its server, and from the list.
+
 ## 0.3.47
 
 - Tune Receiver: Seek Down and Tune and Seek Up and Tune stop on the next station and say its frequency. Before, a seek often went past stations. It now stops as soon as the receiver hears stereo or reads RDS, and also finds stations that stand close together. At the end of the band it says so.

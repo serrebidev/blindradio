@@ -4,7 +4,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use blindradio_core::receiver::{self, Change, Kind, SQUELCH, Seek, Sought, State, TONES};
+use blindradio_core::receiver::{self, Change, Fine, Kind, Narrowed, SQUELCH, Seek, Sought, State, TONES};
 use blindradio_core::station::Station;
 use wxdragon::prelude::*;
 
@@ -19,9 +19,11 @@ const SETTLES: Duration = Duration::from_millis(2500);
 /// How long a seek listens to one frequency, at least: the signal must be from there, and servers
 /// take listeners that hurry for robots.
 const SEEK_LISTENS: Duration = Duration::from_millis(900);
+/// The same where speech has to be caught between its pauses.
+const SPEECH_LISTENS: Duration = Duration::from_millis(1800);
 const SHORTWAVE_END: u64 = 30_000_000;
-const SIZE: (i32, i32) = (640, 520);
-const FULL_SIZE: (i32, i32) = (640, 860);
+const SIZE: (i32, i32) = (780, 720);
+const FULL_SIZE: (i32, i32) = (780, 900);
 
 fn step_label(hz: u64) -> String {
 	format!("{} kHz", hz as f64 / 1000.0)
@@ -49,10 +51,18 @@ fn band_label(state: &State) -> String {
 /// Shows or hides one control behind More Controls.
 type ShowFn = Box<dyn Fn(bool)>;
 
-/// A seek for the next station under way.
+enum Search {
+	/// The next station, up or down.
+	Station(Seek, bool),
+	/// The best spot of this one, with the filter as it has to be for that.
+	Spot { fine: Fine, _filter: Option<Narrowed> },
+}
+
+/// A search under way. Dropped, it gives the filter back.
 struct Seeking {
-	search: Seek,
-	up: bool,
+	search: Search,
+	/// The strongest heard here so far.
+	loudest: i32,
 	/// The frequency being measured, and since when.
 	asked: u64,
 	since: Instant,
@@ -80,7 +90,7 @@ fn status(state: Option<&State>) -> String {
 		state.station.as_ref().map(|n| format!("{}: {n}", s::receiver_station())),
 		state.pi.as_ref().map(|pi| format!("{}: {pi}", s::station_code())),
 		state.distance.map(|km| format!("{}: {km} km", s::transmitter_distance())),
-		state.stereo.filter(|_| state.can_seek()).map(|on| if on { s::sound_stereo() } else { s::sound_mono() }),
+		state.stereo.filter(|_| state.is_fm()).map(|on| if on { s::sound_stereo() } else { s::sound_mono() }),
 		state.signal_label().map(|l| format!("{}: {l}", s::signal())),
 		state.others.map(|n| format!("{}: {n}", s::other_listeners())),
 		Some(format!("{}: {}", s::receiver_range(), state.range())),
@@ -311,7 +321,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	});
 	let buttons = BoxSizer::builder(Orientation::Horizontal).build();
 	let add = state.link().map(|_| {
-		[s::add_tuned(), s::add_tuned_main()].map(|name| {
+		[s::add_tuned(), s::add_tuned_main(), crate::menus::plain(&s::copy_url())].map(|name| {
 			let add = Button::builder(&dialog).with_label(&name).build();
 			buttons.add(&add, 0, SizerFlag::All, 5);
 			add
@@ -390,7 +400,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		})
 	};
 	let seek: Rc<RefCell<Option<Seeking>>> = Rc::default();
-	if let Some([favorite, main]) = add {
+	if let Some([favorite, main, copy]) = add {
 		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), seek.clone());
 		favorite.on_click(move |_| {
 			stop.borrow_mut().take();
@@ -408,6 +418,14 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 				app.add_to_main_list(&tuned);
 			}
 		});
+		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), seek.clone());
+		copy.on_click(move |_| {
+			stop.borrow_mut().take();
+			let mut app = a.borrow_mut();
+			if let Some(tuned) = tuned(&mut app, &st, t.get().0) {
+				app.copy_text(&tuned.url);
+			}
+		});
 	}
 	for (button, up) in [(seek_down, false), (seek_up, true)] {
 		let (a, seek, url, t) = (app.clone(), seek.clone(), url.clone(), target.clone());
@@ -420,34 +438,37 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			};
 			// Still on its way from the last step.
 			let asked = if now.waiting { t.get().0 } else { now.hz };
-			*seek.borrow_mut() = Some(Seeking { search: Seek::new(up), up, asked, since: Instant::now(), there: false });
+			*seek.borrow_mut() = Some(Seeking { search: Search::Station(Seek::new(up), up), loudest: i32::MIN, asked, since: Instant::now(), there: false });
 			a.borrow_mut().say(&s::seeking());
 		});
 	}
 	// The width in the box, when it differs from the receiver's.
 	let set_width = {
 		let (a, url, send, filled) = (app.clone(), url.clone(), send.clone(), width_filled.clone());
+		// False when it had not been changed.
 		Rc::new(move |box_: ComboBox, aloud: bool| {
 			let (Some(now), text) = (receiver::state(&url), box_.get_value()) else {
-				return;
+				return false;
 			};
 			if *filled.borrow() == text {
-				return;
+				return false;
 			}
 			let automatic = text.trim().is_empty() || text.trim() == s::automatic();
 			let wanted = if automatic { None } else { now.parse_width(&text) };
 			if !automatic && wanted.is_none() {
-				return a.borrow_mut().say(&s::filter_width_range());
+				a.borrow_mut().say(&s::filter_width_range());
+				return true;
 			}
 			filled.replace(text);
 			if wanted != now.chosen_width() {
 				send(Change::Width(wanted));
 				if !aloud {
-					return;
+					return true;
 				}
 				let said = wanted.map_or_else(s::automatic, |w| format!("{} kHz", width_label(w)));
 				a.borrow_mut().say_announced(&s::filter_width_said().replace("{width}", &said));
 			}
+			true
 		})
 	};
 	// The ends of the filter as last shown: only what was typed there is sent.
@@ -456,24 +477,28 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		let (a, url, send, seen) = (app.clone(), url.clone(), send.clone(), cuts_shown.clone());
 		Rc::new(move || {
 			let (Some((low, high)), Some(now)) = (cuts, receiver::state(&url)) else {
-				return;
+				return false;
 			};
 			let (low, high) = (low.get_value(), high.get_value());
 			if seen.get().is_some_and(|(l, h)| low.trim() == l.to_string() && high.trim() == h.to_string()) {
-				return;
+				return false;
 			}
 			let Some((low, high)) = now.parse_edges(&low, &high) else {
-				return a.borrow_mut().say(&s::cut_range());
+				a.borrow_mut().say(&s::cut_range());
+				return true;
 			};
 			seen.set(Some((low, high)));
 			send(Change::Edges(low, high));
 			a.borrow_mut().say_announced(&s::filter_cut_said().replace("{low}", &low.to_string()).replace("{high}", &high.to_string()));
+			true
 		})
 	};
 	// Where others hear it, reading through the list must not change it: Tune does.
 	if let Some(width) = width.filter(|_| !shared) {
 		let set = set_width.clone();
-		width.on_selection_changed(move |_| set(width, false));
+		width.on_selection_changed(move |_| {
+			set(width, false);
+		});
 	}
 	if let Some(squelch) = squelch {
 		let send = send.clone();
@@ -518,10 +543,12 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			send(Change::Mono(mono.get_value()));
 		});
 	}
-	let (g, a, u, stop) = (go.clone(), app.clone(), url.clone(), seek.clone());
+	let (g, a, u, stop, t) = (go.clone(), app.clone(), url.clone(), seek.clone(), target.clone());
 	let (on_band, on_antenna, send) = (band_on.clone(), antenna_on.clone(), send.clone());
+	// Applies what was changed here. With nothing changed, it looks for the best spot.
 	tune.on_click(move |_| {
-		stop.borrow_mut().take();
+		let running = stop.borrow_mut().take();
+		let mut acted = false;
 		if let Some((_, bands)) = bands
 			&& let Some(at) = chosen(bands).filter(|at| Some(*at) != on_band.get())
 		{
@@ -534,6 +561,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		{
 			on_antenna.set(Some(at));
 			send(Change::Antenna(at));
+			acted = true;
 			if antenna.has_focus() {
 				return;
 			}
@@ -542,7 +570,10 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			&& receiver::state(&u).is_some_and(|now| tone.get_value().trim() != now.tone.to_string())
 		{
 			match tone.get_value().trim().parse::<u32>().ok().filter(|hz| TONES.contains(hz)) {
-				Some(hz) => send(Change::Tone(hz)),
+				Some(hz) => {
+					send(Change::Tone(hz));
+					acted = true;
+				}
 				None => {
 					let range = format!("{} - {}", TONES.start(), TONES.end());
 					return a.borrow_mut().say(&s::decoder_tone_range().replace("{range}", &range));
@@ -551,26 +582,51 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		}
 		if let Some(width) = width
 			&& width.has_focus()
+			&& set_width(width, true)
 		{
-			return set_width(width, true);
+			return;
 		}
-		if cuts.is_some_and(|(low, high)| low.has_focus() || high.has_focus()) {
-			return set_cuts();
+		if cuts.is_some_and(|(low, high)| low.has_focus() || high.has_focus()) && set_cuts() {
+			return;
 		}
 		// Enter in the tone field leaves the frequency alone.
 		if decoder.is_some_and(|(_, tone)| tone.has_focus()) {
 			return;
 		}
-		let Some(now) = receiver::state(&u) else {
+		let Some(mut now) = receiver::state(&u) else {
 			return a.borrow_mut().say(&s::receiver_gone());
 		};
 		match now.parse(&frequency.get_value()) {
 			Some(hz) => {
-				g(hz, true);
-				if let Some(width) = width {
-					set_width(width, true);
+				if hz != t.get().0 {
+					g(hz, true);
+					acted = true;
 				}
-				set_cuts();
+				acted |= width.is_some_and(|width| set_width(width, true));
+				acted |= set_cuts();
+				if acted {
+					return;
+				}
+				match running.map(|r| r.search) {
+					Some(Search::Station(..)) => return a.borrow_mut().say(&s::seek_stopped()),
+					Some(Search::Spot { fine, .. }) => {
+						g(fine.from(), false);
+						return a.borrow_mut().say(&s::fine_stopped());
+					}
+					None => {}
+				}
+				now.hz = hz;
+				let Some(fine) = Fine::new(&now) else {
+					return a.borrow_mut().say_announced(&now.describe());
+				};
+				a.borrow_mut().say(&s::fine_tuning());
+				*stop.borrow_mut() = Some(Seeking {
+					search: Search::Spot { fine, _filter: Narrowed::new(&u) },
+					loudest: i32::MIN,
+					asked: hz,
+					since: Instant::now(),
+					there: false,
+				});
 			}
 			None => {
 				let why = match now.other_band(&frequency.get_value()) {
@@ -597,8 +653,11 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		}
 	});
 	if let Some(mode) = mode {
-		let (g, t) = (go.clone(), target.clone());
-		mode.on_selection_changed(move |_| g(t.get().0, true));
+		let (g, t, stop) = (go.clone(), target.clone(), seek.clone());
+		mode.on_selection_changed(move |_| {
+			stop.borrow_mut().take();
+			g(t.get().0, true);
+		});
 	}
 
 	if let Some(directory) = directory {
@@ -628,7 +687,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	}
 
 	let timer = Timer::new(&dialog);
-	let a = app.clone();
+	let (a, running) = (app.clone(), seek.clone());
 	let (mut shown, mut read, mut refused) = (String::new(), String::new(), false);
 	let (mut band_seen, mut antenna_seen, mut width_seen) = (state.band, state.antenna, state.width);
 	let mut seeks = state.can_seek();
@@ -776,32 +835,54 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			a.borrow_mut().say(&format!("{}, {}", s::receiver_refused(), now.describe()));
 		}
 		refused = now.refused;
-		let mut seeking = seek.borrow_mut();
-		let Some(Seeking { search, up, asked, since, there }) = seeking.as_mut() else {
+		let mut seeking = running.borrow_mut();
+		let Some(Seeking { search, loudest, asked, since, there }) = seeking.as_mut() else {
 			return;
 		};
 		if now.refused || !now.can_seek() || since.elapsed() > SETTLES * 2 {
+			let spot = matches!(search, Search::Spot { .. });
 			*seeking = None;
-			return a.borrow_mut().say(&s::seek_stopped());
+			return a.borrow_mut().say(&if spot { s::fine_stopped() } else { s::seek_stopped() });
 		}
 		// Now one tick more, now one less: a steady beat is what robots keep.
 		let odd = SystemTime::now().duration_since(UNIX_EPOCH).is_ok_and(|t| t.subsec_micros() % 2 == 1);
 		let listens = if odd { SEEK_LISTENS + Duration::from_millis(500) } else { SEEK_LISTENS };
 		// Its first answer from there still has the signal of the frequency before.
-		if now.waiting || now.hz != *asked || !std::mem::replace(there, true) || since.elapsed() < listens {
+		if now.waiting || now.hz != *asked || !std::mem::replace(there, true) {
 			return;
 		}
-		let (hz, end) = match search.next(&now) {
+		let signal = now.signal.unwrap_or(i32::MIN / 2);
+		let (next, up) = match search {
+			Search::Station(..) if since.elapsed() < listens => return,
+			Search::Station(search, up) => (search.next(&now), Some(*up)),
+			Search::Spot { fine, .. } => {
+				*loudest = signal.max(*loudest);
+				if since.elapsed() < if fine.speech { SPEECH_LISTENS } else { listens } {
+					return;
+				}
+				let signal = if fine.speech { *loudest } else { signal };
+				*loudest = i32::MIN;
+				(fine.next(signal, now.is_fm() && (now.stereo == Some(true) || now.pi.is_some())), None)
+			}
+		};
+		let (hz, end) = match next {
 			Sought::Try(hz) => (hz, None),
 			Sought::Found(hz) => (hz, Some(true)),
 			Sought::Nothing(hz) => (hz, Some(false)),
 		};
 		(*asked, *since, *there) = (hz, Instant::now(), false);
-		let ended = now.step(now.hz, None, *up) == now.hz;
+		let ended = up.is_some_and(|up| now.step(now.hz, None, up) == now.hz);
 		if end.is_some() {
 			*seeking = None;
 		}
 		drop(seeking);
+		if let (None, Some(found)) = (up, end) {
+			go(hz, false);
+			let mut spot = now;
+			spot.hz = hz;
+			let said = if found { s::fine_found() } else { s::fine_stays() };
+			return a.borrow_mut().say_announced(&said.replace("{frequency}", &spot.describe()));
+		}
 		// On the station already it is not tuned again, only said.
 		if hz != now.hz || end == Some(true) {
 			go(hz, end == Some(true));
@@ -816,6 +897,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	let token = WindowToken::new();
 	let next = crate::dialogs::run(app, dialog, Action::TuneReceiver, frequency, &token);
 	timer.stop();
+	seek.borrow_mut().take();
 	app.borrow_mut().tuning = false;
 	next
 }

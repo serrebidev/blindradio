@@ -41,7 +41,8 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - `receiver/spy.rs` = SpyServer (`sdr://`): IQ over TCP, FM demodulated here. Digital gain `0xFFFFFFFF` = server picks. Address fragment `#region=2` = Americas.
 - OpenWebRX folder link ends in `#fm`, `#am`, `#dab`, `#vhf` (`Want`): goes to such a band by itself only when alone. Band change = moves all on that radio, ban by score: `BandRest`. Seek capped, uneven pace: FM-DX Scan Guard bans sweeps (50 even steps, 5 MHz).
 - `receiver/uber.rs` = UberSDR: POST `/connection`, then `/ws`, zstd frames. Rate changes with mode, resampled to 48 kHz. Commands gathered 100 ms, 429 = sent again.
-- `Seek`: stereo or RDS = station, stop at once. Strength alone = one step past, back. FM-DX: first answer after tuning has old station's signal, stereo comes after 0.3-0.8 s, RDS 0.5-1.2 s, neither 100 kHz beside it (8 tuners measured 2026-12-31). Under 20 dBf = hiss. Android has own seek loop over same `Seek`.
+- `Seek`: stereo or RDS = station, stop at once. Strength alone = one step past, back. FM-DX: first answer after tuning has old station's signal, stereo comes after 0.3-0.8 s, RDS 0.5-1.2 s, neither 100 kHz beside it (8 tuners measured 2026-12-31). Under 20 dBf = hiss. Below FM: strength only, 60 channels, readings settle within 1 s. Android has own seek loop over same `Seek`.
+- Tune button = apply changes; nothing changed = `Fine`, best spot. AM: filter closed to 1 kHz (`Narrowed`, Drop gives it back), else strength is flat over 10 kHz and says nothing. Any new way to stop a search: drop `Seeking`.
 - `receiver/chat.rs` = receiver chats. `chat::write`, `chat::news(url, &mut seen)`, `State.chat`. FM-DX: `chat` socket, only if owner turned it on, no answer = none. OpenWebRX+: `allow_chat` in config, same socket. UberSDR: `ws/dxcluster`, `chat_enabled` in description, join only on first message (join is public). Own message = the server's echo, 10 s without = `Message not sent`. FM-DX lines carry writers' IPs: never show. Live tests: read only, never post on somebody's receiver.
 - `*.proxy.kiwisdr.com` = half of KiwiSDRs, listed without port. Relay limits connections per IP: too many = all refused for minutes, looks like "down", check from outside. `kiwi_direct` skips port 80 redirect, `moved` never asks again there. Tests: few plays.
 - `sources/receivers.rs` speed: `said` = one shared answer per receiver, `hearing` = open after `wait`, late answers still kept. Lists up to 2 h old shown while new ones load. `receiver::KNOWN` = kind by address: Kiwi, OpenWebRX, UberSDR play without reading page, `moved` reads it when that fails.
@@ -59,6 +60,7 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - `hls/playlist.rs` = adapter over `m3u8-parser`. Parser refuses whole playlist on one bad line: `tolerant` drops that line, retries. m3u8-rs dropped: pulled chrono, split a comma in #EXTINF into a fake segment. hls_m3u8 refused real playlists (EXT-X-VERSION 8, 10).
 
 ## UI traps
+- wxDragon `Clipboard::set_text`, `get_text` open the clipboard themselves. Opened already = they fail on Linux and Mac.
 - Screen reader names control from StaticText created just before it. Build label first. Creation order = name.
 - NVDA reads focus ~125 ms after menu closes, cancels speech. New path that returns focus: call `speech::focus_returning()`, message waits 500 ms (`FOCUS_SETTLES`), flushed in poll.
 - wxDragon passes events on. Consume with `event.skip(false)`, or key acts twice. Unhandled: `skip(true)`.

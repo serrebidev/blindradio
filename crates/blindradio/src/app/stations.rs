@@ -572,13 +572,19 @@ impl App {
 	}
 
 	/// Copy Stream URL: the focused station's URL, read back from the clipboard.
+	/// In Tune Receiver, the receiver's on the frequency it is on.
 	pub(super) fn copy_url(&mut self) {
-		match self.station_here() {
-			Some(st) => {
-				let ok = clipboard::copy(&st.url);
-				self.say(&clipboard::message(ok));
-			}
+		let tuned = self.tuner.playing().filter(|_| self.tuning)
+			.map(|p| blindradio_core::receiver::state(&p.url).and_then(|r| r.link()).unwrap_or_else(|| p.url.clone()));
+		match tuned.or_else(|| self.station_here().map(|st| st.url)) {
+			Some(url) => self.copy_text(&url),
 			None => self.say(&s::nothing_to_copy()),
 		}
+	}
+
+	/// Copies and says whether it worked.
+	pub fn copy_text(&mut self, text: &str) {
+		let ok = clipboard::copy(text);
+		self.say(&clipboard::message(ok));
 	}
 }

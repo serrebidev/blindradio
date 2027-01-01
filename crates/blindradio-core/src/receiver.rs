@@ -63,11 +63,17 @@ const BAND_LIMIT: f64 = 20.0;
 pub(crate) const AMERICAN: &str = "region=2";
 /// Steps one seek takes at most. Servers ban listeners that sweep the band.
 const SEEK_STEPS: u32 = 20;
+/// The same below FM, where each listener tunes alone and channels are close together.
+const SEEK_STEPS_ALONE: u32 = 60;
 /// How much stronger than the emptiest frequency met a station is.
 const SEEK_RISE: i32 = 10;
 /// How much weaker the next frequency is when a station was the top. Beside a strong one, several
 /// are about the same.
 const SEEK_FALL: i32 = 6;
+/// The same two below FM: a channel there does not hear its neighbours, and a full band leaves no
+/// empty one to compare with.
+const SEEK_RISE_AM: i32 = 7;
+const SEEK_FALL_AM: i32 = 4;
 /// Below this many dBf an FM-DX receiver plays mostly hiss, whatever it makes of the RDS.
 const FM_CLEAR: i32 = 20;
 /// Where a KiwiSDR starts when nothing was tuned before: a time signal, heard almost everywhere.
@@ -800,9 +806,14 @@ impl State {
 		}
 	}
 
-	/// Broadcast FM is on, where stations can be told from hiss by their strength.
+	/// Whether there are stations to look for: everywhere but in digital radio.
 	pub fn can_seek(&self) -> bool {
-		self.tunable && match self.kind {
+		self.tunable && self.mode.is_none_or(|m| m.id != "dab")
+	}
+
+	/// Broadcast FM is on, where a station can have stereo and RDS.
+	pub fn is_fm(&self) -> bool {
+		match self.kind {
 			Kind::FmDx => self.hz >= FM_LOW,
 			Kind::SpyServer => true,
 			Kind::OpenWebRx => self.mode.is_some_and(Mode::is_wide_fm),
@@ -836,7 +847,7 @@ pub enum Sought {
 	Nothing(u64),
 }
 
-/// Looks for the next FM station, one step at a time. The caller tunes and measures.
+/// Looks for the next station, one step at a time. The caller tunes and measures.
 ///
 /// Stereo or RDS tells a station at once. On strength alone it takes one step more, to see whether
 /// that was the top.
@@ -860,16 +871,25 @@ impl Seek {
 	/// `state` as measured on the frequency asked for last.
 	pub fn next(&mut self, state: &State) -> Sought {
 		let (hz, signal) = (state.hz, state.signal.unwrap_or(i32::MIN / 2));
+		let quiet = state.signal.unwrap_or(i32::MAX);
+		let (rise, fall) = if state.is_fm() { (SEEK_RISE, SEEK_FALL) } else { (SEEK_RISE_AM, SEEK_FALL_AM) };
+		// Morse is narrower than its usual step.
+		let step = state.mode.filter(|m| m.id.starts_with("cw")).map(|_| 500);
 		if self.steps == 0 {
-			(self.leaving, self.floor) = (Some(signal), signal);
+			(self.leaving, self.floor) = (Some(signal), quiet);
 			self.from = (signal, state.pi.clone());
 		} else {
-			self.floor = self.floor.min(signal);
-			if self.leaving.is_some_and(|from| signal.abs_diff(from) >= SEEK_RISE as u32 || self.steps > 3) {
+			self.floor = self.floor.min(quiet);
+			// Out of the filter it was in.
+			let behind = match state.mode.filter(|_| !state.is_fm()) {
+				Some(mode) => u64::from(self.steps) * step.unwrap_or_else(|| state.usual_step()) >= mode.low.abs_diff(mode.high),
+				None => self.steps > 3,
+			};
+			if behind || self.leaving.is_some_and(|from| signal.abs_diff(from) >= rise as u32) {
 				self.leaving = None;
 			}
 			// A strong station is heard beside its own frequency too: its top is the one before.
-			if let Some((top, strength)) = self.best && signal <= strength - SEEK_FALL {
+			if let Some((top, strength)) = self.best && signal <= strength - fall {
 				return Sought::Found(top);
 			}
 			// One step off, the station just left can still be read.
@@ -877,24 +897,142 @@ impl Seek {
 			let named = !same && (state.pi.is_some() || state.stereo == Some(true));
 			// An FM-DX tuner knows neither beside a station. Software radios do, 100 kHz off.
 			let exact = state.kind == Kind::FmDx || state.usual_step() >= 200_000;
-			if state.kind != Kind::FmDx || signal >= FM_CLEAR {
+			if state.kind != Kind::FmDx || !state.is_fm() || signal >= FM_CLEAR {
 				if named && exact {
 					return Sought::Found(hz);
 				}
 				if self.leaving.is_none()
 					&& self.best.is_none_or(|(_, strength)| signal > strength)
-					&& (named || signal >= self.floor.saturating_add(SEEK_RISE))
+					&& (named || signal >= self.floor.saturating_add(rise))
 				{
 					self.best = Some((hz, signal));
 				}
 			}
 		}
-		let on = state.step(hz, None, self.up);
+		let on = state.step(hz, step, self.up);
+		let most = if state.kind.is_shared() || state.is_fm() { SEEK_STEPS } else { SEEK_STEPS_ALONE };
 		self.steps += 1;
-		if on == hz || self.steps > SEEK_STEPS {
+		if on == hz || self.steps > most {
 			return self.best.map_or(Sought::Nothing(hz), |(top, _)| Sought::Found(top));
 		}
 		Sought::Try(on)
+	}
+}
+
+/// How many dB better another frequency must be before the one in use is left for it.
+const FINE_GAIN: i32 = 3;
+/// The same for an AM carrier, which stands out more; less is noise coming and going.
+const FINE_GAIN_AM: i32 = 8;
+/// On FM, this many dB below the strongest is still the same station at its best.
+const FINE_FLAT: i32 = 6;
+/// Half the filter in Hz while an AM carrier is looked for: nothing else is as strong in there.
+const FINE_FILTER: i64 = 500;
+
+/// Looks for the sweet spot of the station being heard: a little to each side, then the best.
+/// The caller tunes and measures.
+#[derive(Debug)]
+pub struct Fine {
+	from: u64,
+	/// Distance between two tries.
+	grid: u64,
+	tries: Vec<u64>,
+	heard: Vec<(u64, i32, bool)>,
+	/// Speech comes and goes: it takes longer, and its loudest counts.
+	pub speech: bool,
+}
+
+impl Fine {
+	/// `None` in digital radio, which has no side to lean to.
+	pub fn new(state: &State) -> Option<Fine> {
+		if !state.can_seek() {
+			return None;
+		}
+		let id = state.mode.map_or("am", |m| m.id);
+		let (grid, each, speech) = if state.is_fm() {
+			(50_000, 2, false)
+		} else if id.contains("fm") {
+			(2500, 2, false)
+		} else if id.starts_with("cw") {
+			(200, 3, true)
+		} else if id.contains("am") || id.starts_with("sa") {
+			(1000, 5, false)
+		} else {
+			(250, 4, true)
+		};
+		// AM carriers sit on whole kHz, FM stations on whole 50 kHz.
+		let middle = if speech || id.contains("fm") && !state.is_fm() { state.hz } else { (state.hz + grid / 2) / grid * grid };
+		// Nearest first, one side and then the other. The last one is tried first.
+		let mut tries: Vec<u64> = (1..=each).rev()
+			.flat_map(|n| [middle.saturating_sub(n * grid), middle + n * grid])
+			.chain((middle != state.hz).then_some(middle))
+			.filter(|hz| state.covers(*hz) && *hz != state.hz)
+			.collect();
+		tries.push(state.hz);
+		Some(Fine { from: state.hz, grid, tries, heard: Vec::new(), speech })
+	}
+
+	/// The frequency to measure first: the one in use.
+	pub fn from(&self) -> u64 {
+		self.from
+	}
+
+	/// What was measured on the frequency asked for last: its strength, and stereo or RDS.
+	/// `Nothing` is back where it began, which was best.
+	pub fn next(&mut self, signal: i32, named: bool) -> Sought {
+		if let Some(hz) = self.tries.pop() {
+			self.heard.push((hz, signal, named));
+		}
+		if let Some(hz) = self.tries.last() {
+			return Sought::Try(*hz);
+		}
+		let known = self.heard.iter().any(|h| h.2);
+		let (_, here, here_known) = self.heard[0];
+		let best = self.heard.iter().filter(|h| h.2 == known).map(|h| h.1).max().unwrap_or(here);
+		// An FM tuner hears a station about as well 50 kHz beside it: the middle of where it does.
+		let near = if self.grid == 50_000 { FINE_FLAT } else { 0 };
+		let top: Vec<(u64, i32)> = self.heard.iter().filter(|h| h.2 == known && h.1 >= best.saturating_sub(near)).map(|h| (h.0, h.1)).collect();
+		let middle = top.iter().map(|t| t.0).sum::<u64>() / top.len().max(1) as u64;
+		// Two in the middle: FM stations are on whole 100 kHz, but for very few.
+		let spot = top.iter().min_by_key(|(hz, strength)| (hz.abs_diff(middle), near > 0 && hz % 100_000 != 0, -strength, hz.abs_diff(self.from)))
+			.map_or(self.from, |t| t.0);
+		// Alike everywhere is only noise, or one station over the whole stretch.
+		let flat = near > 0 && top.len() < self.heard.len() && best >= FM_CLEAR;
+		if spot != self.from && (best >= here.saturating_add(if self.grid == 1000 { FINE_GAIN_AM } else { FINE_GAIN }) || known != here_known || flat) {
+			Sought::Found(spot)
+		} else {
+			Sought::Nothing(self.from)
+		}
+	}
+}
+
+/// The filter closed down to find a carrier with. Opens again when dropped.
+pub struct Narrowed {
+	station_url: String,
+	before: Change,
+}
+
+impl Narrowed {
+	/// `None` where only AM would gain by it and this is not AM, or its filter is for everyone.
+	pub fn new(station_url: &str) -> Option<Narrowed> {
+		let state = state(station_url)?;
+		let am = state.mode.is_some_and(|m| m.id.starts_with("am") || m.id.starts_with("sa") || m.id == "qam");
+		if state.kind.is_shared() || !am {
+			return None;
+		}
+		let before = state.edges.map_or(Change::Width(state.width), |(low, high)| Change::Edges(low, high));
+		change(station_url, Change::Edges(-FINE_FILTER, FINE_FILTER))
+			.then(|| Narrowed { station_url: station_url.to_owned(), before })
+	}
+}
+
+impl Drop for Narrowed {
+	fn drop(&mut self) {
+		if !change(&self.station_url, self.before)
+			&& let Some(last) = LAST.lock().get_mut(&self.station_url)
+		{
+			// Disconnected: it comes back with what was last set.
+			last.take(self.before);
+		}
 	}
 }
 
@@ -2799,6 +2937,76 @@ mod tests {
 		// A software radio hears stereo beside a station too.
 		let spy = [(97_600, -50, false, None), (97_700, -30, true, None), (97_800, -20, true, None), (97_900, -31, true, None)];
 		assert_eq!(sought(Kind::SpyServer, 0, 97_600, &spy).0, Sought::Found(97_800_000));
+	}
+
+	#[test]
+	fn seek_finds_am_by_its_strength() {
+		// Medium wave in Sardinia, as an UberSDR heard it.
+		let levels = [-109, -82, -104, -106, -104, -105, -89, -101, -102, -72, -85, -87, -98, -103, -103, -103];
+		let run = |levels: &[i32], channel: u64, from: u64, up: bool| {
+			let (mut seek, mut hz) = (Seek::new(up), from * 1000);
+			loop {
+				let signal = levels.get(((hz - 900_000) / channel) as usize).copied();
+				let here = State { signal, am_channel: channel, ..state(Kind::Uber, hz, Some("am"), 10_000, 30_000_000) };
+				match seek.next(&here) {
+					Sought::Try(next) => hz = next,
+					end => return end,
+				}
+			}
+		};
+		let seek = |from: u64, up: bool| run(&levels, 9000, from, up);
+		assert_eq!(seek(900, true), Sought::Found(909_000));
+		assert_eq!(seek(909, true), Sought::Found(954_000));
+		assert_eq!(seek(954, true), Sought::Found(981_000));
+		assert_eq!(seek(1026, false), Sought::Found(981_000));
+		// A full band in Pennsylvania.
+		let full = [-52, -58, -47, -47, -55, -53, -51, -58, -55, -53, -45, -51, -54, -61, -57, -43, -59];
+		let seek = |from: u64| run(&full, 10_000, from, true);
+		assert_eq!((seek(900), seek(920), seek(960)), (Sought::Found(920_000), Sought::Found(1_000_000), Sought::Found(1_000_000)));
+		// Nothing but noise.
+		assert!(matches!(run(&[-97, -95, -97, -96, -94, -98, -97, -97, -96, -98, -97, -95].repeat(6), 9000, 900, true), Sought::Nothing(_)));
+		for (kind, mode, can) in [(Kind::Kiwi, "usb", true), (Kind::OpenWebRx, "nfm", true), (Kind::OpenWebRx, "dab", false)] {
+			assert_eq!(state(kind, 7_100_000, Some(mode), 10_000, 30_000_000).can_seek(), can, "{mode}");
+		}
+	}
+
+	#[test]
+	fn fine_tuning_finds_the_middle_of_a_station() {
+		let tune = |kind: Kind, mode: Option<&str>, from: u64, heard: &dyn Fn(u64) -> (i32, bool)| {
+			let (low, high) = if mode.is_some() { (10_000, 30_000_000) } else { (FM_LOW, FM_HIGH) };
+			let mut fine = Fine::new(&state(kind, from, mode, low, high)).unwrap();
+			let mut hz = fine.from();
+			loop {
+				let (signal, named) = heard(hz);
+				match fine.next(signal, named) {
+					Sought::Try(next) => hz = next,
+					end => return end,
+				}
+			}
+		};
+		// A carrier in the closed filter, or not.
+		let am = |hz: u64| (if hz.abs_diff(4_625_000) <= 500 { -70 } else { -98 + (hz / 1000 % 3) as i32 }, false);
+		for from in [4_625_000, 4_622_000, 4_629_000, 4_627_300] {
+			let end = tune(Kind::Kiwi, Some("am"), from, &am);
+			assert_eq!(end, if from == 4_625_000 { Sought::Nothing(from) } else { Sought::Found(4_625_000) }, "{from}");
+		}
+		let noise = |hz: u64| (-98 + (hz / 1000 % 3) as i32, false);
+		assert_eq!(tune(Kind::Kiwi, Some("am"), 4_622_000, &noise), Sought::Nothing(4_622_000));
+		// FM falls off to both sides; stereo is there only near the middle.
+		let fm = |hz: u64| {
+			let off = (hz.abs_diff(98_500_000) / 50_000) as i32;
+			(60 - off * off * 4, off < 2)
+		};
+		assert_eq!(tune(Kind::FmDx, None, 98_400_000, &fm), Sought::Found(98_500_000));
+		assert_eq!(tune(Kind::FmDx, None, 98_550_000, &fm), Sought::Found(98_500_000));
+		assert_eq!(tune(Kind::FmDx, None, 98_500_000, &fm), Sought::Nothing(98_500_000));
+		// Nearly as good 50 kHz off, and on one side only.
+		let wide = |hz: u64| (match hz { 106_400_000 => 23, 106_450_000 => 55, 106_500_000 => 56, 106_550_000 => 54, _ => 15 }, hz > 106_400_000 && hz < 106_600_000);
+		assert_eq!(tune(Kind::FmDx, None, 106_450_000, &wide), Sought::Found(106_500_000));
+		assert_eq!(tune(Kind::FmDx, None, 106_500_000, &wide), Sought::Nothing(106_500_000));
+		let side = |hz: u64| (match hz { 106_450_000 => 56, 106_500_000 => 55, _ => 15 }, false);
+		assert_eq!(tune(Kind::FmDx, None, 106_450_000, &side), Sought::Found(106_500_000));
+		assert!(Fine::new(&state(Kind::OpenWebRx, 222_000_000, Some("dab"), 1, 300_000_000)).is_none());
 	}
 
 	#[test]

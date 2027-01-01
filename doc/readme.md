@@ -166,14 +166,20 @@ offers one folder per genre, with its sub-genres inside. Online Radio Box offers
 one folder per region of the world, with that region's countries inside. Radio
 Browser offers By Genre, By Country, By Language, By State and Top Stations. A listed station may be offline or unavailable in your region.
 
-Networks is sorted by language: Chinese, English, Estonian, French, Japanese, Polish, Romanian, Russian, Spanish and Swedish. Swedish is Sveriges Radio: its national channels and local P4 stations. English holds the English-language
+Networks is sorted by language: Chinese, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Italian, Japanese, Norwegian, Polish, Portuguese, Romanian, Russian, Spanish and Swedish.
+Italian holds RAI, Radio 105, Virgin Radio Italia, R101, Radio Monte Carlo, Radio Subasio, United Music, Radio Deejay, Radio Capital, m2o, RTL 102.5, RDS, RSI, Radio Italia, Radio 24, Radio Maria, Radio Vaticana Italia, Radio InBlu2000, ACI Radio, Radio Kiss Kiss, Radio Radicale, Radio Sportiva and LatteMiele. RSI is the Swiss broadcaster in Italian.
+German holds Deutschlandfunk, the ARD broadcasters (BR, hr, MDR, NDR, Radio Bremen, rbb, SR, SWR and WDR), ORF from Austria, SRF from
+Switzerland, and RADIO BOB!, Klassik Radio, sunshine live, 80s80s, 90s90s, bigFM, Hit Radio FFH, Absolut Radio, Antenne Bayern, Rock Antenne.
+Dutch holds NPO, Qmusic, Radio 538, Radio 10, Sky Radio, Radio Veronica, SLAM!, KINK, 100% NL, Sublime, BNR Nieuwsradio, Groot Nieuws Radio, Grand Prix Radio, VRT and Joe. VRT and Joe are from Belgium.
+Danish is DR, Norwegian NRK, Finnish Yle, Portuguese RTP and Czech Český rozhlas, with their regional channels.
+Swedish is Sveriges Radio: its national channels and local P4 stations. English holds the English-language
 broadcasters and internet networks, among them BBC, NPR, CBC, ABC Australia, RTÉ, RNZ, KCRW, WNYC,
 181.fm, .977, Big R Radio, 1.FM, Global, Heart, Smooth, LBC, Virgin Radio UK, Triple M, NZME, SABC,
 K-LOVE, Pacifica, Nightride FM, Power Hitz, WHFF, Radio Paradise, NTS and WFMU, and the services for
 blind listeners: ACB Media, Mushroom FM, Vision Australia Radio, The Global Voice, Radio Udaan,
 Treehouse Radio, Dodge Radio, 2020 The Beacon, AMI Audio, RNIB Connect Radio, NFBRN, WRBH and
 Double Tap Live. It also holds BFBS, Nation Radio, CBN Radio, UrbanRadio.com, World Radio Network and
-WWCR. French holds Radio France and Radio-Canada, Romanian holds Radio România, Spanish RNE, Chinese RTHK, Estonian ERR and Japanese J1 Radio. Russian holds Radio Record. Polish holds Polska (rstreams.ovh), the licensed Polish
+WWCR. French holds Radio France, Radio-Canada and RTS from Switzerland, Romanian holds Radio România, Spanish RNE, Chinese RTHK, Estonian ERR and Japanese J1 Radio. Russian holds Radio Record. Polish holds Polska (rstreams.ovh), the licensed Polish
 stations on air, grouped as their author groups them: Akademickie, Lokalne, Ogólnopolskie,
 Radio publiczne, Lokalne stacje radia publicznego and Wyznaniowe. Its list is one file its author
 updates every month or two. BlindRadio keeps a copy and downloads the file again only when it
@@ -219,10 +225,18 @@ list it opens over that window, and Escape goes back there:
 - Frequency: Up and Down move one step and tune at once. Or type a frequency and press Enter.
   It is in kHz on shortwave and in MHz on FM and above. You can also type the unit, such as 981 kHz.
   On FM-DX the name of this box says how many others are listening.
-- Seek Down and Tune, Seek Up and Tune (FM): go to the next station, stop on it and say its frequency.
-  A station counts when the receiver hears it in stereo or reads its RDS, or when it is much stronger
-  than the band around it. Press again to stop sooner. A seek covers at most 2 MHz in most countries
-  (4 MHz in the Americas) and goes slowly, because receivers block listeners who sweep the band. On
+- Tune: applies what you typed or picked here. When you changed nothing, it looks for the best spot of
+  the station you hear: it tries a little to each side, up to 5 kHz on AM and shortwave and 100 kHz on
+  FM, and stays where the station is strongest. It says the frequency, or that you were there already.
+  It takes 6 to 20 seconds; press Tune again to stop it and go back. On AM the sound is muffled
+  meanwhile, because the filter is closed to find the carrier. In LSB, USB and CW it goes by how loud the
+  voices or signals are, so it is only a help there. On FM-DX and SpyServer everyone hears it.
+- Seek Down and Tune, Seek Up and Tune (all but digital radio): go to the next station, stop on it and say its frequency.
+  On FM a station counts when the receiver hears it in stereo or reads its RDS. Otherwise, and always
+  on AM, shortwave and narrow FM, it counts when it is much stronger than the band around it: the seek
+  goes one step past it to be sure, and comes back. So it can stop on noise, or pass a weak station.
+  It moves by the usual channels of the band and mode, whatever Step says. Press again to stop sooner. A seek covers at most 2 MHz in most countries
+  (4 MHz in the Americas) on FM, or 60 channels elsewhere, and goes slowly, because receivers block listeners who sweep the band. On
   FM-DX and SpyServer everyone listening hears it.
 - Step: how far Up and Down move. Automatic follows the band, such as 9 or 10 kHz on medium wave,
   100 kHz on FM, and the odd tenths, such as 98.5 and 98.7, on FM in the Americas.
@@ -251,6 +265,8 @@ list it opens over that window, and Escape goes back there:
 - Add Frequency to Favorites saves the receiver on the frequency it is on. Playing it later opens there.
 - Add Frequency to Main Channel List saves it the same way, at the end of the list the main window
   shows. When that is all playlists at once, it goes to Custom Stations.
+- Copy Stream URL (Ctrl+U) copies an address that opens the receiver on the frequency it is on. Paste it
+  into Open URL, Add Custom Station or Edit Station, here or on another computer with BlindRadio.
 - A saved FM-DX receiver goes to its frequency only when nobody else is listening, because that
   changes it for everyone. Otherwise you hear what they have on, and can tune it yourself.
 

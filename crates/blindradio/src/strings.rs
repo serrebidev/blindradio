@@ -1182,6 +1182,18 @@ pub fn seek_stopped() -> String {
 pub fn seek_nothing() -> String {
 	patois::t("No station found, seek again to go on")
 }
+pub fn fine_tuning() -> String {
+	patois::t("Looking for the best spot")
+}
+pub fn fine_found() -> String {
+	patois::t("Best spot: {frequency}")
+}
+pub fn fine_stays() -> String {
+	patois::t("Already on the best spot: {frequency}")
+}
+pub fn fine_stopped() -> String {
+	patois::t("Tuning stopped")
+}
 pub fn seek_end() -> String {
 	patois::t("No station found up to the end of the band")
 }
