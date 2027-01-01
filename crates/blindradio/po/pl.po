@@ -1,0 +1,2027 @@
+# Polish translation of BlindRadio.
+# This file is distributed under the same license as the blindradio package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: blindradio 0.3.47\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 00:32-0700\n"
+"PO-Revision-Date: 2027-01-01 11:09+0100\n"
+"Last-Translator: \n"
+"Language-Team: Polish\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"X-Generator: Poedit 3.10\n"
+
+msgid "Switch to grouped view to move stations"
+msgstr "Pokaż foldery playlisty, aby przenosić stacje"
+
+msgid "Choose a playlist first"
+msgstr "Najpierw wybierz playlistę"
+
+msgid "Flat playlist view"
+msgstr "Foldery ukryte"
+
+msgid "Grouped playlist view"
+msgstr "Foldery pokazane"
+
+msgid "Toggle Flat Playlist &View"
+msgstr "Pokaż lub ukryj &foldery playlisty"
+
+msgid "Failed: "
+msgstr "Błąd: "
+
+msgid "Connection lost. Reconnecting."
+msgstr "Utracono połączenie. Wznawianie."
+
+msgid "Reconnected"
+msgstr "Połączono ponownie"
+
+msgid "Stopped"
+msgstr "Zatrzymano"
+
+msgid "Nothing to play"
+msgstr "Brak stacji"
+
+msgid "The playing station is in no list"
+msgstr "Odtwarzanej stacji nie ma na żadnej liście"
+
+msgid "Nothing playing"
+msgstr "Nic nie gra"
+
+msgid "No station here"
+msgstr "Nie wybrano stacji"
+
+msgid "No favorite "
+msgstr "Brak ulubionej nr "
+
+msgid "Added to favorites"
+msgstr "Dodano do ulubionych"
+
+msgid "Removed from favorites"
+msgstr "Usunięto z ulubionych"
+
+msgid "Sleep timer: stopping"
+msgstr "Wyłącznik czasowy: zatrzymano odtwarzanie"
+
+msgid "Sleep timer, in {seconds} seconds: {action}"
+msgstr "Wyłącznik czasowy, za {seconds} sekund: {action}"
+
+msgid "{key} cancels"
+msgstr "{key} anuluje"
+
+msgid "Sleep timer: still recording, BlindRadio stays open"
+msgstr "Wyłącznik czasowy: BlindRadio nagrywa, więc działa dalej"
+
+msgid "Sleep timer failed: "
+msgstr "Błąd wyłącznika czasowego: "
+
+msgid "Playing or recording radio"
+msgstr "Odtwarzanie lub nagrywanie radia"
+
+msgid "Could not prevent automatic sleep: "
+msgstr "Nie udało się zablokować uśpienia komputera: "
+
+msgid "Device lost. Using default."
+msgstr "Utracono urządzenie audio. Używane domyślne."
+
+msgid "Using "
+msgstr "Urządzenie audio: "
+
+msgid "Default"
+msgstr "Domyślne"
+
+msgid "Not saved"
+msgstr "Nie zapisano"
+
+msgid "Starter stations not loaded"
+msgstr "Nie pobrano stacji SerrebiRadio"
+
+msgid "SerrebiRadio: {n} new stations"
+msgstr "SerrebiRadio, nowe stacje: {n}"
+
+msgid "Screen-reader-first internet radio."
+msgstr "Radio internetowe z myślą o czytnikach ekranu."
+
+msgid "Author: serrebidev."
+msgstr "Autor: serrebidev."
+
+msgid "GitHub: serrebidev/blindradio"
+msgstr "GitHub: serrebidev/blindradio"
+
+msgid "Forgejo: serrebi/blindradio"
+msgstr "Forgejo: serrebi/blindradio"
+
+msgid "Projects: projects.serrebiradio.com"
+msgstr "Projekty: projects.serrebiradio.com"
+
+msgid "Telegram: SerrebiProjects"
+msgstr "Telegram: SerrebiProjects"
+
+msgid "Full credits"
+msgstr "Autorzy i źródła"
+
+msgid "Play"
+msgstr "Odtwarzaj"
+
+msgid "Pause"
+msgstr "Pauza"
+
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+msgid "Mute"
+msgstr "Wycisz"
+
+msgid "Unmute"
+msgstr "Włącz dźwięk"
+
+msgid "&Volume"
+msgstr "&Głośność"
+
+msgid "&File"
+msgstr "&Plik"
+
+msgid "&Stations"
+msgstr "&Stacje"
+
+msgid "&Playback"
+msgstr "&Odtwarzanie"
+
+msgid "&Recording"
+msgstr "&Nagrywanie"
+
+msgid "&Help"
+msgstr "Po&moc"
+
+msgid "&Announce Song Titles"
+msgstr "Odczytuj tytuły &utworów"
+
+msgid "Announce &Connection Status"
+msgstr "Odczytuj &stan połączenia"
+
+msgid "Announce Ac&tions"
+msgstr "Odczytuj &potwierdzenia"
+
+msgid "Announce Receiver Chat Messa&ges"
+msgstr "Odczytuj &czat odbiornika"
+
+msgid "Your &Name on Radio Receivers, Others See It"
+msgstr "&Twoja nazwa na odbiornikach, widoczna dla innych"
+
+msgid "C&lose Lists When Playing"
+msgstr "&Zamykaj listy po włączeniu stacji"
+
+msgid "Play Last Station at &Startup"
+msgstr "&Odtwarzaj ostatnią stację przy starcie"
+
+msgid "Audio De&vice"
+msgstr "&Urządzenie audio"
+
+msgid "E&xit"
+msgstr "&Zakończ"
+
+msgid "&Search…"
+msgstr "&Szukaj…"
+
+msgid "&Browse…"
+msgstr "P&rzeglądaj…"
+
+msgid "&Favorites…"
+msgstr "&Ulubione…"
+
+msgid "&Recently Played…"
+msgstr "&Ostatnio odtwarzane…"
+
+msgid "&Collections…"
+msgstr "&Kolekcje…"
+
+msgid "Add Cus&tom Station…"
+msgstr "Dodaj &własną stację…"
+
+msgid "Export &Current Playlist…"
+msgstr "Eksportuj &bieżącą playlistę…"
+
+msgid "Export &All Playlists…"
+msgstr "Eksportuj wszystkie &playlisty…"
+
+msgid "Export Fa&vorites…"
+msgstr "&Eksportuj ulubione…"
+
+msgid "All Playlists"
+msgstr "Wszystkie playlisty"
+
+msgid "&Move to Playing Station"
+msgstr "Pr&zejdź do odtwarzanej stacji"
+
+msgid "&Import Playlist…"
+msgstr "&Importuj playlistę…"
+
+msgid "Import Playlist as Coll&ection…"
+msgstr "Importuj playlistę jako &kolekcję…"
+
+msgid "Import &Folder of Playlists…"
+msgstr "Importuj &folder z playlistami…"
+
+msgid "Import Folder of Playlists as Collectio&n…"
+msgstr "Importuj folder z playlistami &jako kolekcję…"
+
+msgid "Import Folder of Playlists"
+msgstr "Import folderu z playlistami"
+
+msgid "Export Current Playlist to Fo&lder…"
+msgstr "Eksportuj bieżącą playlistę &do folderu…"
+
+msgid "Export to Folder: a new folder is made inside the one you pick"
+msgstr "Eksport do folderu: w wybranym powstanie nowy folder"
+
+msgid "No playlists in "
+msgstr "Brak playlist w "
+
+msgid "Copy Stream &URL"
+msgstr "Kopiuj adres stru&mienia"
+
+msgid "&Get SerrebiRadio Stations"
+msgstr "Po&bierz stacje SerrebiRadio"
+
+msgid "Up&date Directory Folders"
+msgstr "&Aktualizuj foldery z katalogów"
+
+msgid "&Update from Directory"
+msgstr "&Aktualizuj z katalogu"
+
+msgid "Updating "
+msgstr "Aktualizowanie: "
+
+msgid "Not filed from a directory. Add it again from Browse first"
+msgstr "Ten folder nie pochodzi z katalogu. Dodaj go ponownie poleceniem Przeglądaj"
+
+msgid "No folders filed from a directory"
+msgstr "Brak folderów z katalogów"
+
+msgid "{added} added, {updated} changed"
+msgstr "dodano {added}, zmieniono {updated}"
+
+msgid "already up to date"
+msgstr "bez zmian"
+
+msgid "Updated {n} folders"
+msgstr "Sprawdzono foldery ({n})"
+
+msgid "Directory not reached"
+msgstr "Katalog niedostępny"
+
+msgid ", {n} not reached"
+msgstr ", niedostępne: {n}"
+
+msgid "&Play/Pause"
+msgstr "&Odtwarzaj/Pauza"
+
+msgid "&Stop"
+msgstr "&Zatrzymaj"
+
+msgid "&Record"
+msgstr "&Nagrywaj"
+
+msgid "Skip &Back"
+msgstr "Przewiń w &tył"
+
+msgid "Skip F&orward"
+msgstr "&Przewiń w przód"
+
+msgid "&Jump to Start of Buffer"
+msgstr "Przejdź do początku &bufora"
+
+msgid "Go to &Live"
+msgstr "Przejdź n&a żywo"
+
+msgid "Prev&ious Station"
+msgstr "&Poprzednia stacja"
+
+msgid "&Next Station"
+msgstr "&Następna stacja"
+
+msgid "No earlier station"
+msgstr "Brak poprzedniej stacji"
+
+msgid "Filter"
+msgstr "Filtr"
+
+msgid "no matching stations"
+msgstr "brak stacji"
+
+msgid "matching stations"
+msgstr "na liście"
+
+msgid "No later station"
+msgstr "Brak następnej stacji"
+
+msgid "Paused"
+msgstr "Pauza"
+
+msgid "Resumed"
+msgstr "Wznowiono"
+
+msgid "Live"
+msgstr "Na żywo"
+
+msgid "P&ause Recording"
+msgstr "&Wstrzymaj nagrywanie"
+
+msgid "Record Each Song to Its Own &File"
+msgstr "Nagrywaj &utwory do osobnych plików"
+
+msgid "Recording in Progress"
+msgstr "Nagrywanie w toku"
+
+msgid "This station is recording in the background. Playing it restarts its stream and ends the recording; what has been recorded so far is saved. Play it anyway?"
+msgstr "Ta stacja nagrywa się w tle. Odtworzenie przerwie nagrywanie i zapisze to, co już nagrano. Odtworzyć?"
+
+msgid "The recorded station's stream was lost; the recording ended and was saved"
+msgstr "Utracono strumień nagrywanej stacji. Nagranie zapisano"
+
+msgid "A recording is in progress. Closing BlindRadio stops the recording; what has been recorded so far is saved. Close anyway?"
+msgstr "Zamknięcie BlindRadio przerwie nagrywanie i zapisze to, co już nagrano. Zamknąć?"
+
+msgid "Recording"
+msgstr "Nagrywanie"
+
+msgid "Record each song to its own file on"
+msgstr "Utwory w osobnych plikach"
+
+msgid "Record each song to its own file off"
+msgstr "Nagranie w jednym pliku"
+
+msgid "&Write Buffer…"
+msgstr "Zapisz bu&for…"
+
+msgid "Scheduled Recordin&gs…"
+msgstr "&Zaplanowane nagrania…"
+
+msgid "&Open Record Folder"
+msgstr "&Otwórz folder nagrań"
+
+msgid "Could not open the record folder"
+msgstr "Nie udało się otworzyć folderu nagrań"
+
+msgid "No buffer to save"
+msgstr "Brak bufora do zapisania"
+
+msgid "Buffer saved to "
+msgstr "Zapisano bufor: "
+
+msgid "P&revious Segment"
+msgstr "Poprzedni &segment"
+
+msgid "&Next Segment"
+msgstr "&Następny segment"
+
+msgid "Write &Current Segment"
+msgstr "Zapisz &bieżący segment"
+
+msgid "Write Pre&vious Segment"
+msgstr "Zapisz &poprzedni segment"
+
+msgid "Write &Next Segment"
+msgstr "Zapisz nas&tępny segment"
+
+msgid "Write A&ll Segments"
+msgstr "Zapisz wszystkie &segmenty"
+
+msgid "No segments"
+msgstr "Brak segmentów"
+
+msgid "No previous segment"
+msgstr "Brak poprzedniego segmentu"
+
+msgid "No next segment"
+msgstr "Brak następnego segmentu"
+
+msgid "Writing "
+msgstr "Zapisywanie: "
+
+msgid " segments"
+msgstr " - wszystkie segmenty"
+
+msgid "Segment saved to "
+msgstr "Zapisano segment: "
+
+msgid " saved to "
+msgstr " zapisano w "
+
+msgid "Recording started"
+msgstr "Rozpoczęto nagrywanie"
+
+msgid "Recording paused"
+msgstr "Wstrzymano nagrywanie"
+
+msgid "Recording resumed"
+msgstr "Wznowiono nagrywanie"
+
+msgid "Not recording"
+msgstr "Nic się nie nagrywa"
+
+msgid "Recording saved to "
+msgstr "Zapisano nagranie: "
+
+msgid " behind live"
+msgstr " opóźnienia"
+
+msgid " played"
+msgstr " odtwarzania"
+
+msgid " - Paused"
+msgstr " - Pauza"
+
+msgid " - Live"
+msgstr " - Na żywo"
+
+msgid " - Recording"
+msgstr " - Nagrywanie"
+
+msgid " - Recording paused"
+msgstr " - Nagrywanie wstrzymane"
+
+msgid "Muted"
+msgstr "Wyciszono"
+
+msgid "Unmuted"
+msgstr "Dźwięk włączony"
+
+msgid "&Mute"
+msgstr "W&ycisz"
+
+msgid "Pl&ayback Speed"
+msgstr "P&rędkość odtwarzania"
+
+msgid "&Faster"
+msgstr "&Szybciej"
+
+msgid "&Slower"
+msgstr "&Wolniej"
+
+msgid "&Normal Speed"
+msgstr "&Normalna prędkość"
+
+msgid "Speed {speed}x"
+msgstr "Prędkość {speed}"
+
+msgid "Speed &keeps the pitch (off: tape, pitch follows speed)"
+msgstr "&Zachowuj wysokość dźwięku przy zmianie prędkości"
+
+msgid "Volume &Up"
+msgstr "&Głośniej"
+
+msgid "Volume &Down"
+msgstr "&Ciszej"
+
+msgid "Volume Up &5%"
+msgstr "Głośniej o &5%"
+
+msgid "Volume Do&wn 5%"
+msgstr "Cisz&ej o 5%"
+
+msgid "&Add to Favorites"
+msgstr "Dodaj do ulubionyc&h"
+
+msgid "Re&move from Favorites"
+msgstr "Usuń z ulubionyc&h"
+
+msgid "Add to Co&llection…"
+msgstr "&Dodaj do kolekcji…"
+
+msgid "Song &History…"
+msgstr "&Historia utworów…"
+
+msgid "Sleep &Timer"
+msgstr "&Wyłącznik czasowy"
+
+msgid "&15 Minutes"
+msgstr "&15 minut"
+
+msgid "&30 Minutes"
+msgstr "&30 minut"
+
+msgid "&45 Minutes"
+msgstr "&45 minut"
+
+msgid "1 &Hour"
+msgstr "1 &godzina"
+
+msgid "&90 Minutes"
+msgstr "&90 minut"
+
+msgid "&2 Hours"
+msgstr "&2 godziny"
+
+msgid "&Off"
+msgstr "&Wyłącz"
+
+msgid "&Equalizer…"
+msgstr "&Korektor…"
+
+msgid "User &Guide"
+msgstr "&Podręcznik"
+
+msgid "View &Changelog"
+msgstr "&Lista zmian"
+
+msgid "Go to BlindRadio Git&Hub Page"
+msgstr "Strona &BlindRadio na GitHubie"
+
+msgid "Report an &Issue on GitHub…"
+msgstr "&Zgłoś problem na GitHubie…"
+
+msgid "Report an issue"
+msgstr "Zgłoszenie problemu"
+
+msgid "Issue title: one line saying what went wrong or what you would like"
+msgstr "Tytuł: krótko, co nie działa lub czego brakuje"
+
+msgid ""
+"Describe what you did, what happened, and what you expected.\n"
+"Your browser then opens GitHub with this filled in. Sign in and press Create."
+msgstr ""
+"Opisz, co robisz, co się dzieje i czego oczekujesz.\n"
+"Przeglądarka otworzy GitHub z wypełnionym zgłoszeniem. Zaloguj się i naciśnij Create."
+
+msgid "Could not open the browser"
+msgstr "Nie udało się otworzyć przeglądarki"
+
+msgid "Your system's software manager updates this copy"
+msgstr "Tę kopię aktualizuje menedżer pakietów systemu"
+
+msgid "Check for &Updates"
+msgstr "&Sprawdź aktualizacje"
+
+msgid "&About BlindRadio"
+msgstr "&O programie"
+
+msgid "Stations"
+msgstr "Stacje"
+
+msgid "Name"
+msgstr "Nazwa"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Directory"
+msgstr "Katalog"
+
+msgid "Nothing to do here"
+msgstr "Brak poleceń"
+
+msgid "&Play"
+msgstr "&Odtwarzaj"
+
+msgid "Add to &Collection"
+msgstr "&Dodaj do kolekcji"
+
+msgid "&New Collection…"
+msgstr "&Nowa kolekcja…"
+
+msgid "Add to Favorites &Folder"
+msgstr "Dodaj do folderu w ulu&bionych"
+
+msgid "Add to Collection F&older"
+msgstr "Dodaj do &folderu w kolekcji"
+
+msgid "Move to &Folder"
+msgstr "&Przenieś do folderu"
+
+msgid "New &Folder…"
+msgstr "&Nowy folder…"
+
+msgid "New Folder"
+msgstr "Nowy folder"
+
+msgid "Folder name"
+msgstr "Nazwa folderu"
+
+msgid "New Collection"
+msgstr "Nowa kolekcja"
+
+msgid "Collection name"
+msgstr "Nazwa kolekcji"
+
+msgid "&Delete Custom Station"
+msgstr "Usuń własną sta&cję"
+
+msgid "&Rename"
+msgstr "&Zmień nazwę"
+
+msgid "&Delete"
+msgstr "&Usuń"
+
+msgid "Added to "
+msgstr "Dodano do: "
+
+msgid "Removed from "
+msgstr "Usunięto z: "
+
+msgid "Adding "
+msgstr "Dodawanie: "
+
+msgid "Nothing to add"
+msgstr "Brak stacji do dodania"
+
+msgid ", stopped there"
+msgstr ", osiągnięto limit"
+
+msgid "Search"
+msgstr "Wyszukiwanie"
+
+msgid "Genre"
+msgstr "Gatunek"
+
+msgid "Country"
+msgstr "Kraj"
+
+msgid "Language"
+msgstr "Język"
+
+msgid "&Search"
+msgstr "&Szukaj"
+
+msgid "Results"
+msgstr "Wyniki"
+
+#. TRANSLATORS: Button that closes a window showing text
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Searching"
+msgstr "Wyszukiwanie"
+
+msgid "No results"
+msgstr "Brak wyników"
+
+msgid "1 result"
+msgstr "1 wynik"
+
+msgid "{n} results"
+msgstr "Wyniki: {n}"
+
+msgid "Any"
+msgstr "Dowolny"
+
+msgid "Browse"
+msgstr "Przeglądanie"
+
+msgid "Collections"
+msgstr "Kolekcje"
+
+msgid "Loading"
+msgstr "Wczytywanie"
+
+msgid "Load More"
+msgstr "Wczytaj więcej"
+
+msgid "Sort"
+msgstr "Sortowanie"
+
+msgid "&Reverse"
+msgstr "&Odwróć kolejność"
+
+msgid "Only your own stations can be deleted."
+msgstr "Można usuwać tylko własne stacje."
+
+msgid "Delete "
+msgstr "Usunąć: "
+
+msgid "Favorites"
+msgstr "Ulubione"
+
+msgid "Recently Played"
+msgstr "Ostatnio odtwarzane"
+
+msgid "Recently played"
+msgstr "Ostatnio odtwarzane"
+
+msgid "&Remove"
+msgstr "&Usuń"
+
+msgid "Move &Up"
+msgstr "Przenieś &wyżej"
+
+msgid "Move &Down"
+msgstr "&Przenieś niżej"
+
+msgid "&Export…"
+msgstr "&Eksportuj…"
+
+msgid "Exported "
+msgstr "Wyeksportowano: "
+
+msgid "Favorites.m3u"
+msgstr "Ulubione.m3u"
+
+msgid "Name Automatically"
+msgstr "Pobierz nazwę"
+
+msgid "Looking up the name"
+msgstr "Pobieranie nazwy"
+
+msgid "No name found"
+msgstr "Nie znaleziono nazwy"
+
+msgid "Start buffer, in milliseconds:"
+msgstr "Bufor startowy, w milisekundach:"
+
+msgid "Refill limit after dropouts, in seconds:"
+msgstr "Limit buforowania po przerwie, w sekundach:"
+
+msgid "HLS segments behind live:"
+msgstr "Opóźnienie HLS, w segmentach:"
+
+msgid " slider"
+msgstr " suwak"
+
+msgid "Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls)|*.m3u;*.m3u8;*.m3u_plus;*.pls"
+msgstr "Playlisty (*.m3u;*.m3u8;*.m3u_plus;*.pls)|*.m3u;*.m3u8;*.m3u_plus;*.pls"
+
+msgid "Playlists (*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf;*.asx)|*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf;*.asx"
+msgstr "Playlisty (*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf;*.asx)|*.m3u;*.m3u8;*.m3u_plus;*.pls;*.xspf;*.asx"
+
+msgid "Add Custom Station"
+msgstr "Nowa stacja"
+
+msgid "Stream &URL"
+msgstr "&Adres strumienia"
+
+msgid "Add to"
+msgstr "Dokąd"
+
+msgid "Not a stream URL"
+msgstr "Nieprawidłowy adres"
+
+msgid "Added "
+msgstr "Dodano: "
+
+#. TRANSLATORS: OK button in the Set Shortcut dialog that accepts the captured key combination.
+#. TRANSLATORS: OK button that saves the customized shortcuts in the Keyboard Shortcuts dialog.
+msgid "OK"
+msgstr "OK"
+
+#. TRANSLATORS: Label for the cancellation button
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "&New"
+msgstr "Nowa &kolekcja"
+
+msgid "Remove &Station"
+msgstr "Usuń &stację"
+
+msgid "Add &All to Collection"
+msgstr "&Dodaj wszystkie do kolekcji"
+
+msgid "Custom Stations cannot be changed"
+msgstr "Tej kolekcji nie można zmienić"
+
+msgid " to "
+msgstr ", do: "
+
+msgid ".m3u"
+msgstr ".m3u"
+
+msgid "Import Playlist"
+msgstr "Import playlisty"
+
+msgid "Copied"
+msgstr "Skopiowano"
+
+msgid "Copy failed"
+msgstr "Nie udało się skopiować"
+
+msgid "Nothing to copy"
+msgstr "Nie ma czego skopiować"
+
+msgid "Nothing to cut"
+msgstr "Nie ma czego wyciąć"
+
+msgid "Song History"
+msgstr "Historia utworów"
+
+msgid "Songs"
+msgstr "Utwory"
+
+msgid "Song"
+msgstr "Utwór"
+
+msgid "Played"
+msgstr "Ile temu"
+
+msgid "&Copy"
+msgstr "&Kopiuj"
+
+msgid "Equalizer"
+msgstr "Korektor"
+
+msgid "Equalizer, global. This station has its own"
+msgstr "Korektor globalny. Ta stacja ma własny"
+
+msgid "&Preset"
+msgstr "&Preset"
+
+msgid "Preamp (dB)"
+msgstr "Przedwzmocnienie (dB)"
+
+msgid "Enable preamp"
+msgstr "Włącz przedwzmocnienie"
+
+msgid "&Enabled"
+msgstr "&Włączone"
+
+msgid "&Name for a saved preset"
+msgstr "&Nazwa presetu"
+
+msgid "&Save Preset"
+msgstr "&Zapisz preset"
+
+msgid "De&lete Preset"
+msgstr "&Usuń preset"
+
+msgid "Scheduled Recordings"
+msgstr "Zaplanowane nagrania"
+
+msgid "Scheduled recordings"
+msgstr "Zaplanowane nagrania"
+
+msgid "&Add…"
+msgstr "&Dodaj…"
+
+msgid "&Edit…"
+msgstr "&Edytuj…"
+
+msgid "Station"
+msgstr "Stacja"
+
+msgid "Kind"
+msgstr "Rodzaj"
+
+msgid "Alarm"
+msgstr "Budzik"
+
+msgid "Recording problem: "
+msgstr "Błąd nagrywania: "
+
+msgid "Song recognition failed: "
+msgstr "Błąd rozpoznawania utworu: "
+
+msgid "Clear the filter to delete stations here"
+msgstr "Aby usunąć stację, wyczyść filtr"
+
+msgid "Alarm: "
+msgstr "Budzik: "
+
+msgid "Start (YYYY-MM-DD HH:MM, local)"
+msgstr "Start (RRRR-MM-DD GG:MM, czas lokalny)"
+
+msgid "Duration (minutes)"
+msgstr "Długość w minutach"
+
+msgid "Repeat"
+msgstr "Powtarzanie"
+
+msgid "Use YYYY-MM-DD HH:MM for the start"
+msgstr "Podaj start jako RRRR-MM-DD GG:MM"
+
+msgid "Duration must be 1 to 1440 minutes"
+msgstr "Dozwolona długość: od 1 do 1440 minut"
+
+msgid "Scheduled recording started: "
+msgstr "Rozpoczęto zaplanowane nagranie: "
+
+msgid "Recording silently: "
+msgstr "Nagrywanie: "
+
+msgid " — in the background"
+msgstr " - w tle"
+
+msgid "Record silently (mute playback)"
+msgstr "Nagrywaj w tle"
+
+msgid "Scheduled recording saved to "
+msgstr "Zapisano zaplanowane nagranie: "
+
+msgid "Scheduled recording skipped: already recording"
+msgstr "Pominięto zaplanowane nagranie: inne jest w toku"
+
+msgid "No scheduled recordings"
+msgstr "Brak zaplanowanych nagrań"
+
+msgid "&Settings…"
+msgstr "&Ustawienia…"
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+msgid "General"
+msgstr "Ogólne"
+
+msgid "Playback"
+msgstr "Odtwarzanie"
+
+msgid "Sources"
+msgstr "Źródła"
+
+msgid "&Directories, Space turns on or off"
+msgstr "&Katalogi, spacja przełącza"
+
+msgid "&Networks, Space turns on or off"
+msgstr "&Sieci, spacja przełącza"
+
+msgid "on"
+msgstr "włączone"
+
+msgid "off"
+msgstr "wyłączone"
+
+msgid "All Directories On"
+msgstr "Włącz wszystkie katalogi"
+
+msgid "All Directories Off"
+msgstr "Wyłącz wszystkie katalogi"
+
+msgid "All Networks On"
+msgstr "Włącz wszystkie sieci"
+
+msgid "All Networks Off"
+msgstr "Wyłącz wszystkie sieci"
+
+msgid "Startup L&ist"
+msgstr "&Lista przy starcie"
+
+msgid "System Default"
+msgstr "Systemowy"
+
+msgid "Default Stations"
+msgstr "Stacje domyślne"
+
+msgid "Check for &Updates automatically"
+msgstr "Sprawdzaj &aktualizacje automatycznie"
+
+msgid "Play a soun&d when a search is done"
+msgstr "Sygnalizuj dźwiękiem &koniec wyszukiwania"
+
+msgid "Sync &favorites through this shared folder"
+msgstr "Wspólny &folder do synchronizacji ulubionych"
+
+msgid "&Browse for Shared Folder…"
+msgstr "&Wybierz wspólny folder…"
+
+msgid "Shared Folder for Favorites"
+msgstr "Wspólny folder na ulubione"
+
+msgid "Favorites not synced: "
+msgstr "Nie zsynchronizowano ulubionych: "
+
+msgid "&Report plays to Radio Browser"
+msgstr "Zgłaszaj odtworzenia do Radio &Browser"
+
+msgid "&Open URL…"
+msgstr "&Otwórz adres…"
+
+msgid "Open URL"
+msgstr "Otwieranie adresu"
+
+msgid "&Detect Audio Stream on Page…"
+msgstr "&Wykryj strumienie na stronie…"
+
+msgid "Detect Audio Stream on Page"
+msgstr "Wykrywanie strumieni na stronie"
+
+msgid "Page &URL"
+msgstr "&Adres strony"
+
+msgid "&Detect"
+msgstr "&Wykryj"
+
+msgid "&Refresh Results"
+msgstr "&Odśwież wyniki"
+
+msgid "Find &Replacement Stream…"
+msgstr "&Znajdź zastępczy strumień…"
+
+msgid "Find Replacement Stream"
+msgstr "Zastępczy strumień"
+
+msgid "&Preview Stream"
+msgstr "&Odsłuchaj"
+
+msgid "&Use This Stream"
+msgstr "&Użyj tego strumienia"
+
+msgid "Replace the saved stream for {station} with {replacement}?"
+msgstr "Zmienić strumień stacji {station} na {replacement}?"
+
+msgid "No replacement streams found"
+msgstr "Nie znaleziono zastępczych strumieni"
+
+msgid "The saved station has changed. Search again."
+msgstr "Zapisana stacja się zmieniła. Wyszukaj ponownie."
+
+msgid "&Streams"
+msgstr "&Strumienie"
+
+msgid "Looking for streams"
+msgstr "Wyszukiwanie strumieni"
+
+msgid "No audio streams found on this page"
+msgstr "Nie znaleziono strumieni na tej stronie"
+
+msgid " found"
+msgstr " znaleziono"
+
+msgid "&Play Random Station"
+msgstr "Odtwarzaj &losową stację"
+
+msgid "Tune Re&ceiver…"
+msgstr "&Dostrój odbiornik…"
+
+msgid "Tune Receiver"
+msgstr "Strojenie odbiornika"
+
+msgid "No radio receiver is playing"
+msgstr "Nie słuchasz żadnego odbiornika"
+
+msgid "Receiver still connecting"
+msgstr "Odbiornik jeszcze się łączy"
+
+msgid "This receiver does not let listeners tune"
+msgstr "Ten odbiornik nie pozwala na strojenie"
+
+msgid "Receiver not connected"
+msgstr "Brak połączenia z odbiornikiem"
+
+msgid "The receiver did not take the change"
+msgstr "Odbiornik nie przyjął zmiany"
+
+msgid "Frequency"
+msgstr "Częstotliwość"
+
+msgid "&Frequency in {unit}, Up and Down step"
+msgstr "&Częstotliwość w {unit}, strzałkami o krok"
+
+msgid "&Frequency in {unit}, changes it for everyone listening, Up and Down step"
+msgstr "&Częstotliwość w {unit}, zmiana dla wszystkich słuchaczy, strzałkami o krok"
+
+msgid "&Frequency in {unit}, changes it for everyone, other listeners: {count}, Up and Down step"
+msgstr "&Częstotliwość w {unit}, zmiana dla wszystkich, inni słuchacze: {count}, strzałkami o krok"
+
+msgid "&Band, then Tune"
+msgstr "&Pasmo, potem Dostrój"
+
+msgid "&Band, then Tune. Changes it for everyone on this radio"
+msgstr "&Pasmo, potem Dostrój. Zmiana dla wszystkich na tym radiu"
+
+msgid "&Band, then Tune. Changes it for everyone on this radio, other listeners on this receiver: {count}"
+msgstr "&Pasmo, potem Dostrój. Zmiana dla wszystkich na tym radiu, inni słuchacze odbiornika: {count}"
+
+msgid "Band"
+msgstr "Pasmo"
+
+msgid "Changing band"
+msgstr "Zmiana pasma"
+
+msgid "That frequency is in the band {band}"
+msgstr "Ta częstotliwość jest w paśmie {band}"
+
+msgid "&Program"
+msgstr "P&rogram"
+
+msgid "See&k Down and Tune"
+msgstr "Szuka&j stacji w dół"
+
+msgid "Seek &Up and Tune"
+msgstr "&Szukaj stacji w górę"
+
+msgid "Seeking"
+msgstr "Szukanie"
+
+msgid "Seek stopped"
+msgstr "Przerwano szukanie"
+
+msgid "No station found, seek again to go on"
+msgstr "Nie znaleziono stacji. Naciśnij ponownie, aby szukać dalej"
+
+msgid "Looking for the best spot"
+msgstr "Szukanie najlepszego odbioru"
+
+msgid "Best spot: {frequency}"
+msgstr "Najlepszy odbiór: {frequency}"
+
+msgid "Already on the best spot: {frequency}"
+msgstr "To już najlepszy odbiór: {frequency}"
+
+msgid "Tuning stopped"
+msgstr "Przerwano dostrajanie"
+
+msgid "No station found up to the end of the band"
+msgstr "Nie znaleziono stacji do końca pasma"
+
+msgid "More Contro&ls"
+msgstr "&Więcej opcji"
+
+msgid "Fewer Contro&ls"
+msgstr "&Mniej opcji"
+
+msgid "Filter &Width in kHz, or Automatic, then Tune. Changes it for everyone listening"
+msgstr "Szerokość &filtra w kHz, potem Dostrój. Zmiana dla wszystkich słuchaczy"
+
+msgid "Ant&enna, then Tune. Changes it for everyone listening"
+msgstr "&Antena, potem Dostrój. Zmiana dla wszystkich słuchaczy"
+
+msgid "{name}, changes it for everyone listening"
+msgstr "{name}, zmiana dla wszystkich słuchaczy"
+
+msgid "Station code"
+msgstr "Kod PI"
+
+msgid "Transmitter distance"
+msgstr "Odległość nadajnika"
+
+msgid "Stereo"
+msgstr "Stereo"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Receiver moved to {frequency}"
+msgstr "Odbiornik przestrojono na {frequency}"
+
+msgid "Other listeners"
+msgstr "Inni słuchacze"
+
+msgid "Enter a frequency within {range}"
+msgstr "Podaj częstotliwość z zakresu {range}"
+
+msgid "&Step"
+msgstr "&Krok"
+
+msgid "Automatic"
+msgstr "Automatycznie"
+
+msgid "&Mode"
+msgstr "&Tryb"
+
+msgid "Filter &Width in kHz, or Automatic"
+msgstr "Szerokość filtra &w kHz"
+
+msgid "Filter {width}"
+msgstr "Filtr: {width}"
+
+msgid "Enter a filter width from 0.05 kHz, or Automatic"
+msgstr "Podaj szerokość filtra od 0,05 kHz albo Automatycznie"
+
+msgid "Low Cut in H&z from the frequency"
+msgstr "Dolna granica &filtra w Hz od częstotliwości"
+
+msgid "&High Cut in Hz from the frequency"
+msgstr "&Górna granica filtra w Hz od częstotliwości"
+
+msgid "Filter {low} to {high} Hz"
+msgstr "Filtr: od {low} do {high} Hz"
+
+msgid "Enter a low cut and a higher high cut, in Hz"
+msgstr "Podaj dolną granicę i wyższą od niej górną, w Hz"
+
+msgid "Frequenc&y Directory…"
+msgstr "K&atalog częstotliwości…"
+
+msgid "Frequency Directory, from EiBi"
+msgstr "Katalog częstotliwości EiBi"
+
+msgid "&Search for a station, country, language or kHz, then Enter"
+msgstr "&Szukaj: stacja, kraj, język lub kHz, potem Enter"
+
+msgid "Only What Is On &Now"
+msgstr "&Tylko nadawane teraz"
+
+msgid "&Results"
+msgstr "&Wyniki"
+
+msgid "{count} found"
+msgstr "Wyniki: {count}"
+
+msgid "First {shown} of {count} found"
+msgstr "Wyniki: pierwsze {shown} z {count}"
+
+msgid "Loading schedules"
+msgstr "Wczytywanie rozkładu"
+
+msgid "Schedules not loaded: "
+msgstr "Nie wczytano rozkładu: "
+
+msgid "S&quelch, silent below"
+msgstr "&Blokada szumów, wyciszanie poniżej"
+
+msgid "Off"
+msgstr "Wyłączone"
+
+msgid "Text Decode&r"
+msgstr "Dekodowa&nie tekstu"
+
+msgid "To&ne to Decode in Hz"
+msgstr "Dekodowany ton w &Hz"
+
+msgid "Enter a tone from {range} Hz"
+msgstr "Podaj ton z zakresu {range} Hz"
+
+msgid "Decoded Te&xt"
+msgstr "&Zdekodowany tekst"
+
+msgid "Force Mon&o for everyone listening"
+msgstr "&Wymuś mono dla wszystkich słuchaczy"
+
+msgid "Rece&iver Chat…"
+msgstr "Czat &odbiornika…"
+
+msgid "Receiver Chat"
+msgstr "Czat odbiornika"
+
+msgid "Message &List"
+msgstr "Wia&domości"
+
+msgid "Your &Name"
+msgstr "&Twoja nazwa"
+
+msgid "&Message, everyone on this receiver can read it"
+msgstr "Wiadomość, widzą ją wszyscy &słuchacze"
+
+msgid "&Send"
+msgstr "&Wyślij"
+
+msgid "Message sent"
+msgstr "Wysłano wiadomość"
+
+msgid "&Ask to Tune…"
+msgstr "&Poproś o dostrojenie…"
+
+msgid "Ask to Tune"
+msgstr "Prośba o dostrojenie"
+
+msgid "Frequency in {unit}"
+msgstr "Częstotliwość w {unit}"
+
+msgid "Could someone tune to {frequency}, please?"
+msgstr "Could someone tune to {frequency}, please?"
+
+msgid "Enter a frequency"
+msgstr "Podaj częstotliwość"
+
+msgid "&Tune"
+msgstr "&Dostrój"
+
+msgid "&Details"
+msgstr "Szcz&egóły"
+
+msgid "Range"
+msgstr "Zakres"
+
+msgid "Signal"
+msgstr "Sygnał"
+
+msgid "&Add Frequency to Favorites"
+msgstr "Dodaj częstotliwość do &ulubionych"
+
+msgid "Add Frequency to Main &Channel List"
+msgstr "Dodaj częstotliwość do głównej &listy"
+
+msgid "C&lear Recent Searches"
+msgstr "&Wyczyść ostatnie wyszukiwania"
+
+msgid "Recent searches cleared"
+msgstr "Wyczyszczono ostatnie wyszukiwania"
+
+msgid "Open &Website"
+msgstr "Otwó&rz stronę stacji"
+
+msgid "Play Rando&m from This List"
+msgstr "Odtwarzaj &losową z tej listy"
+
+msgid "Station &Info…"
+msgstr "I&nformacje o stacji…"
+
+msgid "Pla&ying Station Info…"
+msgstr "&Informacje o odtwarzanej stacji…"
+
+msgid "Station Info"
+msgstr "Informacje o stacji"
+
+msgid "Location"
+msgstr "Lokalizacja"
+
+msgid "Slogan"
+msgstr "Slogan"
+
+msgid "Call sign"
+msgstr "Znak wywoławczy"
+
+msgid "Codec"
+msgstr "Kodek"
+
+msgid "Bitrate"
+msgstr "Bitrate"
+
+msgid "Sample rate"
+msgstr "Próbkowanie"
+
+msgid "Channels"
+msgstr "Kanały"
+
+msgid "Antenna"
+msgstr "Antena"
+
+msgid "Equipment"
+msgstr "Sprzęt"
+
+msgid "About"
+msgstr "Opis"
+
+msgid "Homepage"
+msgstr "Strona"
+
+msgid "Stream URL"
+msgstr "Adres strumienia"
+
+msgid "Known while the station plays"
+msgstr "znane podczas odtwarzania"
+
+msgid "&Copy Station"
+msgstr "&Kopiuj stację"
+
+msgid "Cu&t Station"
+msgstr "&Wytnij stację"
+
+msgid "&Paste Station"
+msgstr "Wklej s&tację"
+
+msgid "Copied "
+msgstr "Skopiowano: "
+
+msgid "Cut "
+msgstr "Wycięto: "
+
+msgid "Pasted "
+msgstr "Wklejono: "
+
+msgid " into "
+msgstr ", do: "
+
+msgid " as a list"
+msgstr " jako kolekcja"
+
+msgid "&Copy Folder"
+msgstr "&Kopiuj folder"
+
+msgid "Cu&t Folder"
+msgstr "&Wytnij folder"
+
+msgid "&Paste Folder Here"
+msgstr "Wklej folder &tutaj"
+
+msgid "Paste Folder &Inside"
+msgstr "Wklej &folder do środka"
+
+msgid "&Hide Stations in the Main Window"
+msgstr "Ukryj stacje w oknie &głównym"
+
+msgid "Stations hidden"
+msgstr "Stacje ukryte"
+
+msgid "Stations shown"
+msgstr "Stacje pokazane"
+
+msgid " is already in "
+msgstr " jest już w: "
+
+msgid "Nothing to paste"
+msgstr "Nie ma czego wkleić"
+
+msgid "Nowhere to paste here"
+msgstr "Tu nie można wkleić"
+
+msgid "&Edit Station…"
+msgstr "Edytuj &stację…"
+
+msgid "Edit Station"
+msgstr "Edycja stacji"
+
+msgid "Saved "
+msgstr "Zapisano: "
+
+msgid "Play a station as I mo&ve to it"
+msgstr "Odtwarzaj stację po przejściu na &nią"
+
+msgid "&Expand all directories in the main window"
+msgstr "&Rozwijaj foldery w oknie głównym"
+
+msgid "&FM sound between stations"
+msgstr "Szum &FM między stacjami"
+
+msgid "&Hide to the system tray when closed"
+msgstr "Zamykaj &do zasobnika systemowego"
+
+msgid "Ma&ximize the window at startup"
+msgstr "&Maksymalizuj okno przy starcie"
+
+msgid "&Time-Shift Playback"
+msgstr "Przesunięcie w &czasie (pauza i przewijanie)"
+
+msgid "&Buffer Minutes"
+msgstr "Bufor w &minutach"
+
+msgid "Encoded Rin&g Buffer (DVBViewer-style, optional)"
+msgstr "&Skompresowany bufor cykliczny (jak w DVBViewer)"
+
+msgid "Ring Si&ze (MB, 0 is the 200 MB default)"
+msgstr "&Bufor cykliczny w MB (0: domyślne 200)"
+
+msgid "&Seek Step (Seconds)"
+msgstr "Krok &przewijania w sekundach"
+
+msgid "Recording &Format"
+msgstr "&Format nagrań"
+
+msgid "MP3 &Bitrate (kbps)"
+msgstr "&Bitrate MP3 (kbps)"
+
+msgid "MP3 &VBR"
+msgstr "&MP3 VBR"
+
+msgid "Recordings F&older (blank is the default)"
+msgstr "Folder &nagrań (puste: domyślny)"
+
+msgid "Original stream format"
+msgstr "Jak w strumieniu"
+
+msgid "WAV"
+msgstr "WAV"
+
+msgid "MP3"
+msgstr "MP3"
+
+msgid "FLAC"
+msgstr "FLAC"
+
+msgid "&Recognize Songs Without Metadata"
+msgstr "Rozpoznawaj utwory po &dźwięku"
+
+msgid "Recognition &Service"
+msgstr "&Usługa rozpoznawania"
+
+msgid "AudD &Token"
+msgstr "Token &AudD"
+
+msgid "Only when the stream gives no t&itle"
+msgstr "&Rozpoznawaj tylko przy braku tytułu"
+
+msgid "&Announce Recognized Songs"
+msgstr "&Odczytuj rozpoznane utwory"
+
+msgid "Song recognition is on, but no AudD token is set, so nothing will be recognized. Add a token in Settings."
+msgstr "Rozpoznawanie utworów nie zadziała bez tokenu AudD. Dodaj go w ustawieniach."
+
+msgid "Stream metadata only"
+msgstr "Tylko metadane strumienia"
+
+msgid "AudD"
+msgstr "AudD"
+
+msgid "S&crobble Listened Songs"
+msgstr "Scrobbluj &wysłuchane utwory"
+
+msgid "ListenBrainz T&oken"
+msgstr "&Token ListenBrainz"
+
+msgid "ListenBrainz Ser&ver (blank is listenbrainz.org)"
+msgstr "Serwer ListenBrainz (&puste: listenbrainz.org)"
+
+msgid "C&heck ListenBrainz"
+msgstr "&Sprawdź ListenBrainz"
+
+msgid "Type a ListenBrainz token first"
+msgstr "Najpierw wpisz token ListenBrainz"
+
+msgid "ListenBrainz token works, user {user}"
+msgstr "Token ListenBrainz działa, konto: {user}"
+
+msgid "ListenBrainz: {error}"
+msgstr "ListenBrainz: {error}"
+
+msgid "Libre.fm &User Name"
+msgstr "&Login Libre.fm"
+
+msgid "Libre.fm &Password"
+msgstr "&Hasło Libre.fm"
+
+msgid "Sign In to &Libre.fm"
+msgstr "&Zaloguj się do Libre.fm"
+
+msgid "Type the Libre.fm user name and password first"
+msgstr "Najpierw wpisz login i hasło Libre.fm"
+
+msgid "Signed in to Libre.fm as {user}"
+msgstr "Zalogowano do Libre.fm jako {user}"
+
+msgid "Libre.fm: {error}"
+msgstr "Libre.fm: {error}"
+
+msgid "The Libre.fm password is typed but not signed in. Press Sign In to Libre.fm, or clear the password."
+msgstr "Wpisano hasło Libre.fm, ale nie zalogowano. Zaloguj się albo usuń hasło."
+
+msgid "Checking"
+msgstr "Sprawdzanie"
+
+msgid "Use Global"
+msgstr "Jak w ustawieniach"
+
+msgid "On"
+msgstr "Włączone"
+
+msgid "Buffer &Minutes (blank is global)"
+msgstr "&Bufor w minutach (puste: jak w ustawieniach)"
+
+msgid "Song &Recognition"
+msgstr "&Rozpoznawanie utworów"
+
+msgid "Scro&bbling"
+msgstr "&Scrobblowanie"
+
+msgid "&Equalizer"
+msgstr "&Działanie korektora"
+
+msgid "Equalizer Pre&set"
+msgstr "&Preset korektora"
+
+msgid "Audio &Channels"
+msgstr "&Kanały audio"
+
+msgid "Left Channel Only"
+msgstr "Tylko lewy"
+
+msgid "Right Channel Only"
+msgstr "Tylko prawy"
+
+msgid "When the Sleep Timer &Ends"
+msgstr "&Działanie wyłącznika czasowego"
+
+msgid "Stop Playback"
+msgstr "Zatrzymanie odtwarzania"
+
+msgid "Close BlindRadio"
+msgstr "Zamknięcie BlindRadio"
+
+msgid "Put the PC to Sleep"
+msgstr "Uśpienie komputera"
+
+msgid "Hibernate the PC"
+msgstr "Hibernacja komputera"
+
+msgid "Turn Off the PC"
+msgstr "Wyłączenie komputera"
+
+msgid "Metadata offset, seconds (blank = Default; positive = early, negative = late)"
+msgstr "Przesunięcie metadanych w sekundach (za wczesne: plus, spóźnione: minus, puste: 0)"
+
+msgid "&Hide Song Titles From This Station"
+msgstr "&Ukrywaj tytuły utworów z tej stacji"
+
+msgid "Enter a whole number from -30 to 30, or leave blank for Default."
+msgstr "Przesunięcie metadanych: liczba całkowita od -30 do 30 albo puste."
+
+msgid "&Global Hotkeys…"
+msgstr "Skróty &globalne…"
+
+msgid "Global"
+msgstr "Globalne"
+
+msgid "&Keyboard Shortcuts…"
+msgstr "&Skróty klawiszowe…"
+
+msgid "App"
+msgstr "Program"
+
+msgid "Play Favorite"
+msgstr "Odtwarzaj ulubioną"
+
+msgid " (alternate key)"
+msgstr " (dodatkowy skrót)"
+
+msgid "Focus the Volume Slider"
+msgstr "Przejdź do suwaka głośności"
+
+msgid "Close Dialog"
+msgstr "Zamknij okno"
+
+msgid "Play/Pause"
+msgstr "Odtwarzaj/Pauza"
+
+msgid "Volume Up"
+msgstr "Głośniej"
+
+msgid "Volume Down"
+msgstr "Ciszej"
+
+msgid "Next Favorite"
+msgstr "Następna ulubiona"
+
+msgid "Previous Favorite"
+msgstr "Poprzednia ulubiona"
+
+msgid "Announce Now Playing"
+msgstr "Odczytaj, co gra"
+
+msgid "Hide or Show BlindRadio"
+msgstr "Pokaż lub ukryj BlindRadio"
+
+msgid "Equalizer On or Off"
+msgstr "Włącz lub wyłącz korektor"
+
+msgid "Record"
+msgstr "Nagrywaj"
+
+msgid "Skip Back"
+msgstr "Przewiń w tył"
+
+msgid "Skip Forward"
+msgstr "Przewiń w przód"
+
+msgid "Go to Live"
+msgstr "Przejdź na żywo"
+
+msgid "Hotkey taken: "
+msgstr "Zajęte skróty globalne: "
+
+msgid "Hotkeys unavailable"
+msgstr "Skróty globalne niedostępne"
+
+msgid "Equalizer on"
+msgstr "Korektor włączony"
+
+msgid "Equalizer off"
+msgstr "Korektor wyłączony"
+
+msgid ". This station has its own"
+msgstr ". Ta stacja ma własny"
+
+msgid "No favorites"
+msgstr "Brak ulubionych"
+
+msgid "&Show BlindRadio"
+msgstr "&Pokaż BlindRadio"
+
+msgid "About BlindRadio"
+msgstr "O programie"
+
+msgid "&Licenses…"
+msgstr "&Licencje…"
+
+msgid "Current version is not a valid semver."
+msgstr "Nieprawidłowy numer obecnej wersji."
+
+msgid "No release has a valid semver tag."
+msgstr "Żadne wydanie nie ma prawidłowego numeru wersji."
+
+msgid "Latest release tag is not a valid semver."
+msgstr "Nieprawidłowy numer wersji najnowszego wydania."
+
+msgid "Invalid public key"
+msgstr "Nieprawidłowy klucz publiczny"
+
+msgid "Failed to read signature"
+msgstr "Błąd odczytu podpisu"
+
+msgid "Invalid signature"
+msgstr "Nieprawidłowy podpis"
+
+msgid "Failed to create private download directory"
+msgstr "Nie udało się utworzyć folderu pobierania"
+
+msgid "Failed to create file"
+msgstr "Nie udało się utworzyć pliku"
+
+msgid "Failed to write file"
+msgstr "Błąd zapisu pliku"
+
+msgid "Failed to read file for verification"
+msgstr "Błąd odczytu pobranego pliku"
+
+msgid "Signature verification failed"
+msgstr "Błąd weryfikacji podpisu"
+
+msgid "Failed to rename verified file"
+msgstr "Nie udało się zmienić nazwy pobranego pliku"
+
+msgid "Failed to parse release JSON"
+msgstr "Błąd odczytu danych o wydaniu"
+
+msgid "Latest release does not include downloadable assets."
+msgstr "Najnowsze wydanie nie ma plików do pobrania."
+
+msgid "Update is available but no matching download asset or signature was found."
+msgstr "Jest aktualizacja, ale brak pasującego pliku lub podpisu."
+
+msgid "Not running from an AppImage; cannot self-update."
+msgstr "Samodzielna aktualizacja działa tylko z pliku AppImage."
+
+msgid "Failed to determine exe path"
+msgstr "Nie udało się ustalić ścieżki programu"
+
+msgid "Failed to get exe directory"
+msgstr "Nie udało się ustalić folderu programu"
+
+msgid "Could not determine a cache directory: neither XDG_CACHE_HOME nor HOME is set"
+msgstr "Nie udało się ustalić folderu pamięci podręcznej: brak zmiennych XDG_CACHE_HOME i HOME"
+
+msgid "Failed to create cache directory"
+msgstr "Nie udało się utworzyć folderu pamięci podręcznej"
+
+msgid "Failed to get current exe path"
+msgstr "Nie udało się ustalić ścieżki programu"
+
+msgid "Failed to launch update script"
+msgstr "Nie udało się uruchomić skryptu aktualizacji"
+
+msgid "Failed to start installation"
+msgstr "Nie udało się rozpocząć instalacji"
+
+msgid "Failed to stage the application"
+msgstr "Nie udało się skopiować nowej wersji"
+
+msgid "The update contains a different application."
+msgstr "Aktualizacja zawiera inny program."
+
+msgid "Could not determine the update log directory."
+msgstr "Nie udało się ustalić folderu dziennika aktualizacji."
+
+msgid "Failed to launch update helper"
+msgstr "Nie udało się uruchomić aktualizatora"
+
+msgid "The update helper did not start. See the log:"
+msgstr "Aktualizator się nie uruchomił. Dziennik:"
+
+msgid "The application did not quit within 60 seconds. The current app was kept."
+msgstr "Program nie zamknął się w ciągu 60 sekund. Zachowano obecną wersję."
+
+msgid "The installation changed while waiting. The current app was kept."
+msgstr "Pliki programu zmieniły się w trakcie oczekiwania. Zachowano obecną wersję."
+
+msgid "Could not move the current application. The current app was kept."
+msgstr "Nie udało się przenieść programu. Zachowano obecną wersję."
+
+msgid "Could not install the update. The previous version was restored."
+msgstr "Nie udało się zainstalować aktualizacji. Przywrócono poprzednią wersję."
+
+msgid "Could not restore the previous version. Recover it from:"
+msgstr "Nie udało się przywrócić poprzedniej wersji. Odzyskaj ją z:"
+
+msgid "macOS could not launch the update. The previous version is preserved at:"
+msgstr "macOS nie uruchomił nowej wersji. Poprzednia jest tutaj:"
+
+msgid "Application update failed"
+msgstr "Błąd aktualizacji"
+
+msgid "Log:"
+msgstr "Dziennik:"
+
+msgid "Update cancelled."
+msgstr "Anulowano aktualizację."
+
+msgid "Failed to open disk image"
+msgstr "Nie udało się otworzyć obrazu dysku"
+
+msgid "The update has been downloaded and its disk image opened. Quit %s and drag the new version into Applications to finish installing."
+msgstr "Pobrano aktualizację i otwarto jej obraz dysku. Aby dokończyć instalację, zamknij %s i przeciągnij nową wersję do folderu Aplikacje."
+
+msgid "Invalid application metadata"
+msgstr "Nieprawidłowe metadane programu"
+
+msgid "The disk image must contain exactly one matching application."
+msgstr "Obraz dysku musi zawierać dokładnie jeden pasujący program."
+
+msgid "The update must be signed by the application's developer team"
+msgstr "Aktualizacja nie ma podpisu twórców programu"
+
+msgid "Invalid application executable."
+msgstr "Nieprawidłowy plik wykonywalny programu."
+
+msgid "Invalid application executable"
+msgstr "Nieprawidłowy plik wykonywalny programu"
+
+msgid "Application signature verification failed"
+msgstr "Błąd weryfikacji podpisu programu"
+
+msgid "Failed to mount disk image"
+msgstr "Nie udało się zamontować obrazu dysku"
+
+msgid "Failed to unmount disk image"
+msgstr "Nie udało się odmontować obrazu dysku"
+
+msgid ""
+"Update downloaded to: %s\n"
+"Please install it manually."
+msgstr ""
+"Aktualizację pobrano do: %s\n"
+"Zainstaluj ją ręcznie."
+
+msgid "Update to %s"
+msgstr "Zaktualizować do wersji %s?"
+
+msgid "A new version of %s is available. Here's what's new:"
+msgstr "Jest nowa wersja %s. Co nowego:"
+
+#. TRANSLATORS: Label for the confirmation dialog "Yes" button
+msgid "&Yes"
+msgstr "&Tak"
+
+#. TRANSLATORS: Label for the confirmation dialog "No" button
+msgid "&No"
+msgstr "&Nie"
+
+msgid "No release notes provided."
+msgstr "Brak opisu zmian."
+
+msgid "%s Update"
+msgstr "Aktualizacja %s"
+
+msgid "Downloading update..."
+msgstr "Pobieranie aktualizacji..."
+
+msgid "Preparing update..."
+msgstr "Przygotowywanie aktualizacji..."
+
+msgid "Error"
+msgstr "Błąd"
+
+msgid "Update Ready"
+msgstr "Aktualizacja gotowa"
+
+msgid "No updates available."
+msgstr "Brak aktualizacji."
+
+msgid "No updates available. Latest version: %s"
+msgstr "Brak aktualizacji. Najnowsza wersja: %s"
+
+msgid "Security verification failed. The update might have been tampered with: %s"
+msgstr "Aktualizacja mogła zostać podmieniona, nie przeszła weryfikacji: %s"
+
+msgid "Security Error"
+msgstr "Błąd zabezpieczeń"
+
+msgid "The update server returned HTTP error %s."
+msgstr "Serwer aktualizacji zwrócił błąd HTTP %s."
+
+msgid "Could not reach the update server: %s"
+msgstr "Brak połączenia z serwerem aktualizacji: %s"
+
+#. TRANSLATORS: Duration segment for hours (for example, "1 hour" or "5 hours"). The %d placeholder is replaced with the count.
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] "%d godzina"
+msgstr[1] "%d godziny"
+msgstr[2] "%d godzin"
+
+#. TRANSLATORS: Duration segment for minutes (for example, "1 minute" or "5 minutes"). The %d placeholder is replaced with the count.
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d minuta"
+msgstr[1] "%d minuty"
+msgstr[2] "%d minut"
+
+#. TRANSLATORS: Duration segment for seconds (for example, "1 second" or "5 seconds"). The %d placeholder is replaced with the count.
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d sekunda"
+msgstr[1] "%d sekundy"
+msgstr[2] "%d sekund"
+
+#. TRANSLATORS: Title of the Set Shortcut dialog. The {} placeholder is replaced with the action's display name.
+msgid "Set Shortcut for {}"
+msgstr "Ustaw skrót: {}"
+
+#. TRANSLATORS: Instruction text in the Set Shortcut dialog. The {} placeholder is replaced with the action's display name.
+msgid "Configure shortcut for {}:"
+msgstr "Skrót dla „{}”:"
+
+#. TRANSLATORS: Checkbox in the Set Shortcut dialog that includes the Command modifier in the shortcut, on macOS.
+msgid "&Cmd"
+msgstr "&Cmd"
+
+#. TRANSLATORS: Checkbox in the Set Shortcut dialog that includes the Option modifier in the shortcut, on macOS.
+msgid "&Option"
+msgstr "&Option"
+
+#. TRANSLATORS: Checkbox in the Set Shortcut dialog that includes the Ctrl modifier in the shortcut.
+msgid "&Ctrl"
+msgstr "&Ctrl"
+
+#. TRANSLATORS: Checkbox in the Set Shortcut dialog that includes the Alt modifier in the shortcut.
+msgid "&Alt"
+msgstr "&Alt"
+
+#. TRANSLATORS: Checkbox in the Set Shortcut dialog that includes the physical Control key in the shortcut, on macOS.
+msgid "Co&ntrol"
+msgstr "Co&ntrol"
+
+#. TRANSLATORS: Checkbox in the Set Shortcut dialog that includes the Shift modifier in the shortcut.
+msgid "&Shift"
+msgstr "&Shift"
+
+#. TRANSLATORS: Checkbox in the Set Shortcut dialog that includes the Windows logo key in a system-wide shortcut.
+msgid "&Win"
+msgstr "&Win"
+
+#. TRANSLATORS: Label next to the key field in the Set Shortcut dialog.
+msgid "&Key:"
+msgstr "&Klawisz:"
+
+msgid "Tip: click in the key field and press the key combination you want."
+msgstr "Przejdź do pola klawisza i naciśnij wybrany skrót."
+
+#. TRANSLATORS: Placeholder shown in the Set Shortcut dialog before any key combination has been captured
+msgid "Detected: (none)"
+msgstr "Wykryto: brak"
+
+msgid "Detected: {}"
+msgstr "Wykryto: {}"
+
+msgid "No key detected"
+msgstr "Nie wykryto klawisza"
+
+#. TRANSLATORS: Button in the Set Shortcut dialog that clears the captured key combination.
+msgid "&Clear"
+msgstr "Wyc&zyść"
+
+#. TRANSLATORS: Title of the Keyboard Shortcuts dialog.
+msgid "Customize Keyboard Shortcuts"
+msgstr "Skróty klawiszowe"
+
+#. TRANSLATORS: Label above the list of shortcuts for a tab in the Keyboard Shortcuts dialog.
+msgid "&Shortcuts:"
+msgstr "&Skróty:"
+
+#. TRANSLATORS: Button in the Keyboard Shortcuts dialog that opens a prompt to assign a new shortcut to the selected action.
+msgid "&Set Shortcut..."
+msgstr "&Ustaw skrót..."
+
+#. TRANSLATORS: Button in the Keyboard Shortcuts dialog that removes the shortcut assigned to the selected action.
+msgid "&Clear Shortcut"
+msgstr "&Wyczyść skrót"
+
+#. TRANSLATORS: Button in the Keyboard Shortcuts dialog that restores the selected action's shortcut to its default.
+msgid "&Reset to Default"
+msgstr "Przywróć &domyślny"
+
+#. TRANSLATORS: Button in the Keyboard Shortcuts dialog that restores every action's shortcut to its default.
+msgid "Reset &All to Defaults"
+msgstr "&Przywróć wszystkie domyślne"
+
+msgid "A system-wide shortcut needs Ctrl, Alt, or Win, or it would take that key from every other program."
+msgstr "Skrót globalny musi zawierać Ctrl, Alt lub Win, inaczej zablokuje ten klawisz w innych programach."
+
+#. TRANSLATORS: Title of the dialog refusing a shortcut that can't be used.
+msgid "Shortcut Not Allowed"
+msgstr "Niedozwolony skrót"
+
+#. TRANSLATORS: the three {} are, in order: the key chord, the action it's currently assigned to, and the action being (re)assigned to it
+msgid "'{}' is already assigned to '{}'. Reassign it to '{}'?"
+msgstr "Skrótu {} używa już „{}”. Przypisać go do „{}”?"
+
+#. TRANSLATORS: Title of the dialog warning that a shortcut is already taken
+msgid "Shortcut Conflict"
+msgstr "Skrót zajęty"
+
+#. TRANSLATORS: Confirmation prompt shown when resetting keyboard shortcuts that span more than one tab to their defaults.
+msgid "Reset all shortcuts to their default values?"
+msgstr "Przywrócić wszystkie skróty domyślne?"
+
+#. TRANSLATORS: Confirmation prompt shown when resetting the current tab's keyboard shortcuts to their defaults.
+msgid "Reset all shortcuts in this tab to their default values?"
+msgstr "Przywrócić skróty domyślne na tej karcie?"
+
+#. TRANSLATORS: Title of the confirmation dialog for resetting keyboard shortcuts to their defaults.
+msgid "Reset Shortcuts"
+msgstr "Przywracanie skrótów"
+
+msgid "None"
+msgstr "brak"
+
+#. TRANSLATORS: A shortcut in the Customize Keyboard Shortcuts list whose key is not on the keyboard layout in use, so it cannot be pressed. The {} placeholder is replaced with the shortcut, for example "Ctrl+;".
+msgid "{} (not on this keyboard layout)"
+msgstr "{} (brak w tym układzie klawiatury)"
+
+msgid "&Show/Hide"
+msgstr "&Pokaż/ukryj"
+
+msgid "Show or hide the window"
+msgstr "Pokaż lub ukryj okno"
+
+msgid "Close the app"
+msgstr "Zamknij program"

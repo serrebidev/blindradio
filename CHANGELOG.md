@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.49
+
+- New: Polish translation. Choose Polski in Settings, General, Language; System Default picks it on a Polish system. Some text, such as directory folders and preset names, is still in English.
+
 ## 0.3.48
 
 - Seek Down and Tune and Seek Up and Tune are in Tune Receiver for every receiver: now also KiwiSDR, UberSDR, and OpenWebRX and FM-DX on AM, shortwave and narrow FM. There they go by signal strength, so a seek can stop on noise or pass a weak station. Only digital radio has no seek.
