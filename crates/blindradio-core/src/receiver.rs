@@ -1675,7 +1675,7 @@ async fn fm_dx_state(
 		asked = Some((Some(hz), None, FM_CONFIRMS));
 		due += FM_CONFIRM;
 	}
-	let (mut before, mut said) = (String::new(), String::new());
+	let (mut before, mut said) = ((0, String::new()), (0, String::new()));
 	loop {
 		tokio::select! {
 			Some(first) = commands.recv() => {
@@ -1773,7 +1773,7 @@ async fn fm_dx_state(
 		let Some(hz) = fm_dx_hz(&now) else {
 			continue;
 		};
-		let title = {
+		let (title, frequency) = {
 			let mut state = session.0.lock();
 			state.hz = hz;
 			state.hear(&now);
@@ -1796,18 +1796,31 @@ async fn fm_dx_state(
 				(waiting && left > 0).then(|| (want, mono, left - 1))
 			});
 			state.waiting = asked.is_some();
-			rds_text(&now).unwrap_or_else(|| match &state.station {
-				Some(name) => format!("{}, {name}", state.describe()),
-				None => state.describe(),
-			})
+			let frequency = state.describe();
+			let title = rds_text(&now).unwrap_or_else(|| match &state.station {
+				Some(name) => format!("{frequency}, {name}"),
+				None => frequency.clone(),
+			});
+			(title, frequency)
 		};
-		// Twice the same before it is said: weak RDS arrives in pieces, and some stations scroll
-		// words through their name.
-		if title == before && title != said {
-			said.clone_from(&title);
-			let _ = titles.send(Some(title.clone()));
+		let now_on = (hz, title);
+		if let Some(title) = fm_dx_title(&before, &said, &now_on, frequency) {
+			said = (hz, title.clone());
+			let _ = titles.send(Some(title));
 		}
-		before = title;
+		before = now_on;
+	}
+}
+
+/// What to call the station now, `None` while the last thing said stands. Each is a frequency
+/// with its title. Twice the same before it is said: weak RDS arrives in pieces, and some stations
+/// scroll words through their name. Until such a text settles the new frequency stands in, or the
+/// one tuned away from would stay.
+fn fm_dx_title(before: &(u64, String), said: &(u64, String), now: &(u64, String), frequency: String) -> Option<String> {
+	if now == before {
+		(now != said).then(|| now.1.clone())
+	} else {
+		(now.0 == before.0 && now.0 != said.0).then_some(frequency)
 	}
 }
 
@@ -2760,6 +2773,20 @@ mod tests {
 		assert_eq!(hf.step(1_003_000, Some(5000), false), 1_000_000);
 		assert_eq!(hf.parse("nan"), None);
 		assert_eq!(hf.signal_label().as_deref(), Some("-73 dBm"));
+	}
+
+	#[test]
+	fn fm_dx_title_leaves_the_old_frequency_while_rds_scrolls() {
+		let on = |hz: u64, title: &str| (hz, title.to_string());
+		let said = on(100_900_000, "100.9 MHz");
+		let title = |before, said, now| fm_dx_title(before, said, now, "101 MHz".into());
+		let (one, two) = (on(101_000_000, "zijeme"), on(101_000_000, "tu s vami"));
+		let plain = on(101_000_000, "101 MHz");
+		assert_eq!(title(&said, &said, &one), None);
+		assert_eq!(title(&one, &said, &two).as_deref(), Some("101 MHz"));
+		assert_eq!(title(&two, &plain, &one), None);
+		assert_eq!(title(&one, &plain, &one).as_deref(), Some("zijeme"));
+		assert_eq!(title(&one, &one, &one), None);
 	}
 
 	#[test]

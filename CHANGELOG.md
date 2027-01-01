@@ -10,6 +10,7 @@ taken from this file by the release workflow.
 - Polish now works on Windows and Linux. In 0.3.49 only the Mac app had it: the Windows and Linux files were built without the translation.
 - Everything BlindRadio itself says or shows is now translated: folders in Browse, sort choices, equalizer presets, receiver modes, sleep timer, song history, repeat choices, frequency results, import counts and error messages. Names that come from a directory or a station stay as they are there.
 - Translators: sentences such as "Added 12 to Jazz" are whole sentences now, not put together from pieces.
+- FM-DX receivers: the frequency in the now-playing line follows a seek within seconds. Before, the old frequency could stay for ten seconds or longer on a station that scrolls words through its RDS text.
 - Clearer messages when a recording cannot be encoded or there is no audio device.
 
 ## 0.3.49
