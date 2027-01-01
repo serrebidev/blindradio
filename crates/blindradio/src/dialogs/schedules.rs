@@ -167,12 +167,12 @@ fn entry_label(e: &ScheduledRecording) -> String {
 		if e.alarm {
 			s::kind_alarm().to_string()
 		} else if e.silent {
-			format!("{} min, silent", e.duration_minutes)
+			s::minutes_silent().replace("{n}", &e.duration_minutes.to_string())
 		} else {
-			format!("{} min", e.duration_minutes)
+			s::minutes_short().replace("{n}", &e.duration_minutes.to_string())
 		},
 		e.repeat.label(),
-		if e.enabled { "on" } else { "off" }
+		if e.enabled { s::source_on() } else { s::source_off() }
 	)
 }
 

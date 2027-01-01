@@ -601,7 +601,7 @@ impl View {
 			_ => &at.collection_name,
 		};
 		let file = FileDialog::builder(&self.tree)
-			.with_message(&s::export())
+			.with_message(&crate::menus::plain(&s::export()))
 			.with_default_file(&format!("{}{}", file_name, s::m3u_extension()))
 			.with_wildcard(&s::playlists_filter())
 			.with_style(FileDialogStyle::Save | FileDialogStyle::OverwritePrompt)

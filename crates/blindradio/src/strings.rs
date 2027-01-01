@@ -409,21 +409,19 @@ pub fn no_previous_segment() -> String {
 pub fn no_next_segment() -> String {
 	patois::t("No next segment")
 }
-/// Prefix: `Writing <title>`, `Writing 5 segments`.
+/// Prefix: `Writing <title>`.
 pub fn writing_segment() -> String {
 	patois::t("Writing ")
 }
-/// Suffix: `5 segments`.
-pub fn segments() -> String {
-	patois::t(" segments")
+pub fn writing_segments(n: usize) -> String {
+	patois::nt("Writing {n} segment", "Writing {n} segments", n as u64).replace("{n}", &n.to_string())
 }
 /// Prefix: `Segment saved to <path>`.
 pub fn segment_saved() -> String {
 	patois::t("Segment saved to ")
 }
-/// Between: `5 segments saved to <folder>`.
-pub fn segments_saved() -> String {
-	patois::t(" saved to ")
+pub fn segments_saved(n: usize) -> String {
+	patois::nt("{n} segment saved to {folder}", "{n} segments saved to {folder}", n as u64).replace("{n}", &n.to_string())
 }
 pub fn rec_started() -> String {
 	patois::t("Recording started")
@@ -718,6 +716,9 @@ pub fn only_own() -> String {
 pub fn delete_prefix() -> String {
 	patois::t("Delete ")
 }
+pub fn delete_with_stations(n: usize) -> String {
+	patois::nt("Delete {name} and its {n} station?", "Delete {name} and its {n} stations?", n as u64).replace("{n}", &n.to_string())
+}
 
 // Favorites and Recently Played.
 pub fn favorites_title() -> String {
@@ -917,7 +918,6 @@ pub fn kind_recording() -> String {
 pub fn kind_alarm() -> String {
 	patois::t("Alarm")
 }
-/// Prefix: `Alarm: <station>`.
 pub fn recording_failed() -> String {
 	patois::t("Recording problem: ")
 }
@@ -927,6 +927,7 @@ pub fn recognition_failed() -> String {
 pub fn clear_filter_to_delete() -> String {
 	patois::t("Clear the filter to delete stations here")
 }
+/// Prefix: `Alarm: <station>`.
 pub fn alarm_started() -> String {
 	patois::t("Alarm: ")
 }
@@ -958,7 +959,7 @@ pub fn schedule_quiet_tail() -> String {
 	patois::t(" — in the background")
 }
 pub fn record_silently() -> String {
-	patois::t("Record silently (mute playback)")
+	patois::t("Record silently")
 }
 /// Prefix: `Scheduled recording saved to <path>`.
 pub fn schedule_saved() -> String {
@@ -1106,9 +1107,8 @@ pub fn detecting() -> String {
 pub fn no_streams() -> String {
 	patois::t("No audio streams found on this page")
 }
-/// Suffix: `2 streams found`.
-pub fn streams_suffix() -> String {
-	patois::t(" found")
+pub fn streams_count(n: usize) -> String {
+	patois::nt("{n} stream found", "{n} streams found", n as u64).replace("{n}", &n.to_string())
 }
 pub fn play_random() -> String {
 	patois::t("&Play Random Station")
@@ -1779,4 +1779,24 @@ pub fn about_title() -> String {
 }
 pub fn licenses_button() -> String {
 	patois::t("&Licenses…")
+}
+
+pub fn preset_needs_name() -> String {
+	patois::t("Type a name for the preset first.")
+}
+pub fn preset_saved() -> String {
+	patois::t("Saved preset {name}.")
+}
+pub fn preset_not_saved() -> String {
+	patois::t("The selected preset is not one of your saved presets.")
+}
+pub fn preset_deleted() -> String {
+	patois::t("Deleted preset {name}.")
+}
+/// The length of a scheduled recording.
+pub fn minutes_short() -> String {
+	patois::t("{n} min")
+}
+pub fn minutes_silent() -> String {
+	patois::t("{n} min, silent")
 }

@@ -417,7 +417,7 @@ impl View {
 			)
 		};
 		let file = FileDialog::builder(&self.tree)
-			.with_message(&s::export())
+			.with_message(&crate::menus::plain(&s::export()))
 			.with_default_file(&s::favorites_file())
 			.with_wildcard(&s::playlists_filter())
 			.with_style(FileDialogStyle::Save | FileDialogStyle::OverwritePrompt)

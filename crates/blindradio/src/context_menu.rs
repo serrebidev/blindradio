@@ -600,7 +600,7 @@ pub fn export_dialog(
 	folders: &[Folder],
 ) -> Option<String> {
 	let file = FileDialog::builder(parent)
-		.with_message(&s::export())
+		.with_message(&crate::menus::plain(&s::export()))
 		.with_default_file(&format!("{}{}", name, s::m3u_extension()))
 		.with_wildcard(&s::playlists_filter())
 		.with_style(FileDialogStyle::Save | FileDialogStyle::OverwritePrompt)
@@ -626,7 +626,7 @@ pub fn export_dialog(
 /// Asked before a folder or a collection goes: names what goes with it.
 pub fn delete_question(name: &str, count: usize) -> String {
 	if count > 0 {
-		format!("{}{name} and its {count} stations?", s::delete_prefix())
+		s::delete_with_stations(count).replace("{name}", name)
 	} else {
 		format!("{}{name}?", s::delete_prefix())
 	}

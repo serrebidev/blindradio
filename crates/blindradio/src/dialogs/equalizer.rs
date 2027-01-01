@@ -378,12 +378,12 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			let text = name.get_value();
 			let mut eq = a.borrow().settings.eq.clone();
 			if !save_preset(&mut eq, &text) {
-				a.borrow_mut().say("Type a name for the preset first.");
+				a.borrow_mut().say(&s::preset_needs_name());
 				return;
 			}
 			let said = format!(
-				"Saved preset {}. {}",
-				eq.saved_name.as_deref().unwrap_or_default(),
+				"{} {}",
+				s::preset_saved().replace("{name}", eq.saved_name.as_deref().unwrap_or_default()),
 				eq::describe(&eq)
 			);
 			rebuilding.set(true);
@@ -400,7 +400,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			let mut eq = a.borrow().settings.eq.clone();
 			let Some(gone) = eq.saved_name.clone() else {
 				a.borrow_mut()
-					.say("The selected preset is not one of your saved presets.");
+					.say(&s::preset_not_saved());
 				return;
 			};
 			if !delete_saved(&mut eq, &gone) {
@@ -411,7 +411,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			rebuilding.set(false);
 			name.set_value("");
 			a.borrow_mut().set_eq(eq);
-			a.borrow_mut().say(&format!("Deleted preset {gone}."));
+			a.borrow_mut().say(&s::preset_deleted().replace("{name}", &gone));
 		});
 	}
 

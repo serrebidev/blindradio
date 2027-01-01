@@ -8,6 +8,10 @@ taken from this file by the release workflow.
 ## 0.3.49
 
 - New: Polish translation. Choose Polski in Settings, General, Language; System Default picks it on a Polish system. Some text, such as directory folders and preset names, is still in English.
+- Write All Segments says "Writing 1 segment" for one segment. Before, it said "1 segments".
+- The export window's title no longer has an & in it.
+- Scheduled Recordings: the box is now called Record silently. It said that it mutes playback, which it has not done for a long time.
+- The Android app has the same version number as BlindRadio from now on, and the same features.
 
 ## 0.3.48
 

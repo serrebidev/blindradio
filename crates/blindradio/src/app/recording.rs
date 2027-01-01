@@ -126,7 +126,7 @@ impl App {
 		if segments.is_empty() {
 			return self.say(&s::no_segments());
 		}
-		self.say(&format!("{}{}{}", s::writing_segment(), segments.len(), s::segments()));
+		self.say(&s::writing_segments(segments.len()));
 		self.write_segments(segments);
 	}
 
@@ -147,13 +147,7 @@ impl App {
 			},
 			move |app: &mut App, written| match written.as_deref() {
 				Ok([path]) => app.say(&format!("{}{}", s::segment_saved(), path.display())),
-				Ok(paths) => app.say(&format!(
-					"{}{}{}{}",
-					paths.len(),
-					s::segments(),
-					s::segments_saved(),
-					dir.display()
-				)),
+				Ok(paths) => app.say(&s::segments_saved(paths.len()).replace("{folder}", &dir.display().to_string())),
 				Err(e) => app.say(e),
 			},
 		);

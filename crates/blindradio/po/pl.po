@@ -403,14 +403,8 @@ msgstr "Brak następnego segmentu"
 msgid "Writing "
 msgstr "Zapisywanie: "
 
-msgid " segments"
-msgstr " - wszystkie segmenty"
-
 msgid "Segment saved to "
 msgstr "Zapisano segment: "
-
-msgid " saved to "
-msgstr " zapisano w "
 
 msgid "Recording started"
 msgstr "Rozpoczęto nagrywanie"
@@ -649,6 +643,51 @@ msgstr "&Szukaj"
 
 msgid "Results"
 msgstr "Wyniki"
+
+msgid "Record silently"
+msgstr "Nagrywaj w tle"
+
+msgid "Writing {n} segment"
+msgid_plural "Writing {n} segments"
+msgstr[0] "Zapisywanie {n} segmentu"
+msgstr[1] "Zapisywanie {n} segmentów"
+msgstr[2] "Zapisywanie {n} segmentów"
+
+msgid "{n} segment saved to {folder}"
+msgid_plural "{n} segments saved to {folder}"
+msgstr[0] "Zapisano {n} segment w {folder}"
+msgstr[1] "Zapisano {n} segmenty w {folder}"
+msgstr[2] "Zapisano {n} segmentów w {folder}"
+
+msgid "{n} stream found"
+msgid_plural "{n} streams found"
+msgstr[0] "Znaleziono {n} strumień"
+msgstr[1] "Znaleziono {n} strumienie"
+msgstr[2] "Znaleziono {n} strumieni"
+
+msgid "Delete {name} and its {n} station?"
+msgid_plural "Delete {name} and its {n} stations?"
+msgstr[0] "Usunąć: {name} i {n} stację?"
+msgstr[1] "Usunąć: {name} i {n} stacje?"
+msgstr[2] "Usunąć: {name} i {n} stacji?"
+
+msgid "Type a name for the preset first."
+msgstr "Najpierw wpisz nazwę presetu."
+
+msgid "Saved preset {name}."
+msgstr "Zapisano preset: {name}."
+
+msgid "The selected preset is not one of your saved presets."
+msgstr "Wybrany preset nie jest jednym z zapisanych przez Ciebie."
+
+msgid "Deleted preset {name}."
+msgstr "Usunięto preset: {name}."
+
+msgid "{n} min"
+msgstr "{n} min"
+
+msgid "{n} min, silent"
+msgstr "{n} min, w tle"
 
 #. TRANSLATORS: Button that closes a window showing text
 msgid "Close"
@@ -903,9 +942,6 @@ msgstr "Nagrywanie: "
 msgid " — in the background"
 msgstr " - w tle"
 
-msgid "Record silently (mute playback)"
-msgstr "Nagrywaj w tle"
-
 msgid "Scheduled recording saved to "
 msgstr "Zapisano zaplanowane nagranie: "
 
@@ -1034,9 +1070,6 @@ msgstr "Wyszukiwanie strumieni"
 
 msgid "No audio streams found on this page"
 msgstr "Nie znaleziono strumieni na tej stronie"
-
-msgid " found"
-msgstr " znaleziono"
 
 msgid "&Play Random Station"
 msgstr "Odtwarzaj &losową stację"

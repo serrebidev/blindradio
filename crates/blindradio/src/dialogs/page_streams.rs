@@ -16,8 +16,7 @@ use crate::strings as s;
 
 /// `1 stream found`, `2 streams found`.
 pub(super) fn count_said(n: usize) -> String {
-	let word = if n == 1 { "stream" } else { "streams" };
-	format!("{n} {word}{}", s::streams_suffix())
+	s::streams_count(n)
 }
 
 fn refreshed_index(old: &[Station], index: Option<usize>, found: &[Station]) -> usize {
