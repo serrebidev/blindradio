@@ -545,7 +545,7 @@ mod uia {
 		// 30004, Name 30005. Control type 50026 is StatusBar.
 		let value = match property {
 			30003 => Variant::i4(50026),
-			30004 => Variant::bstr(&"status bar".encode_utf16().collect::<Vec<_>>()),
+			30004 => Variant::bstr(&patois::t("status bar").encode_utf16().collect::<Vec<_>>()),
 			30005 => Variant::bstr(&current_text()),
 			_ => Variant::empty(),
 		};

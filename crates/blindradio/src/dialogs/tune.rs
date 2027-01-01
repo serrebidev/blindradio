@@ -202,7 +202,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		label(&s::receiver_mode());
 		let mode = Choice::builder(&dialog).build();
 		for m in modes.iter() {
-			mode.append(m.label);
+			mode.append(&m.label());
 		}
 		if let Some(i) = modes.iter().position(|m| Some(*m) == state.mode) {
 			mode.set_selection(i as u32);
@@ -288,7 +288,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	});
 	let decoders = state.decoders.clone();
 	let decoder = (!decoders.is_empty()).then(|| {
-		let items: Vec<String> = std::iter::once(s::off()).chain(decoders.iter().map(|d| d.label.to_owned())).collect();
+		let items: Vec<String> = std::iter::once(s::off()).chain(decoders.iter().map(|d| d.label())).collect();
 		let at = decoders.iter().position(|d| Some(*d) == state.decoder).map_or(0, |i| i + 1);
 		let decoder = choice(&s::text_decoder(), &items, Some(at));
 		label(&s::decoder_tone());

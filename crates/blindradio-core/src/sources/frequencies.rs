@@ -235,15 +235,15 @@ impl Broadcast {
 		let khz = self.listed_hz() as f64 / 1000.0;
 		let time = |m: u16| format!("{:02}:{:02}", m / 60, m % 60);
 		let mut text = format!("{khz} kHz, {}", self.station);
-		for (before, part) in [("", &self.language), ("to ", &self.target), ("from ", &self.country)] {
+		for (words, part) in [("{place}".to_owned(), &self.language), (patois::t("to {place}"), &self.target), (patois::t("from {place}"), &self.country)] {
 			if !part.is_empty() {
-				text += &format!(", {before}{part}");
+				text += &format!(", {}", words.replace("{place}", part));
 			}
 		}
 		text += &if self.start == 0 && self.end == DAY {
-			", all day".to_owned()
+			format!(", {}", patois::t("all day"))
 		} else {
-			format!(", {} to {} UTC", time(self.start), time(self.end))
+			format!(", {}", patois::t("{start} to {end} UTC").replace("{start}", &time(self.start)).replace("{end}", &time(self.end)))
 		};
 		if !matches!(self.day_text.as_str(), "" | "USB" | "LSB") {
 			text += &format!(", {}", self.day_text);
@@ -369,7 +369,7 @@ impl Frequencies {
 					(Ok(Some((body, tag))), saved) => {
 						if read(&body).is_empty() {
 							// A page about something else, under the same address.
-							saved.ok_or_else(|| crate::CoreError::Http("Bad reply".into()))?
+							saved.ok_or_else(|| crate::CoreError::Http(patois::t("Bad reply")))?
 						} else {
 							self.save(&body, tag.as_deref());
 							body.to_vec()
@@ -380,7 +380,7 @@ impl Frequencies {
 						self.save(&body, tag.as_deref());
 						body
 					}
-					(Ok(None), None) => return Err(crate::CoreError::Http("Bad reply".into())),
+					(Ok(None), None) => return Err(crate::CoreError::Http(patois::t("Bad reply"))),
 					// Between seasons the new file can be late: the old one is mostly right.
 					(Err(_), Some(body)) => body,
 					(Err(e), None) => return Err(e),

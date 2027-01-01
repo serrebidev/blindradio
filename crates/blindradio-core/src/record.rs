@@ -389,7 +389,7 @@ impl Recorder {
 			}
 			RecordFormat::Mp3 => {
 				let mut b = mp3lame_encoder::Builder::new()
-					.ok_or_else(|| CoreError::Output("lame init failed".into()))?;
+					.ok_or_else(|| CoreError::Output(patois::t("MP3 encoder failed")))?;
 				b.set_num_channels(2)
 					.and_then(|_| b.set_sample_rate(rate))
 					.map_err(|e| CoreError::Output(e.to_string()))?;
@@ -522,7 +522,7 @@ impl Recorder {
 					*written = 0;
 				}
 				let Some(w) = w else {
-					return Err(CoreError::Output("Recording file closed".into()));
+					return Err(CoreError::Output(patois::t("Recording file closed")));
 				};
 				for s in to_i16(stereo) {
 					w.write_sample(s).map_err(out)?;
@@ -598,7 +598,7 @@ fn part_path(base: &Path, part: u32) -> PathBuf {
 fn join_part(handle: std::thread::JoinHandle<Result<()>>) -> Result<()> {
 	handle
 		.join()
-		.unwrap_or_else(|_| Err(CoreError::Output("flac part failed".into())))
+		.unwrap_or_else(|_| Err(CoreError::Output(patois::t("FLAC encoder failed"))))
 }
 
 fn flac_file(first: &mut Option<File>, base: &Path, part: u32) -> Result<File> {
@@ -616,7 +616,7 @@ fn write_flac(mut file: File, pcm: &[i16], rate: u32) -> Result<()> {
 	let source = flacenc::source::MemSource::from_samples(&samples, 2, 16, rate as usize);
 	let config = flacenc::config::Encoder::default()
 		.into_verified()
-		.map_err(|_| CoreError::Output("flac config rejected".into()))?;
+		.map_err(|_| CoreError::Output(patois::t("FLAC encoder failed")))?;
 	let mut stream = flacenc::encode_with_fixed_block_size(&config, source, BLOCK_SIZE)
 		.map_err(|e| CoreError::Output(e.to_string()))?;
 	// The final partial block is excluded from the fixed block size in STREAMINFO.

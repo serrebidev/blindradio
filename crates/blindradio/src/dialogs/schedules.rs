@@ -385,7 +385,7 @@ fn form(
 		.build();
 	let repeat = Choice::builder(&dialog).build();
 	for r in [Repeat::Once, Repeat::Daily, Repeat::Weekly] {
-		repeat.append(r.label());
+		repeat.append(&r.label());
 	}
 	let enabled = CheckBox::builder(&dialog).with_label(&s::enabled()).build();
 	let silent_box = CheckBox::builder(&dialog)

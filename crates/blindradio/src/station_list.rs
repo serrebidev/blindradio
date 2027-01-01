@@ -129,7 +129,7 @@ impl StationList {
 			self.list.insert_item(i, &st.name, None);
 			self.list
 				.set_item_text_by_column(i, 1, st.info.as_deref().unwrap_or_default());
-			self.list.set_item_text_by_column(i, 2, st.source.label());
+			self.list.set_item_text_by_column(i, 2, &st.source.label());
 		}
 	}
 

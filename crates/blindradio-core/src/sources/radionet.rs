@@ -26,10 +26,10 @@ struct Listing {
 
 /// radio.net's name for a tag list, and the folder that opens it.
 const TAGS: [(&str, &str); 4] = [
-	("genres", "By Genre"),
-	("countries", "By Country"),
-	("languages", "By Language"),
-	("topics", "By Topic"),
+	("genres", crate::t("By Genre")),
+	("countries", crate::t("By Country")),
+	("languages", crate::t("By Language")),
+	("topics", crate::t("By Topic")),
 ];
 
 #[derive(Deserialize, Default)]
@@ -142,10 +142,10 @@ impl RadioNet {
 	pub async fn children(&self, client: &reqwest::Client, id: &str) -> Result<Vec<Node>> {
 		if id == "radionet" {
 			let mut nodes = vec![
-				folder("radionet/top", "Top Stations"),
-				folder("radionet/local", "Local Stations"),
+				folder("radionet/top", patois::t("Top Stations")),
+				folder("radionet/local", patois::t("Local Stations")),
 			];
-			nodes.extend(TAGS.map(|(kind, name)| folder(format!("radionet/tags/{kind}"), name)));
+			nodes.extend(TAGS.map(|(kind, name)| folder(format!("radionet/tags/{kind}"), patois::t(name))));
 			return Ok(nodes);
 		}
 		if id == "radionet/top" {

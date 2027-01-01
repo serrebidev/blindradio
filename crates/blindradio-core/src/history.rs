@@ -57,26 +57,27 @@ pub fn view(
 	}
 }
 
-pub fn heading(kind: HistoryKind) -> &'static str {
+pub fn heading(kind: HistoryKind) -> String {
 	match kind {
-		HistoryKind::Published => "Station history",
-		HistoryKind::Session => "Heard since you tuned in",
-		HistoryKind::Nothing => "No song information",
+		HistoryKind::Published => patois::t("Station history"),
+		HistoryKind::Session => patois::t("Heard since you tuned in"),
+		HistoryKind::Nothing => patois::t("No song information"),
 	}
 }
 
 pub fn ago(t: SystemTime, now: SystemTime) -> String {
+	let fill = |text: String, big: u64, small: u64| text.replace("{n}", &big.to_string()).replace("{m}", &small.to_string());
 	let mins = now.duration_since(t).map_or(0, |d| d.as_secs() / 60);
 	match mins {
-		0 => "Just now".into(),
-		1..=59 => format!("{mins} min"),
+		0 => patois::t("Just now"),
+		1..=59 => fill(patois::t("{n} min"), mins, 0),
 		60..=1439 => match (mins / 60, mins % 60) {
-			(h, 0) => format!("{h} h"),
-			(h, m) => format!("{h} h {m} min"),
+			(h, 0) => fill(patois::t("{n} h"), h, 0),
+			(h, m) => fill(patois::t("{n} h {m} min"), h, m),
 		},
 		_ => match (mins / 1440, mins % 1440 / 60) {
-			(d, 0) => format!("{d} d"),
-			(d, h) => format!("{d} d {h} h"),
+			(d, 0) => fill(patois::t("{n} d"), d, 0),
+			(d, h) => fill(patois::t("{n} d {m} h"), d, h),
 		},
 	}
 }

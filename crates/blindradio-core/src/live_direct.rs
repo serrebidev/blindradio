@@ -14,7 +14,7 @@ use reqwest::Url;
 use reqwest::header::{ACCEPT_LANGUAGE, COOKIE, USER_AGENT};
 use serde_json::{Value, json};
 
-use crate::live::{Live, NOT_LIVE, Site};
+use crate::live::{Live, Site, not_live};
 use crate::{CoreError, Result};
 
 const UA_WEB: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36";
@@ -123,12 +123,12 @@ async fn youtube(client: &reqwest::Client, url: &str) -> Result<Live> {
 		.map_err(http)?;
 	let visitor = quoted(&page, "\"VISITOR_DATA\":\"")
 		.or_else(|| quoted(&page, "\"visitorData\":\""))
-		.ok_or_else(|| http("No data"))?
+		.ok_or_else(|| http(patois::t("No data")))?
 		.to_string();
 	let id = video_id(url)
 		.or_else(|| quoted(&page, "<link rel=\"canonical\" href=\"https://www.youtube.com/watch?v=").map(String::from))
 		.filter(|id| id.len() == 11)
-		.ok_or_else(|| http(NOT_LIVE))?;
+		.ok_or_else(|| http(not_live()))?;
 	let body = json!({
 		"context": { "client": {
 			"clientName": "VISIONOS", "clientVersion": VISIONOS_VERSION,
@@ -154,17 +154,17 @@ async fn youtube(client: &reqwest::Client, url: &str) -> Result<Live> {
 		.map_err(http)?;
 	let status = &player["playabilityStatus"];
 	if status["status"] == "LOGIN_REQUIRED" {
-		return Err(http(crate::live::YOUTUBE_SIGN_IN));
+		return Err(http(crate::live::youtube_sign_in()));
 	}
 	if status["status"] != "OK" {
-		let reason = status["reason"].as_str().unwrap_or("Not playable");
-		return Err(http(if status["liveStreamability"].is_object() { NOT_LIVE } else { reason }));
+		let reason = || status["reason"].as_str().map_or_else(|| patois::t("Not playable"), str::to_owned);
+		return Err(http(if status["liveStreamability"].is_object() { not_live() } else { reason() }));
 	}
-	let hls = player["streamingData"]["hlsManifestUrl"].as_str().ok_or_else(|| http(NOT_LIVE))?;
+	let hls = player["streamingData"]["hlsManifestUrl"].as_str().ok_or_else(|| http(not_live()))?;
 	let master = client.get(hls).header(USER_AGENT, UA_VISIONOS)
 		.header(reqwest::header::ACCEPT_ENCODING, "identity")
 		.send().await.map_err(http)?.text().await.map_err(http)?;
-	let stream = youtube_audio(&master).ok_or_else(|| CoreError::Decode("Unsupported format".into()))?;
+	let stream = youtube_audio(&master).ok_or_else(|| CoreError::Decode(patois::t("Unsupported format")))?;
 	let name = crate::station::known(player["videoDetails"]["author"].as_str().unwrap_or_default())
 		.or_else(|| crate::station::known(player["videoDetails"]["title"].as_str().unwrap_or_default()))
 		.unwrap_or_else(|| "Live stream".into());
@@ -206,7 +206,7 @@ async fn twitch(client: &reqwest::Client, url: &str) -> Result<Live> {
 		.map_err(http)?;
 	let token = &reply["data"][if live { "streamPlaybackAccessToken" } else { "videoPlaybackAccessToken" }];
 	let (Some(value), Some(sig)) = (token["value"].as_str(), token["signature"].as_str()) else {
-		return Err(http(NOT_LIVE));
+		return Err(http(not_live()));
 	};
 	let mut usher = Url::parse(&if live {
 		format!("https://usher.ttvnw.net/api/channel/hls/{target}.m3u8")
@@ -231,10 +231,10 @@ async fn twitch(client: &reqwest::Client, url: &str) -> Result<Live> {
 	let reply = client.get(usher).header(USER_AGENT, UA_WEB).send().await.map_err(http)?;
 	// Usher answers 404 for a channel that is not broadcasting.
 	if reply.status() == reqwest::StatusCode::NOT_FOUND {
-		return Err(http(NOT_LIVE));
+		return Err(http(not_live()));
 	}
 	let master = reply.error_for_status().map_err(http)?.text().await.map_err(http)?;
-	let stream = twitch_audio(&master).ok_or_else(|| CoreError::Decode("Unsupported format".into()))?;
+	let stream = twitch_audio(&master).ok_or_else(|| CoreError::Decode(patois::t("Unsupported format")))?;
 	let name = serde_json::from_str::<Value>(value)
 		.ok()
 		.and_then(|v| v["channel"].as_str().map(String::from))

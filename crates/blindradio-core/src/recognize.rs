@@ -46,7 +46,7 @@ pub fn wav_bytes(stereo: &[f32], rate: u32) -> Result<Vec<u8>> {
 fn audd_error(body: &str) -> Option<String> {
 	let v: serde_json::Value = serde_json::from_str(body).ok()?;
 	(v["status"] == "error").then(|| {
-		v["error"]["error_message"].as_str().unwrap_or("Recognition failed").trim().to_owned()
+		v["error"]["error_message"].as_str().map_or_else(|| patois::t("Recognition failed"), |e| e.trim().to_owned())
 	})
 }
 

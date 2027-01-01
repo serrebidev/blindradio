@@ -15,12 +15,12 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 /// Today and the seven days its playlist pages promise.
 const DAYS: u64 = 8;
 const REGIONS: [(&str, &str); 6] = [
-	("Africa", "Africa"),
-	("Asia", "Asia"),
-	("Europe", "Europe"),
-	("North-America", "North America"),
-	("Oceania", "Oceania"),
-	("South-America", "South America"),
+	("Africa", crate::t("Africa")),
+	("Asia", crate::t("Asia")),
+	("Europe", crate::t("Europe")),
+	("North-America", crate::t("North America")),
+	("Oceania", crate::t("Oceania")),
+	("South-America", crate::t("South America")),
 ];
 
 pub struct Orb {
@@ -44,7 +44,7 @@ struct Day {
 }
 
 fn bad_reply() -> CoreError {
-	CoreError::Http("Bad reply".into())
+	CoreError::Http(patois::t("Bad reply"))
 }
 
 fn selector(css: &str) -> Selector {
@@ -282,8 +282,8 @@ impl Orb {
 
 	pub async fn children(&self, client: &reqwest::Client, id: &str) -> Result<Vec<Node>> {
 		if id == "orb" {
-			let mut nodes = vec![folder("orb/genres".into(), "By Genre")];
-			nodes.extend(REGIONS.map(|(slug, name)| folder(format!("orb/region/{slug}"), name)));
+			let mut nodes = vec![folder("orb/genres".into(), patois::t("By Genre"))];
+			nodes.extend(REGIONS.map(|(slug, name)| folder(format!("orb/region/{slug}"), patois::t(name))));
 			return Ok(nodes);
 		}
 		if id == "orb/genres" {

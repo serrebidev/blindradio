@@ -67,34 +67,34 @@ impl EqPreset {
 		}
 	}
 
-	pub fn label(self) -> &'static str {
+	pub fn label(self) -> String {
 		match self {
-			EqPreset::Flat => "None",
-			EqPreset::BassBoost => "Bass Boost",
-			EqPreset::TrebleBoost => "Treble Boost",
-			EqPreset::BassAndTreble => "Bass and Treble",
-			EqPreset::Loudness => "Loudness",
-			EqPreset::Classical => "Classical",
-			EqPreset::Club => "Club",
-			EqPreset::Dance => "Dance",
-			EqPreset::FullBass => "Full Bass",
-			EqPreset::FullBassTreble => "Full Bass and Treble",
-			EqPreset::FullTreble => "Full Treble",
-			EqPreset::LargeHall => "Large Hall",
-			EqPreset::Live => "Live",
-			EqPreset::Party => "Party",
-			EqPreset::Pop => "Pop",
-			EqPreset::Reggae => "Reggae",
-			EqPreset::Rock => "Rock",
-			EqPreset::Ska => "Ska",
-			EqPreset::Soft => "Soft",
-			EqPreset::SoftRock => "Soft Rock",
-			EqPreset::Techno => "Techno",
-			EqPreset::Voice => "Voice",
-			EqPreset::Warm => "Warm",
-			EqPreset::Clarity => "Clarity",
-			EqPreset::LaptopSpeakers => "Laptop Speakers and Headphones",
-			EqPreset::Custom => "Custom",
+			EqPreset::Flat => patois::t("None"),
+			EqPreset::BassBoost => patois::t("Bass Boost"),
+			EqPreset::TrebleBoost => patois::t("Treble Boost"),
+			EqPreset::BassAndTreble => patois::t("Bass and Treble"),
+			EqPreset::Loudness => patois::t("Loudness"),
+			EqPreset::Classical => patois::t("Classical"),
+			EqPreset::Club => patois::t("Club"),
+			EqPreset::Dance => patois::t("Dance"),
+			EqPreset::FullBass => patois::t("Full Bass"),
+			EqPreset::FullBassTreble => patois::t("Full Bass and Treble"),
+			EqPreset::FullTreble => patois::t("Full Treble"),
+			EqPreset::LargeHall => patois::t("Large Hall"),
+			EqPreset::Live => patois::t("Live"),
+			EqPreset::Party => patois::t("Party"),
+			EqPreset::Pop => patois::t("Pop"),
+			EqPreset::Reggae => patois::t("Reggae"),
+			EqPreset::Rock => patois::t("Rock"),
+			EqPreset::Ska => patois::t("Ska"),
+			EqPreset::Soft => patois::t("Soft"),
+			EqPreset::SoftRock => patois::t("Soft Rock"),
+			EqPreset::Techno => patois::t("Techno"),
+			EqPreset::Voice => patois::t("Voice"),
+			EqPreset::Warm => patois::t("Warm"),
+			EqPreset::Clarity => patois::t("Clarity"),
+			EqPreset::LaptopSpeakers => patois::t("Laptop Speakers and Headphones"),
+			EqPreset::Custom => patois::t("Custom"),
 		}
 	}
 
@@ -119,7 +119,10 @@ impl EqPreset {
 }
 
 pub fn describe(s: &EqSettings) -> String {
-	format!("{}; Preamp {} dB, {}", s.preset.label(), s.preamp_db, if s.preamp_enabled { "on" } else { "off" })
+	patois::t("{preset}; Preamp {db} dB, {state}")
+		.replace("{preset}", &s.preset.label())
+		.replace("{db}", &s.preamp_db.to_string())
+		.replace("{state}", &if s.preamp_enabled { patois::t("on") } else { patois::t("off") })
 }
 
 #[derive(Clone, Copy, Default)]

@@ -23,11 +23,15 @@ use crate::{CoreError, Result};
 
 /// A lookup, including one retry after an update.
 pub(crate) const BUDGET: Duration = Duration::from_secs(75);
-pub(crate) const INSTALLING: &str = "Downloading live stream support";
+pub(crate) fn installing() -> String {
+	patois::t("Downloading live stream support")
+}
 const LOOKUP: Duration = Duration::from_secs(30);
 const DOWNLOAD: Duration = Duration::from_secs(600);
 const CHECK_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
-pub(crate) const NOT_LIVE: &str = "Not live";
+pub(crate) fn not_live() -> String {
+	patois::t("Not live")
+}
 const NIGHTLY: &str = "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download";
 const DENO_RELEASE: &str = "https://github.com/denoland/deno/releases/latest/download";
 
@@ -198,7 +202,7 @@ pub(crate) async fn lookup(client: &reqwest::Client, url: &str) -> Result<Live> 
 	}
 	match query(url, site).await {
 		// YouTube changed something since the last check: a new nightly is the fix, so look now.
-		Err(e) if e.to_string() != NOT_LIVE => {
+		Err(e) if e.to_string() != not_live() => {
 			let mut updated = false;
 			for helper in site.helpers() {
 				updated |= refresh(client, *helper).await.unwrap_or(false);
@@ -232,27 +236,27 @@ async fn query(url: &str, site: Site) -> Result<Live> {
 	command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
 	let output = tokio::time::timeout(LOOKUP, command.output())
 		.await
-		.map_err(|_| CoreError::Http("No data".into()))?
-		.map_err(|_| CoreError::Http("Cannot run yt-dlp".into()))?;
+		.map_err(|_| CoreError::Http(patois::t("No data")))?
+		.map_err(|_| CoreError::Http(patois::t("Cannot run yt-dlp")))?;
 	if !output.status.success() {
 		return Err(CoreError::Http(reason(&String::from_utf8_lossy(
 			&output.stderr,
 		))));
 	}
 	let info: Value =
-		serde_json::from_slice(&output.stdout).map_err(|_| CoreError::Http("Bad reply".into()))?;
+		serde_json::from_slice(&output.stdout).map_err(|_| CoreError::Http(patois::t("Bad reply")))?;
 	parse(&info)
 }
 
 fn parse(info: &Value) -> Result<Live> {
 	if info["live_status"] != "is_live" {
-		return Err(CoreError::Http(NOT_LIVE.into()));
+		return Err(CoreError::Http(not_live()));
 	}
-	let stream = pick(info).ok_or_else(|| CoreError::Decode("Unsupported format".into()))?;
+	let stream = pick(info).ok_or_else(|| CoreError::Decode(patois::t("Unsupported format")))?;
 	let name = ["channel", "uploader", "title"]
 		.iter()
 		.find_map(|key| crate::station::known(info[*key].as_str()?))
-		.unwrap_or_else(|| "Live stream".to_owned());
+		.unwrap_or_else(|| patois::t("Live stream"));
 	Ok(Live {
 		stream: stream.to_owned(),
 		name,
@@ -284,20 +288,22 @@ fn reason(stderr: &str) -> String {
 		.lines()
 		.rev()
 		.find_map(|l| l.trim().strip_prefix("ERROR:"))
-		.unwrap_or("No data")
-		.trim();
+		.map(str::trim);
+	let Some(line) = line else {
+		return patois::t("No data");
+	};
 	let lower = line.to_ascii_lowercase();
 	if lower.starts_with("[youtube] ")
 		&& lower.contains("sign in to confirm you")
 		&& lower.contains("not a bot")
 	{
-		return YOUTUBE_SIGN_IN.into();
+		return youtube_sign_in();
 	}
 	if ["not currently live", "offline", "will begin", "premieres in"]
 		.iter()
 		.any(|w| lower.contains(w))
 	{
-		return NOT_LIVE.to_owned();
+		return not_live();
 	}
 	let line = line.split(" (caused by").next().unwrap_or(line);
 	match line.strip_prefix('[').and_then(|l| l.split_once("] ")) {
@@ -306,8 +312,9 @@ fn reason(stderr: &str) -> String {
 	}
 }
 
-pub(crate) const YOUTUBE_SIGN_IN: &str =
-	"YouTube requires sign-in. Open this stream in your browser.";
+pub(crate) fn youtube_sign_in() -> String {
+	patois::t("YouTube requires sign-in. Open this stream in your browser.")
+}
 
 /// The hash a release lists for `asset`. A list naming other files only never yields one that
 /// matches, so a wrong line fails the download instead of passing it.
@@ -330,7 +337,7 @@ async fn refresh(client: &reqwest::Client, helper: Helper) -> Result<bool> {
 		let sums_url = format!("{}/{}", helper.release, helper.sums);
 		let sums = crate::net::get_bytes(&client, &sums_url).await?;
 		let wanted = listed_hash(&String::from_utf8_lossy(&sums), helper.asset)
-			.ok_or_else(|| CoreError::Http("No checksum".into()))?;
+			.ok_or_else(|| CoreError::Http(patois::t("No checksum")))?;
 		let held = std::fs::read_to_string(helper.state()).unwrap_or_default();
 		if held.trim() == wanted && helper.path().exists() {
 			// Rewritten so its age counts from this check.
@@ -349,29 +356,29 @@ async fn refresh(client: &reqwest::Client, helper: Helper) -> Result<bool> {
 		let body = response.bytes().await.map_err(crate::net::http_err)?;
 		tokio::task::spawn_blocking(move || write_verified(helper, &body, &wanted))
 			.await
-			.map_err(|_| CoreError::Http("Download failed".into()))??;
+			.map_err(|_| CoreError::Http(patois::t("Download failed")))??;
 		Ok(true)
 	})
 	.await
-	.map_err(|_| CoreError::Http("Download failed".into()))?
+	.map_err(|_| CoreError::Http(patois::t("Download failed")))?
 }
 
 /// Refuses a file that does not match its hash. The old copy stays until the new one is whole.
 fn write_verified(helper: Helper, body: &[u8], wanted: &str) -> Result<()> {
-	let failed = |_| CoreError::Http("Download failed".into());
+	let failed = |_| CoreError::Http(patois::t("Download failed"));
 	let found: String = Sha256::digest(body)
 		.iter()
 		.map(|b| format!("{b:02x}"))
 		.collect();
 	if found != wanted {
-		return Err(CoreError::Http("Bad download".into()));
+		return Err(CoreError::Http(patois::t("Bad download")));
 	}
 	let program = if helper.zipped {
 		let mut archive = zip::ZipArchive::new(std::io::Cursor::new(body))
-			.map_err(|_| CoreError::Http("Bad download".into()))?;
+			.map_err(|_| CoreError::Http(patois::t("Bad download")))?;
 		let mut member = archive
 			.by_name(helper.file)
-			.map_err(|_| CoreError::Http("Bad download".into()))?;
+			.map_err(|_| CoreError::Http(patois::t("Bad download")))?;
 		let mut program = Vec::new();
 		member.read_to_end(&mut program).map_err(failed)?;
 		program
@@ -490,15 +497,15 @@ mod tests {
 		assert_eq!(found.stream, "http://x/234");
 		assert_eq!(found.name, "BBC Persian");
 		let video = json!({"live_status": "not_live", "formats": [format("234", "m3u8", "aac", "none", 1.0)]});
-		assert_eq!(parse(&video).err().unwrap().to_string(), NOT_LIVE);
+		assert_eq!(parse(&video).err().unwrap().to_string(), not_live());
 		// A channel's page comes back as a list, with no status of its own.
-		assert_eq!(parse(&json!({"entries": []})).err().unwrap().to_string(), NOT_LIVE);
+		assert_eq!(parse(&json!({"entries": []})).err().unwrap().to_string(), not_live());
 	}
 
 	#[test]
 	fn errors_read_short() {
-		assert_eq!(reason("ERROR: [twitch:stream] buster: The channel is not currently live\n"), NOT_LIVE);
-		assert_eq!(reason("ERROR: [youtube] x: This live event will begin in 3 hours.\n"), NOT_LIVE);
+		assert_eq!(reason("ERROR: [twitch:stream] buster: The channel is not currently live\n"), not_live());
+		assert_eq!(reason("ERROR: [youtube] x: This live event will begin in 3 hours.\n"), not_live());
 		assert_eq!(reason("WARNING: a\nERROR: [youtube] x: Video unavailable"), "x: Video unavailable");
 		assert_eq!(
 			reason("ERROR: [youtube:tab] @x/live: Unable to download API page: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"),

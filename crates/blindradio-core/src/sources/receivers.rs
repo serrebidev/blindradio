@@ -38,18 +38,19 @@ const ASKED_AT_ONCE: usize = 96;
 const SEARCH_ASKS: usize = 12;
 /// A receiver farther than this from every place with a known country gets none.
 const NEAR_KM: f64 = 150.0;
-const ELSEWHERE: &str = "Other";
+/// In ids, so never translated there.
+const ELSEWHERE: &str = crate::t("Other");
 /// The folder of FM receivers that let their guests tune.
 const TUNABLE: &str = "tune";
 /// How much of an owner's own words is kept.
 const ABOUT_LENGTH: usize = 600;
 
-fn title(want: Want) -> &'static str {
+fn title(want: Want) -> String {
 	match want {
-		Want::Fm => "FM Radio",
-		Want::Am => "AM and Shortwave",
-		Want::Dab => "Digital Radio (DAB)",
-		Want::Talk => "Aircraft, Marine and Two-Way (VHF and UHF)",
+		Want::Fm => patois::t("FM Radio"),
+		Want::Am => patois::t("AM and Shortwave"),
+		Want::Dab => patois::t("Digital Radio (DAB)"),
+		Want::Talk => patois::t("Aircraft, Marine and Two-Way (VHF and UHF)"),
 	}
 }
 
@@ -101,7 +102,7 @@ pub(super) struct Receivers {
 	said: parking_lot::Mutex<HashMap<String, Said>>,
 }
 
-fn folder(id: String, name: &str) -> Node {
+fn folder(id: String, name: impl Into<String>) -> Node {
 	Node::Folder { id, name: name.into() }
 }
 
@@ -175,7 +176,7 @@ fn row(kind: Kind, name: String, address: &str, place: Option<String>, country: 
 			source: Source::Network(kind.label().into()),
 			info: None,
 			details: Details {
-				genre: Some("Radio receiver".into()),
+				genre: Some(patois::t("Radio receiver")),
 				country,
 				location: place,
 				homepage: (kind != Kind::SpyServer).then(|| url.to_string()),
@@ -478,7 +479,7 @@ impl Receivers {
 		let replies = [&a, &b, &c, &d, &e, &f];
 		let all = replies.iter().all(|r| r.is_ok());
 		if replies.iter().all(|r| r.is_err()) {
-			return Err(a.err().unwrap_or_else(|| CoreError::Http("Unreachable".into())));
+			return Err(a.err().unwrap_or_else(|| CoreError::Http(patois::t("Unreachable"))));
 		}
 		let rows = tokio::task::spawn_blocking(move || {
 			let json = |body: Result<bytes::Bytes>| -> Value {
@@ -494,9 +495,9 @@ impl Receivers {
 			joined(rows, more, points)
 		})
 		.await
-		.map_err(|_| CoreError::Http("Bad reply".into()))?;
+		.map_err(|_| CoreError::Http(patois::t("Bad reply")))?;
 		if rows.is_empty() {
-			return Err(CoreError::Http("Bad reply".into()));
+			return Err(CoreError::Http(patois::t("Bad reply")));
 		}
 		let read = Instant::now();
 		Ok(Kept { read, due: read + if all { CACHE_AGE } else { RETRY_AGE }, all, rows: Arc::new(rows) })
@@ -567,7 +568,7 @@ impl Receivers {
 		let mut path = id.splitn(3, '/').skip(1);
 		let Some(slug) = path.next() else {
 			let mut shelves: Vec<Node> = Want::ALL.map(|w| folder(format!("{ROOT}/{}", w.id()), title(w))).into();
-			shelves.insert(1, folder(format!("{ROOT}/{TUNABLE}"), "FM Radio You Can Tune"));
+			shelves.insert(1, folder(format!("{ROOT}/{TUNABLE}"), patois::t("FM Radio You Can Tune")));
 			return Ok(shelves);
 		};
 		let Some(shelf) = Shelf::of(slug) else {
@@ -592,7 +593,7 @@ impl Receivers {
 		};
 		let countries: BTreeSet<&str> = rows.iter().map(Row::country).filter(|c| *c != ELSEWHERE).collect();
 		let other = rows.iter().any(|r| r.country() == ELSEWHERE).then_some(ELSEWHERE);
-		Ok(countries.into_iter().chain(other).map(|c| folder(format!("{id}/{c}"), c)).collect())
+		Ok(countries.into_iter().chain(other).map(|c| folder(format!("{id}/{c}"), if c == ELSEWHERE { patois::t(c) } else { c.to_owned() })).collect())
 	}
 
 	pub(super) async fn search(self: &Arc<Self>, client: &Client, name: &str) -> Result<Vec<Station>> {

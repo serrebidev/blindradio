@@ -121,27 +121,27 @@ impl SortField {
 	];
 
 	/// Short label for a sort control.
-	pub fn label(self) -> &'static str {
+	pub fn label(self) -> String {
 		match self {
-			SortField::Default => "Default",
-			SortField::Name => "Name",
-			SortField::Votes => "Votes",
-			SortField::ClickCount => "Clicks",
-			SortField::ClickTrend => "Click trend",
-			SortField::Bitrate => "Bitrate",
-			SortField::Codec => "Codec",
-			SortField::Country => "Country",
-			SortField::State => "State",
-			SortField::Language => "Language",
-			SortField::Tags => "Tags",
-			SortField::Url => "URL",
-			SortField::Homepage => "Homepage",
-			SortField::Favicon => "Favicon",
-			SortField::LastCheckOk => "Last check OK",
-			SortField::LastCheckTime => "Last check time",
-			SortField::ClickTimestamp => "Last clicked",
-			SortField::ChangeTimestamp => "Last changed",
-			SortField::Random => "Random",
+			SortField::Default => patois::t("Default"),
+			SortField::Name => patois::t("Name"),
+			SortField::Votes => patois::t("Votes"),
+			SortField::ClickCount => patois::t("Clicks"),
+			SortField::ClickTrend => patois::t("Click trend"),
+			SortField::Bitrate => patois::t("Bitrate"),
+			SortField::Codec => patois::t("Codec"),
+			SortField::Country => patois::t("Country"),
+			SortField::State => patois::t("State"),
+			SortField::Language => patois::t("Language"),
+			SortField::Tags => patois::t("Tags"),
+			SortField::Url => patois::t("URL"),
+			SortField::Homepage => patois::t("Homepage"),
+			SortField::Favicon => patois::t("Favicon"),
+			SortField::LastCheckOk => patois::t("Last check OK"),
+			SortField::LastCheckTime => patois::t("Last check time"),
+			SortField::ClickTimestamp => patois::t("Last clicked"),
+			SortField::ChangeTimestamp => patois::t("Last changed"),
+			SortField::Random => patois::t("Random"),
 		}
 	}
 
@@ -574,10 +574,10 @@ impl Sources {
 	}
 
 	pub fn roots() -> Vec<Node> {
-		[("dir", "Directories"), ("net", "Networks"), (receivers::ROOT, "Radio Receivers")]
+		[("dir", patois::t("Directories")), ("net", patois::t("Networks")), (receivers::ROOT, patois::t("Radio Receivers"))]
 			.map(|(id, name)| Node::Folder {
 				id: id.into(),
-				name: name.into(),
+				name,
 			})
 			.into()
 	}
@@ -632,7 +632,7 @@ impl Sources {
 			("radionet", "Radio.net"),
 			("live365", "Live365"),
 			(locus::ROOT, "Locus Sonus"),
-			(receivers::ROOT, "Radio Receivers"),
+			(receivers::ROOT, crate::t("Radio Receivers")),
 			("orb", "Online Radio Box"),
 			("brdir", "BlindRadio Directory"),
 			("recommended", "Recommended Radio Streams"),
@@ -640,7 +640,7 @@ impl Sources {
 		]
 		.map(|(id, name)| Node::Folder {
 			id: id.into(),
-			name: name.into(),
+			name: patois::t(name),
 		})
 		.into();
 		dirs.sort_by_key(|n| n.name().to_lowercase());

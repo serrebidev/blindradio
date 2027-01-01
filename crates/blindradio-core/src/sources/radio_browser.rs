@@ -239,7 +239,7 @@ impl RadioBrowser {
 		let retry = || async {
 			tokio::time::timeout(FALLBACK_LIMIT, get_json(client, &backup_address))
 				.await
-				.unwrap_or_else(|_| Err(CoreError::Http("Timed out".into())))
+				.unwrap_or_else(|_| Err(CoreError::Http(patois::t("Timed out"))))
 		};
 		// Give the pool time within Search's deadline while a slow mirror can still answer.
 		let first = get_json(client, &primary);
@@ -306,11 +306,11 @@ impl RadioBrowser {
 		let parts: Vec<&str> = head.split('/').collect();
 		match parts.as_slice() {
 			["rb"] => Ok(vec![
-				folder("rb/genres", "By Genre"),
-				folder("rb/countries", "By Country"),
-				folder("rb/languages", "By Language"),
-				folder("rb/states", "By State"),
-				folder("rb/top", "Top Stations"),
+				folder("rb/genres", patois::t("By Genre")),
+				folder("rb/countries", patois::t("By Country")),
+				folder("rb/languages", patois::t("By Language")),
+				folder("rb/states", patois::t("By State")),
+				folder("rb/top", patois::t("Top Stations")),
 			]),
 			["rb", "genres"] => {
 				let tags = self.list(client, "tags", LIST_TOP).await?;
@@ -474,7 +474,7 @@ impl RadioBrowser {
 		)
 		.await?;
 		let mut seen = HashSet::new();
-		let mut nodes = vec![folder(format!("rb/country/{iso}/all"), "All stations")];
+		let mut nodes = vec![folder(format!("rb/country/{iso}/all"), patois::t("All stations"))];
 		for s in states {
 			let name = s.name.trim();
 			if !name.is_empty() && seen.insert(name.to_owned()) {

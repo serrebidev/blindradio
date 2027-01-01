@@ -18,11 +18,11 @@ pub enum Repeat {
 }
 
 impl Repeat {
-	pub fn label(self) -> &'static str {
+	pub fn label(self) -> String {
 		match self {
-			Repeat::Once => "Once",
-			Repeat::Daily => "Daily",
-			Repeat::Weekly => "Weekly",
+			Repeat::Once => patois::t("Once"),
+			Repeat::Daily => patois::t("Daily"),
+			Repeat::Weekly => patois::t("Weekly"),
 		}
 	}
 }

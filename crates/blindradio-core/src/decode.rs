@@ -95,7 +95,7 @@ fn codecs() -> CodecRegistry {
 }
 
 fn no_data() -> CoreError {
-	CoreError::Decode("No data".into())
+	CoreError::Decode(patois::t("No data"))
 }
 
 fn decode_err(e: Error) -> CoreError {
@@ -146,9 +146,9 @@ impl StreamFormat {
 	pub fn channels_label(&self) -> Option<String> {
 		match self.channels {
 			0 => None,
-			1 => Some("mono".into()),
-			2 => Some("stereo".into()),
-			n => Some(format!("{n} channels")),
+			1 => Some(patois::t("mono")),
+			2 => Some(patois::t("stereo")),
+			n => Some(patois::t("{n} channels").replace("{n}", &n.to_string())),
 		}
 	}
 }
@@ -254,7 +254,7 @@ impl Decoder {
 				FormatOptions::default(),
 				MetadataOptions::default(),
 			)
-			.map_err(|_| CoreError::Decode("Unsupported format".into()))?;
+			.map_err(|_| CoreError::Decode(patois::t("Unsupported format")))?;
 		let codecs = codecs();
 		let (decoder, track_id, codec) = open_track(format.as_ref(), &codecs)?;
 		let mut dec = Decoder {
@@ -432,12 +432,12 @@ fn open_track(
 ) -> Result<(Box<dyn AudioDecoder>, u32, &'static str)> {
 	let track = format
 		.default_track(TrackType::Audio)
-		.ok_or_else(|| CoreError::Decode("no audio track".into()))?;
+		.ok_or_else(|| CoreError::Decode(patois::t("No audio track")))?;
 	let params = track
 		.codec_params
 		.as_ref()
 		.and_then(|p| p.audio())
-		.ok_or_else(|| CoreError::Decode("no audio codec parameters".into()))?;
+		.ok_or_else(|| CoreError::Decode(patois::t("No audio track")))?;
 	let codec = codec_label(params.codec);
 	let decoder = codecs
 		.make_audio_decoder(params, &AudioDecoderOptions::default())

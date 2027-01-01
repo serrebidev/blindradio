@@ -57,9 +57,9 @@ impl Shoutcast {
 			.await
 			.map_err(http_err)?;
 		let rows: Vec<Row> = serde_json::from_str(&text)
-			.map_err(|_| CoreError::Http("Invalid directory response".into()))?;
+			.map_err(|_| CoreError::Http(patois::t("Invalid directory response")))?;
 		let playlist = reqwest::Url::parse(&self.url("/sbin/tunein-station.pls"))
-			.map_err(|_| CoreError::Http("Invalid directory URL".into()))?;
+			.map_err(|_| CoreError::Http(patois::t("Invalid directory URL")))?;
 		Ok(rows
 			.into_iter()
 			.filter_map(|row| {
@@ -108,7 +108,7 @@ impl Shoutcast {
 
 	async fn genres(&self, client: &reqwest::Client) -> Result<Vec<Node>> {
 		let base = reqwest::Url::parse(&self.url("/"))
-			.map_err(|_| CoreError::Http("Invalid directory URL".into()))?;
+			.map_err(|_| CoreError::Http(patois::t("Invalid directory URL")))?;
 		let text = client
 			.get(base.clone())
 			.timeout(TIMEOUT)
@@ -168,11 +168,11 @@ impl Shoutcast {
 				return Ok(vec![
 					Node::Folder {
 						id: "shoutcast/top".into(),
-						name: "Top Stations".into(),
+						name: patois::t("Top Stations"),
 					},
 					Node::Folder {
 						id: "shoutcast/genres".into(),
-						name: "By Genre".into(),
+						name: patois::t("By Genre"),
 					},
 				]);
 			}
@@ -184,7 +184,7 @@ impl Shoutcast {
 				};
 				let genre = percent_decode_str(genre)
 					.decode_utf8()
-					.map_err(|_| CoreError::Http("Invalid genre".into()))?;
+					.map_err(|_| CoreError::Http(patois::t("Invalid genre")))?;
 				self.stations(client, "/Home/BrowseByGenre", &[("genrename", &genre)])
 					.await?
 			}

@@ -81,7 +81,7 @@ pub async fn listenbrainz_user(server: Option<&str>, token: &str) -> Result<Stri
 	match body["user_name"].as_str() {
 		Some(name) if body["valid"] == true => Ok(name.to_string()),
 		_ => Err(CoreError::Http(
-			body["message"].as_str().unwrap_or("Token invalid.").to_string(),
+			body["message"].as_str().map_or_else(|| patois::t("Token invalid."), str::to_owned),
 		)),
 	}
 }
@@ -122,8 +122,8 @@ async fn librefm_call(mut params: Vec<(&str, String)>) -> Result<serde_json::Val
 		.await
 		.map_err(net::http_err)?;
 	if body.get("error").is_some() {
-		let message = body["message"].as_str().unwrap_or("Refused");
-		return Err(CoreError::Http(message.to_string()));
+		let message = body["message"].as_str().map_or_else(|| patois::t("Refused"), str::to_owned);
+		return Err(CoreError::Http(message));
 	}
 	Ok(body)
 }
@@ -141,7 +141,7 @@ pub async fn librefm_login(user: &str, password: &str) -> Result<(String, String
 	let session = &body["session"];
 	match (session["name"].as_str(), session["key"].as_str()) {
 		(Some(name), Some(key)) if !key.is_empty() => Ok((name.to_string(), key.to_string())),
-		_ => Err(CoreError::Http("No session".into())),
+		_ => Err(CoreError::Http(patois::t("No session"))),
 	}
 }
 

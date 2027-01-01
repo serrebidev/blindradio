@@ -261,7 +261,7 @@ impl Iprd {
 		let mut body = Vec::new();
 		while let Some(chunk) = response.chunk().await.map_err(crate::net::http_err)? {
 			if chunk.len() > MAX_BODY - body.len() {
-				return Err(CoreError::Http("Directory too large".into()));
+				return Err(CoreError::Http(patois::t("Directory too large")));
 			}
 			body.extend_from_slice(&chunk);
 		}
@@ -272,7 +272,7 @@ impl Iprd {
 		.await
 		.ok()
 		.flatten()
-		.ok_or_else(|| CoreError::Decode("Invalid directory".into()))?;
+		.ok_or_else(|| CoreError::Decode(patois::t("Invalid directory")))?;
 		let entries = Arc::new(entries);
 		*cache = Some((Instant::now(), entries.clone()));
 		Ok(entries)
@@ -286,8 +286,8 @@ impl Iprd {
 	) -> Result<Vec<Node>> {
 		if id == "iprd" {
 			return Ok(vec![
-				folder("iprd/countries", "By Country"),
-				folder("iprd/genres", "By Genre"),
+				folder("iprd/countries", patois::t("By Country")),
+				folder("iprd/genres", patois::t("By Genre")),
 			]);
 		}
 		let (head, offset) = match id.rsplit_once('@') {

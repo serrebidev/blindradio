@@ -30,7 +30,7 @@ fn fill(
 	items: &RefCell<Vec<HistoryItem>>,
 	played: &Cell<bool>,
 ) {
-	heading.set_label(history::heading(kind));
+	heading.set_label(&history::heading(kind));
 	list.delete_all_items();
 	if columns(kind) == 2 && !played.replace(true) {
 		list.insert_column(1, &s::column_played(), ListColumnFormat::Left, 120);

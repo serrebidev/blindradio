@@ -432,7 +432,7 @@ async fn live_search_jazz() {
 			..Default::default()
 		})
 		.await;
-	let dirs: HashSet<_> = found.iter().map(|s| s.source.label().to_owned()).collect();
+	let dirs: HashSet<_> = found.iter().map(|s| s.source.label().into_owned()).collect();
 	assert!(found.len() >= 20, "{} results", found.len());
 	assert!(dirs.len() >= 3, "{dirs:?}");
 }

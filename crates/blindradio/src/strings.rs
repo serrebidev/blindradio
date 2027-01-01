@@ -823,9 +823,9 @@ pub fn add_all_sub() -> String {
 pub fn custom_fixed() -> String {
 	patois::t("Custom Stations cannot be changed")
 }
-/// Joins `Added <n>` and the collection: ` to `.
-pub fn to() -> String {
-	patois::t(" to ")
+/// `Added 12 to Jazz`.
+pub fn added_count_to(count: usize, list: &str) -> String {
+	patois::t("Added {count} to {list}").replace("{count}", &count.to_string()).replace("{list}", list)
 }
 pub fn m3u_extension() -> String {
 	patois::t(".m3u")
@@ -1459,14 +1459,11 @@ pub fn copied_station() -> String {
 pub fn cut_said() -> String {
 	patois::t("Cut ")
 }
-pub fn pasted() -> String {
-	patois::t("Pasted ")
+pub fn pasted_into(name: &str, list: &str) -> String {
+	patois::t("Pasted {name} into {list}").replace("{list}", list).replace("{name}", name)
 }
-pub fn into() -> String {
-	patois::t(" into ")
-}
-pub fn as_list() -> String {
-	patois::t(" as a list")
+pub fn pasted_as_list(name: &str) -> String {
+	patois::t("Pasted {name} as a list").replace("{name}", name)
 }
 pub fn copy_folder_item() -> String {
 	patois::t("&Copy Folder")
@@ -1489,8 +1486,8 @@ pub fn stations_hidden() -> String {
 pub fn stations_shown() -> String {
 	patois::t("Stations shown")
 }
-pub fn is_already_in() -> String {
-	patois::t(" is already in ")
+pub fn already_in(name: &str, list: &str) -> String {
+	patois::t("{name} is already in {list}").replace("{list}", list).replace("{name}", name)
 }
 pub fn nothing_to_paste() -> String {
 	patois::t("Nothing to paste")

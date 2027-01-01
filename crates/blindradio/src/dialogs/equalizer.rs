@@ -153,11 +153,11 @@ pub fn selection_index(settings: &EqSettings) -> usize {
 }
 
 /// Every row of a preset choice: the built-ins, then the saved presets.
-pub fn preset_labels(settings: &EqSettings) -> Vec<&str> {
+pub fn preset_labels(settings: &EqSettings) -> Vec<String> {
 	PRESETS
 		.iter()
 		.map(|p| p.label())
-		.chain(settings.saved.iter().map(|p| p.name.as_str()))
+		.chain(settings.saved.iter().map(|p| p.name.clone()))
 		.collect()
 }
 
@@ -166,7 +166,7 @@ pub fn preset_labels(settings: &EqSettings) -> Vec<&str> {
 fn fill_presets(preset: &Choice, settings: &EqSettings) {
 	preset.clear();
 	for label in preset_labels(settings) {
-		preset.append(label);
+		preset.append(&label);
 	}
 	preset.set_selection(selection_index(settings) as u32);
 }

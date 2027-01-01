@@ -187,9 +187,9 @@ impl IHeart {
 		let genre = match parts.as_slice() {
 			["iheart"] => {
 				return Ok(vec![
-					folder("iheart/all", "All Stations"),
-					folder("iheart/genres", "Genres"),
-					folder("iheart/markets", "By City"),
+					folder("iheart/all", patois::t("All Stations")),
+					folder("iheart/genres", patois::t("Genres")),
+					folder("iheart/markets", patois::t("By City")),
 				]);
 			}
 			["iheart", "markets"] => {

@@ -855,7 +855,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	// Full path: `Choice` here is the context menu's enum.
 	let sort_choice = wxdragon::widgets::choice::Choice::builder(&dialog).build();
 	for f in SortField::ALL {
-		sort_choice.append(f.label());
+		sort_choice.append(&f.label());
 	}
 	let sort0 = app.borrow().browse.sort;
 	let at = SortField::ALL

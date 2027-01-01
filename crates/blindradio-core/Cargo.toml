@@ -4,7 +4,12 @@ edition.workspace = true
 license.workspace = true
 version.workspace = true
 
+# Its texts go into the catalog of the app that uses it: po/blindradio.pot here, native/po there.
+[package.metadata.patois]
+translatable = true
+
 [dependencies]
+patois = "0.3"
 jiff = "*"
 m3u8-parser = "*"
 thiserror = "*"

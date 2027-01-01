@@ -669,7 +669,7 @@ fn find_device(name: Option<&str>) -> Result<(cpal::Device, Option<String>)> {
 	}
 	let d = host
 		.default_output_device()
-		.ok_or_else(|| CoreError::Output("no default output device".into()))?;
+		.ok_or_else(|| CoreError::Output(patois::t("No audio device")))?;
 	Ok((d, None))
 }
 

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use serde::{Deserialize, Serialize};
 
 /// Where a station came from. Ids follow the source: `rb:<uuid>`, `tunein:<guide_id>`,
@@ -30,8 +32,8 @@ pub enum Source {
 }
 
 impl Source {
-	pub fn label(&self) -> &str {
-		match self {
+	pub fn label(&self) -> Cow<'_, str> {
+		let name = match self {
 			Source::RadioBrowser => "Radio Browser",
 			Source::TuneIn => "TuneIn",
 			Source::IHeart => "iHeartRadio",
@@ -47,8 +49,9 @@ impl Source {
 			Source::Recommended => "Recommended Radio Streams",
 			Source::Moondust => "Moondust",
 			Source::Network(name) => name,
-			Source::Custom => "Custom",
-		}
+			Source::Custom => return patois::t("Custom").into(),
+		};
+		name.into()
 	}
 }
 

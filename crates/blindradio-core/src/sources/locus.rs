@@ -102,7 +102,7 @@ impl Locus {
 		);
 		let body = get_bytes_within(client, &address, FETCH_DEADLINE).await?;
 		let raw: Vec<Microphone> =
-			serde_json::from_slice(&body).map_err(|_| CoreError::Http("Bad reply".into()))?;
+			serde_json::from_slice(&body).map_err(|_| CoreError::Http(patois::t("Bad reply")))?;
 		let mut ids = HashSet::new();
 		let mut urls = HashSet::new();
 		let rows = Arc::new(

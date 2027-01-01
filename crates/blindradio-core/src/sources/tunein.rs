@@ -128,7 +128,7 @@ impl TuneIn {
 			source: Source::TuneIn,
 			info: (!info.is_empty()).then(|| info.to_owned()),
 			details: Details {
-				unavailable: unavailable.then(|| known(info).unwrap_or_else(|| "Not Supported".into())),
+				unavailable: unavailable.then(|| known(info).unwrap_or_else(|| patois::t("Not Supported"))),
 				..Details::default()
 			},
 		})
@@ -141,15 +141,15 @@ impl TuneIn {
 			Some(guide) => format!("id={}", utf8_percent_encode(guide, NON_ALPHANUMERIC)),
 			None if id == "tunein" => {
 				return Ok([
-					("tunein/c=local", "Local Radio"),
-					("tunein/c=music", "Music"),
-					("tunein/c=talk", "Talk"),
-					("tunein/c=sports", "Sports"),
-					("tunein/r0", "By Location"),
+					("tunein/c=local", patois::t("Local Radio")),
+					("tunein/c=music", patois::t("Music")),
+					("tunein/c=talk", patois::t("Talk")),
+					("tunein/c=sports", patois::t("Sports")),
+					("tunein/r0", patois::t("By Location")),
 				]
 				.map(|(id, name)| Node::Folder {
 					id: id.into(),
-					name: name.into(),
+					name,
 				})
 				.into());
 			}

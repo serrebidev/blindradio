@@ -12,15 +12,15 @@ impl SleepTimer {
 	pub fn set(&mut self, minutes: u32, now: Instant) -> String {
 		self.deadline = Some(now + Duration::from_secs(u64::from(minutes) * 60));
 		if minutes.is_multiple_of(60) {
-			format!("Sleep {} h", minutes / 60)
+			patois::t("Sleep {n} h").replace("{n}", &(minutes / 60).to_string())
 		} else {
-			format!("Sleep {minutes} min")
+			patois::t("Sleep {n} min").replace("{n}", &minutes.to_string())
 		}
 	}
 
 	pub fn cancel(&mut self) -> String {
 		self.deadline = None;
-		"Sleep off".into()
+		patois::t("Sleep off")
 	}
 
 	pub fn remaining(&self, now: Instant) -> Option<Duration> {

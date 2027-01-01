@@ -109,7 +109,9 @@ const RING_SPARE_SECONDS: f32 = 5.0;
 /// A stream open this long without falling as far behind as remembered lowers the memory.
 const DIP_FADES_AFTER: Duration = Duration::from_secs(600);
 /// End reason of an HLS playlist that finished (`#EXT-X-ENDLIST`).
-const ENDED: &str = "Ended";
+fn ended() -> String {
+	patois::t("Ended")
+}
 
 #[derive(Clone)]
 pub struct EngineCtx {
@@ -288,7 +290,7 @@ impl Hls {
 			task: Some(Box::pin(task)),
 			audio,
 			titles,
-			end: "No data".into(),
+			end: patois::t("No data"),
 		}
 	}
 
@@ -300,7 +302,7 @@ impl Hls {
 			task: Some(Box::pin(crate::receiver::run(client, page, station_url, tx, title_tx))),
 			audio,
 			titles,
-			end: "No data".into(),
+			end: patois::t("No data"),
 		}
 	}
 
@@ -318,7 +320,7 @@ impl Hls {
 				// Dropping the task drops its sender; what it queued is still taken first.
 				self.task = None;
 				self.end = match result {
-					Ok(()) => ENDED.into(),
+					Ok(()) => ended(),
 					Err(e) => e.to_string(),
 				};
 			}
@@ -335,7 +337,7 @@ async fn run(
 ) {
 	// A first YouTube or Twitch play downloads for a minute or more: said, not just hiss.
 	if crate::live::needs_install(&url) {
-		shared.emit(StreamEvent::Title(Some(crate::live::INSTALLING.into())));
+		shared.emit(StreamEvent::Title(Some(crate::live::installing())));
 		let installed = crate::live::install(&ctx.client, &url).await;
 		shared.emit(StreamEvent::Title(None));
 		if let Err(e) = installed {
@@ -354,7 +356,7 @@ async fn run(
 		let (reason, produced) = play(conn, &ctx, &station_id, &ring, &shared, &mut title).await;
 		// An ended HLS playlist (VOD) is over; reconnecting would replay it from the start.
 		// A receiver whose owner limits listening time has said no.
-		if !shared.played.load(Ordering::Relaxed) || reason == ENDED || reason == crate::receiver::OVER {
+		if !shared.played.load(Ordering::Relaxed) || reason == ended() || reason == crate::receiver::over() {
 			return shared.emit(StreamEvent::Failed(reason));
 		}
 		if produced {
@@ -367,7 +369,7 @@ async fn run(
 				ring.new_connection();
 				conn = c;
 			}
-			None => return shared.emit(StreamEvent::Failed("Lost".into())),
+			None => return shared.emit(StreamEvent::Failed(patois::t("Lost"))),
 		}
 	}
 }
@@ -394,7 +396,7 @@ async fn connect(ctx: &EngineCtx, url: &str) -> std::result::Result<Conn, String
 	};
 	let (conn, final_url) = timeout(budget, open_audio(ctx, url))
 		.await
-		.unwrap_or_else(|_| Err("No data".to_owned()))?;
+		.unwrap_or_else(|_| Err(patois::t("No data")))?;
 	if !temporary {
 		ctx.cache.lock().put(url, &final_url);
 	}
@@ -444,7 +446,7 @@ async fn open_audio(ctx: &EngineCtx, url: &str) -> std::result::Result<(Conn, St
 	let first = if head.is_empty() {
 		match response.chunk().await {
 			Ok(Some(c)) => c,
-			_ => return Err("No data".to_owned()),
+			_ => return Err(patois::t("No data")),
 		}
 	} else {
 		head
@@ -490,11 +492,11 @@ async fn open_ts(
 	let mut audio = demux.feed(&head);
 	while audio.is_empty() {
 		if demux.no_audio() {
-			return Err("Unsupported format".to_owned());
+			return Err(patois::t("Unsupported format"));
 		}
 		match response.chunk().await {
 			Ok(Some(c)) => audio = demux.feed(&c),
-			_ => return Err("No data".to_owned()),
+			_ => return Err(patois::t("No data")),
 		}
 	}
 	Ok(Conn {
@@ -599,7 +601,7 @@ async fn play(
 			let _ = done_tx.send(result);
 		});
 	if spawned.is_err() {
-		return ("No data".into(), false);
+		return (patois::t("No data"), false);
 	}
 
 	let net_reason = pump(
@@ -613,7 +615,7 @@ async fn play(
 		// The network ended first: a decoder error after that is only the truncated input.
 		(Some(reason), _) => reason,
 		(None, Ok(Err(e))) => e.to_string(),
-		(None, _) => "No data".into(),
+		(None, _) => patois::t("No data"),
 	};
 	(reason, produced.load(Ordering::Relaxed))
 }
@@ -782,7 +784,7 @@ async fn pump(
 			}
 		}
 		if !produced.load(Ordering::Relaxed) && Instant::now() > decode_by {
-			return Some("Not a stream".into());
+			return Some(patois::t("Not a stream"));
 		}
 		chunk = match &mut conn.source {
 			Source::Http { response, .. } => match read_chunk(response, produced).await {
@@ -826,10 +828,10 @@ async fn read_chunk(
 	tokio::select! {
 		read = response.chunk() => match read {
 			Ok(Some(c)) => Ok(c),
-			Ok(None) => Err("No data".into()),
-			Err(_) => Err("Unreachable".into()),
+			Ok(None) => Err(patois::t("No data")),
+			Err(_) => Err(patois::t("Unreachable")),
 		},
-		() = stalled => Err("No data".into()),
+		() = stalled => Err(patois::t("No data")),
 	}
 }
 
@@ -1061,13 +1063,13 @@ mod tests {
 
 	#[test]
 	fn title_runs_to_next_field_or_last_quote() {
-		let t = |s: &str| parse_title(s.as_bytes()).unwrap();
+		let title = |s: &str| parse_title(s.as_bytes()).unwrap();
 		assert_eq!(
-			t("StreamTitle='Rock';n'Roll';StreamUrl='http://x';\0\0"),
+			title("StreamTitle='Rock';n'Roll';StreamUrl='http://x';\0\0"),
 			Some("Rock';n'Roll".into())
 		);
-		assert_eq!(t("StreamTitle='It';s';"), Some("It';s".into()));
-		assert_eq!(t("StreamTitle='  ';"), None);
+		assert_eq!(title("StreamTitle='It';s';"), Some("It';s".into()));
+		assert_eq!(title("StreamTitle='  ';"), None);
 		assert_eq!(parse_title(b"StreamUrl='x';"), None);
 	}
 

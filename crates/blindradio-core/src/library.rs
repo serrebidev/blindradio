@@ -9,14 +9,13 @@ use crate::{Result, store};
 
 /// Id of the Custom Stations collection.
 pub const CUSTOM: &str = "custom";
-const CUSTOM_NAME: &str = "Custom Stations";
 const RECENT_CAP: usize = 50;
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum LibraryError {
-	#[error("Custom Stations is fixed")]
+	#[error("{}", patois::t("Custom Stations is fixed"))]
 	CustomFixed,
-	#[error("No such collection")]
+	#[error("{}", patois::t("No such collection"))]
 	NoCollection,
 }
 
@@ -674,15 +673,15 @@ pub enum FolderTarget {
 /// Why a folder paste did nothing.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum FolderPasteError {
-	#[error("Nowhere to paste here")]
+	#[error("{}", patois::t("Nowhere to paste here"))]
 	Gone,
-	#[error("A folder cannot go inside itself")]
+	#[error("{}", patois::t("A folder cannot go inside itself"))]
 	IntoItself,
-	#[error("It is already here")]
+	#[error("{}", patois::t("It is already here"))]
 	AlreadyThere,
-	#[error("The cut folder changed. Cut it again")]
+	#[error("{}", patois::t("The cut folder changed. Cut it again"))]
 	Changed,
-	#[error("Custom Stations is fixed")]
+	#[error("{}", patois::t("Custom Stations is fixed"))]
 	CustomFixed,
 }
 
@@ -789,12 +788,15 @@ impl Library {
 		usize::from(self.collections.first().is_some_and(|c| c.id == CUSTOM))
 	}
 
-	/// Custom Stations present and first: made again when something goes into it.
-	pub(crate) fn ensure_custom(&mut self) {
+	/// Custom Stations present, first and named in the language of now: made again when something
+	/// goes into it.
+	pub fn ensure_custom(&mut self) {
+		let name = patois::t("Custom Stations");
 		match self.collections.iter().position(|c| c.id == CUSTOM) {
-			Some(0) => {}
+			Some(0) => self.collections[0].name = name,
 			Some(i) => {
-				let c = self.collections.remove(i);
+				let mut c = self.collections.remove(i);
+				c.name = name;
 				self.collections.insert(0, c);
 			}
 			None => self.collections.insert(
@@ -803,7 +805,7 @@ impl Library {
 					id: CUSTOM.into(),
 					flat_view: None,
 					playlist_order: Vec::new(),
-					name: CUSTOM_NAME.into(),
+					name,
 					stations: Vec::new(),
 					folders: Vec::new(),
 					origin: None,
@@ -1126,7 +1128,7 @@ impl Library {
 	/// folders. The first entry is where new stations went before the picker.
 	pub fn destinations(&self) -> Vec<(String, StationDest)> {
 		let mut out = vec![(
-			"Custom Stations".to_string(),
+			patois::t("Custom Stations"),
 			StationDest::Collection {
 				id: CUSTOM.into(),
 				path: Vec::new(),
@@ -1152,10 +1154,10 @@ impl Library {
 				));
 			}
 		}
-		out.push(("Favorites".to_string(), StationDest::Favorites(Vec::new())));
+		out.push((patois::t("Favorites"), StationDest::Favorites(Vec::new())));
 		for (path, label) in folder_paths(&self.fav_folders) {
 			out.push((
-				format!("Favorites / {label}"),
+				format!("{} / {label}", patois::t("Favorites")),
 				StationDest::Favorites(path),
 			));
 		}

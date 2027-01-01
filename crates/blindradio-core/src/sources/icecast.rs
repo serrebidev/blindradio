@@ -155,12 +155,12 @@ impl Icecast {
 			.content_length()
 			.is_some_and(|n| n > MAX_BODY as u64)
 		{
-			return Err(CoreError::Http("Directory too large".into()));
+			return Err(CoreError::Http(patois::t("Directory too large")));
 		}
 		let mut body = Vec::new();
 		while let Some(chunk) = response.chunk().await.map_err(crate::net::http_err)? {
 			if chunk.len() > MAX_BODY - body.len() {
-				return Err(CoreError::Http("Directory too large".into()));
+				return Err(CoreError::Http(patois::t("Directory too large")));
 			}
 			body.extend_from_slice(&chunk);
 		}
@@ -180,7 +180,7 @@ impl Icecast {
 		.await
 		.ok()
 		.flatten()
-		.ok_or_else(|| CoreError::Decode("Invalid directory".into()))?;
+		.ok_or_else(|| CoreError::Decode(patois::t("Invalid directory")))?;
 		let entries = Arc::new(entries);
 		*cache = Some((Instant::now(), entries.clone()));
 		Ok(entries)
@@ -217,8 +217,8 @@ impl Icecast {
 	) -> Result<Vec<Node>> {
 		if id == "icecast" {
 			return Ok(vec![
-				folder("icecast/all", "All Stations"),
-				folder("icecast/genres", "By Genre"),
+				folder("icecast/all", patois::t("All Stations")),
+				folder("icecast/genres", patois::t("By Genre")),
 			]);
 		}
 		let (head, offset) = match id.rsplit_once('@') {

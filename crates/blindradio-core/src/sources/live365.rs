@@ -37,7 +37,7 @@ struct Row {
 }
 
 fn bad_reply() -> CoreError {
-	CoreError::Http("Bad reply".into())
+	CoreError::Http(patois::t("Bad reply"))
 }
 
 /// The page's address for a genre name, the way the site builds its own links.

@@ -190,8 +190,8 @@ impl App {
 					self.folder_clip = None;
 				}
 				self.say(&match into {
-					Some(into) => format!("{}{name}{}{into}", s::pasted(), s::into()),
-					None => format!("{}{name}{}", s::pasted(), s::as_list()),
+					Some(into) => s::pasted_into(&name, &into),
+					None => s::pasted_as_list(&name),
 				});
 				self.save_library();
 				let home = match landed {
@@ -265,7 +265,7 @@ impl App {
 				PasteDest::Favorites(path) => clip.from_favorites && clip.from_path == *path,
 			};
 		if held && (!clip.cut || same_home) {
-			return self.say(&format!("{}{}{}", st.name, s::is_already_in(), dest_name));
+			return self.say(&s::already_in(&st.name, &dest_name));
 		}
 		if clip.cut {
 			// Out of the list it was taken from, specifically: the
@@ -306,13 +306,7 @@ impl App {
 		if !landed {
 			return self.say(&s::nowhere_to_paste());
 		}
-		self.say(&format!(
-			"{}{}{}{}",
-			s::pasted(),
-			st.name,
-			s::into(),
-			dest_name
-		));
+		self.say(&s::pasted_into(&st.name, &dest_name));
 		self.save_library();
 		self.refresh_dial();
 	}
@@ -350,12 +344,7 @@ impl App {
 			self.say(&s::added_to_favorites());
 			self.save_library();
 		} else if self.library.is_favorite_station(station) {
-			self.say(&format!(
-				"{}{}{}",
-				station.name,
-				s::is_already_in(),
-				s::favorites_list()
-			));
+			self.say(&s::already_in(&station.name, &s::favorites_list()));
 		}
 	}
 
@@ -373,7 +362,7 @@ impl App {
 		// stations made as custom ones.
 		let custom = |lib: &Library| lib.collections.iter().find(|c| c.id == CUSTOM).cloned();
 		if let Some(c) = custom(&self.library).filter(|c| c.contains_station(station)) {
-			return self.say(&format!("{}{}{}", station.name, s::is_already_in(), c.name));
+			return self.say(&s::already_in(&station.name, &c.name));
 		}
 		self.library.add_custom(&station.name, &station.url);
 		if let Some(c) = custom(&self.library) {
@@ -406,11 +395,7 @@ impl App {
 			.find(|c| c.id == id)
 			.is_some_and(|c| c.contains_station(station))
 		{
-			self.say(&format!(
-				"{}{}{name}",
-				station.name,
-				s::is_already_in()
-			));
+			self.say(&s::already_in(&station.name, &name));
 		}
 	}
 
@@ -520,7 +505,7 @@ impl App {
 			.map(|(label, _)| label)
 			.unwrap_or_default();
 		let tail = if capped { s::stopped_there() } else { String::new() };
-		self.say(&format!("{}{n}{}{name}{tail}", s::added(), s::to()));
+		self.say(&format!("{}{tail}", s::added_count_to(n, &name)));
 		self.save_library();
 		self.refresh_dial();
 	}
@@ -568,7 +553,7 @@ impl App {
 			.map(|c| c.name.clone())
 			.unwrap_or_default();
 		self.save_library();
-		self.say(&format!("{}{n}{}{name}", s::added(), s::to()));
+		self.say(&s::added_count_to(n, &name));
 	}
 
 	/// Copy Stream URL: the focused station's URL, read back from the clipboard.

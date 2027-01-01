@@ -429,7 +429,7 @@ async fn children_dispatch_by_prefix() {
 async fn search_merges_in_directory_order() {
 	let (_s, src) = sources(vec![json("/Search.ashx", TI)]);
 	let found = src.search(&q("salad classic")).await;
-	let labels: Vec<_> = found.iter().map(|s| s.source.label().to_owned()).collect();
+	let labels: Vec<_> = found.iter().map(|s| s.source.label().into_owned()).collect();
 	assert_eq!(labels, ["Radio Browser", "TuneIn", "iHeartRadio", "SomaFM"]);
 	assert_eq!(found[0].name, "Salad Classic RB");
 	assert_eq!(found[3].name, "Groove Salad Classic");
@@ -543,7 +543,7 @@ async fn search_survives_dead_directory() {
 	let started = Instant::now();
 	let found = src.search(&q("salad classic")).await;
 	assert!(started.elapsed() < Duration::from_secs(9));
-	let labels: Vec<_> = found.iter().map(|s| s.source.label().to_owned()).collect();
+	let labels: Vec<_> = found.iter().map(|s| s.source.label().into_owned()).collect();
 	assert_eq!(labels, ["Radio Browser", "iHeartRadio", "SomaFM"]);
 }
 
@@ -557,7 +557,7 @@ async fn answers_come_as_directories_are_ready() {
 	let mut got = Vec::new();
 	src.search_each(&q("salad classic"), |stations| {
 		for (row, station) in stations {
-			got.insert(row, station.source.label().to_owned());
+			got.insert(row, station.source.label().into_owned());
 		}
 		got.len() < 3
 	})

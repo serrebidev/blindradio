@@ -85,3 +85,8 @@ impl Engine {
 		})
 	}
 }
+
+/// Marks a text in a fixed table for the translators. `patois::t` translates it where it is shown.
+pub(crate) const fn t(text: &'static str) -> &'static str {
+	text
+}

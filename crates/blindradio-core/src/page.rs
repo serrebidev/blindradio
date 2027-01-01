@@ -115,7 +115,7 @@ fn page_url(text: &str) -> Result<Url> {
 	Url::parse(&with_scheme)
 		.ok()
 		.filter(|u| is_web(u) && u.host_str().is_some())
-		.ok_or_else(|| CoreError::Http("Not a web address".into()))
+		.ok_or_else(|| CoreError::Http(patois::t("Not a web address")))
 }
 
 /// Loopback and private literals. Public-only fetches also check names when they resolve.
@@ -594,7 +594,7 @@ async fn fetch_text(client: &reqwest::Client, url: &Url, parent: Option<&Url>) -
 	}
 	let mut response = timeout(FETCH_DEADLINE, get.send())
 		.await
-		.map_err(|_| CoreError::Http("Unreachable".into()))?
+		.map_err(|_| CoreError::Http(patois::t("Unreachable")))?
 		.map_err(http_err)?;
 	let status = response.status().as_u16();
 	if status >= 400 {
@@ -787,8 +787,8 @@ async fn guarded<T: Send + 'static>(
 	task.spawn(search);
 	match timeout(deadline, task.join_next()).await {
 		Ok(Some(Ok(result))) => result,
-		Ok(_) => Err(CoreError::Http("Detection failed".into())),
-		Err(_) => Err(CoreError::Http("Timed out".into())),
+		Ok(_) => Err(CoreError::Http(patois::t("Detection failed"))),
+		Err(_) => Err(CoreError::Http(patois::t("Timed out"))),
 	}
 }
 

@@ -163,7 +163,7 @@ async fn run(
 			return Ok(());
 		}
 		if progress.elapsed() > target * STALL_TARGETS {
-			return Err(last_err.unwrap_or_else(|| CoreError::Http("No data".into())));
+			return Err(last_err.unwrap_or_else(|| CoreError::Http(patois::t("No data"))));
 		}
 		// Nothing new means the next segment is due any moment: looking again sooner finds it up
 		// to half a target earlier, which is what makes starting nearer the live edge safe.
@@ -260,7 +260,7 @@ fn decrypt_segment(data: &[u8], key: &[u8; 16], iv: [u8; 16]) -> Option<Vec<u8>>
 }
 
 fn unsupported() -> CoreError {
-	CoreError::Decode("Unsupported format".into())
+	CoreError::Decode(patois::t("Unsupported format"))
 }
 
 /// The audio-only variant with the highest bandwidth, else the lowest-bandwidth variant that may
@@ -409,7 +409,7 @@ impl Fetch {
 		};
 		timeout(limit, fetch)
 			.await
-			.unwrap_or_else(|_| Err(CoreError::Http("No data".into())))
+			.unwrap_or_else(|_| Err(CoreError::Http(patois::t("No data"))))
 	}
 }
 

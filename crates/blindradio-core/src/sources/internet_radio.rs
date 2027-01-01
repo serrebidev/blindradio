@@ -26,12 +26,12 @@ impl InternetRadio {
 	pub async fn children(&self, client: &reqwest::Client, id: &str) -> Result<Vec<Node>> {
 		if id == "internet-radio" {
 			return Ok([
-				("internet-radio/featured", "Featured Stations"),
-				("internet-radio/genres", "By Genre"),
+				("internet-radio/featured", patois::t("Featured Stations")),
+				("internet-radio/genres", patois::t("By Genre")),
 			]
 			.map(|(id, name)| Node::Folder {
 				id: id.into(),
-				name: name.into(),
+				name,
 			})
 			.into());
 		}
@@ -95,7 +95,7 @@ impl InternetRadio {
 }
 
 fn bad_reply() -> CoreError {
-	CoreError::Http("Bad reply".into())
+	CoreError::Http(patois::t("Bad reply"))
 }
 
 fn selector(css: &str) -> Selector {

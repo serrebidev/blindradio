@@ -190,6 +190,7 @@ name = "blindradio"
 version = "0.3.49"
 dependencies = [
  "blindradio-core",
+ "blindradio-po",
  "crossbeam-channel",
  "embed-manifest",
  "flate2",
@@ -234,6 +235,7 @@ dependencies = [
  "oxideav-core",
  "oxideav-mp2",
  "parking_lot 0.13.0",
+ "patois",
  "percent-encoding",
  "quick-xml 0.43.0",
  "reqwest",
@@ -254,6 +256,15 @@ dependencies = [
  "uuid",
  "webpki-root-certs",
  "zip",
+]
+
+[[package]]
+name = "blindradio-po"
+version = "0.3.49"
+dependencies = [
+ "patois",
+ "patois-build",
+ "tempfile",
 ]
 
 [[package]]

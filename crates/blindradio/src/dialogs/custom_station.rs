@@ -259,7 +259,7 @@ pub fn show_edit(app: &Rc<RefCell<App>>, station: &Station) -> Option<Action> {
 		&dialog,
 		&sizer,
 		&s::st_eq_preset(),
-		&equalizer::preset_labels(&eq),
+		&equalizer::preset_labels(&eq).iter().map(String::as_str).collect::<Vec<_>>(),
 		preset_at,
 	);
 	// Only On has a preset: Use Global and Off leave this out of the tab order.

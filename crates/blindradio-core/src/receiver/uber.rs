@@ -63,7 +63,7 @@ fn unpacked(frame: &[u8]) -> Option<Vec<u8>> {
 
 /// Asks to be let in as `id`: how long a listener may stay, where the owner set a limit.
 async fn enter(client: &Client, base: &Url, id: &str) -> Result<std::result::Result<Option<Duration>, CoreError>> {
-	let url = base.join("connection").map_err(|_| failed("Unreachable"))?;
+	let url = base.join("connection").map_err(|_| failed(patois::t("Unreachable")))?;
 	let said: Value = client.post(url.clone())
 		.header("User-Agent", crate::net::user_agent_for(url.as_str()))
 		.timeout(CONNECT)
@@ -71,14 +71,14 @@ async fn enter(client: &Client, base: &Url, id: &str) -> Result<std::result::Res
 		.send().await
 		.map_err(crate::net::http_err)?
 		.json().await
-		.map_err(|_| failed("Bad reply"))?;
+		.map_err(|_| failed(patois::t("Bad reply")))?;
 	let Some(allowed) = said["allowed"].as_bool() else {
-		return Err(failed("Bad reply"));
+		return Err(failed(patois::t("Bad reply")));
 	};
 	if !allowed {
 		let why = said["reason"].as_str().unwrap_or_default().to_lowercase();
 		let full = ["maximum", "full", "limit", "too many"].iter().any(|w| why.contains(w));
-		return Ok(Err(failed(if full { "Receiver full" } else { "Receiver unavailable" })));
+		return Ok(Err(failed(patois::t(if full { crate::t("Receiver full") } else { crate::t("Receiver unavailable") }))));
 	}
 	Ok(Ok(said["max_session_time"].as_u64().filter(|s| *s > 0).map(Duration::from_secs)))
 }
@@ -113,7 +113,7 @@ pub(super) async fn run(
 	let end = |key: &str, usual: u64| about["tuning_range"][key].as_u64().filter(|hz| *hz > 0).unwrap_or(usual);
 	let (low_hz, high_hz) = (end("min_frequency", 10_000), end("max_frequency", 30_000_000));
 	if low_hz >= high_hz {
-		return Err(failed("Bad reply"));
+		return Err(failed(patois::t("Bad reply")));
 	}
 	let american = number(&about["receiver"]["gps"]["lon"]).is_some_and(|l| (-170.0..-30.0).contains(&l));
 	let mut tuning = page.first_tuning(station_url)
@@ -158,7 +158,7 @@ pub(super) async fn run(
 				let Ok(read) = message(read) else {
 					// The owner's time is up: coming back at once under another name would cheat them.
 					let over = stay.is_some_and(|stay| began.elapsed() + CONNECT >= stay);
-					return Err(failed(if over { OVER } else { "No data" }));
+					return Err(failed(if over { super::over() } else { patois::t("No data") }));
 				};
 				match read {
 					Message::Text(text) => {
@@ -169,9 +169,9 @@ pub(super) async fn run(
 						if said["status"] == 429 {
 							due = Some(tokio::time::Instant::now() + REFUSED_REST);
 						} else if said["error"].as_str().is_some_and(|e| e.contains("terminated")) {
-							return Err(failed(OVER));
+							return Err(failed(super::over()));
 						} else if format.is_none() {
-							return Err(failed("Receiver unavailable"));
+							return Err(failed(patois::t("Receiver unavailable")));
 						} else {
 							session.0.lock().refused = true;
 						}
@@ -213,7 +213,7 @@ pub(super) async fn run(
 			}
 			_ = keepalive.tick() => {
 				if heard.elapsed() > STALL {
-					return Err(failed("No data"));
+					return Err(failed(patois::t("No data")));
 				}
 				say(&mut ws, r#"{"type":"ping"}"#).await?;
 			}

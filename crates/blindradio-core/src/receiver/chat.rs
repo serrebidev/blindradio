@@ -18,7 +18,9 @@ const ANSWER: Duration = Duration::from_secs(10);
 const AGAIN: Duration = Duration::from_secs(30);
 /// UberSDR does not mark old messages: they are what comes at once.
 const REPLAY: Duration = Duration::from_secs(2);
-const NOT_SENT: &str = "Message not sent";
+fn not_sent() -> String {
+	patois::t("Message not sent")
+}
 
 /// Counts on over all receivers, so `news` needs no more than the last number seen.
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -85,7 +87,7 @@ impl Chat {
 
 	fn check(&mut self) {
 		if self.waiting.as_ref().is_some_and(|(_, at)| at.elapsed() > ANSWER) {
-			self.refuse(NOT_SENT);
+			self.refuse(&not_sent());
 		}
 	}
 }
@@ -111,24 +113,24 @@ impl Post {
 pub fn write(station_url: &str, name: &str, text: &str) -> Result<()> {
 	let (name, text) = (clean(name), clean(text));
 	if name.is_empty() {
-		return Err(failed("Enter your name first"));
+		return Err(failed(patois::t("Enter your name first")));
 	}
 	if text.is_empty() {
-		return Err(failed("Enter a message first"));
+		return Err(failed(patois::t("Enter a message first")));
 	}
 	// Only one: a recording of the same station has a session too.
 	let sessions = SESSIONS.lock();
-	let session = sessions.iter().find(|s| s.station_url == station_url).ok_or_else(|| failed("Receiver not connected"))?;
+	let session = sessions.iter().find(|s| s.station_url == station_url).ok_or_else(|| failed(patois::t("Receiver not connected")))?;
 	let mut state = session.state.lock();
 	let long = if state.kind == Kind::Uber { text.len() } else { text.chars().count() };
 	if long > LIMIT {
-		return Err(failed("Message too long"));
+		return Err(failed(patois::t("Message too long")));
 	}
-	let chat = state.chat.as_mut().filter(|c| c.open).ok_or_else(|| failed("Chat not connected"))?;
+	let chat = state.chat.as_mut().filter(|c| c.open).ok_or_else(|| failed(patois::t("Chat not connected")))?;
 	if chat.waiting.is_some() {
-		return Err(failed("Still sending the last message"));
+		return Err(failed(patois::t("Still sending the last message")));
 	}
-	session.posts.send(Post { name, text: text.clone() }).map_err(|_| failed("Chat not connected"))?;
+	session.posts.send(Post { name, text: text.clone() }).map_err(|_| failed(patois::t("Chat not connected")))?;
 	Arc::make_mut(chat).waiting = Some((text, Instant::now()));
 	Ok(())
 }
@@ -209,7 +211,7 @@ pub(super) async fn follow(
 			session.chat(|c| {
 				c.open = false;
 				if c.waiting.is_some() {
-					c.refuse(NOT_SENT);
+					c.refuse(&not_sent());
 				}
 			});
 			// Left over from the socket that closed: said to be not sent, so it must not go out later.
@@ -308,8 +310,8 @@ async fn uber_chat(
 					}
 					Some("chat_error") => {
 						held = None;
-						let why = said["error"].as_str().unwrap_or(NOT_SENT);
-						session.chat(|c| c.refuse(why));
+						let why = said["error"].as_str().map_or_else(not_sent, str::to_owned);
+						session.chat(|c| c.refuse(&why));
 					}
 					_ => {}
 				}

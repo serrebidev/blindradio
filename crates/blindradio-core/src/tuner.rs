@@ -1597,15 +1597,15 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 	/// is, using the stream's live audio and titles.
 	pub fn start_background_recording(&mut self, station: &Station) -> Result<PathBuf> {
 		if self.is_recording() {
-			return Err(CoreError::Output("Already recording".into()));
+			return Err(CoreError::Output(patois::t("Already recording")));
 		}
 		if self.settings.is_none() {
-			return Err(CoreError::Output("Recording is unavailable".into()));
+			return Err(CoreError::Output(patois::t("Recording is unavailable")));
 		}
 		self.detached_station = Some(station.clone());
 		let (dir, ext, settings) = self
 			.recording_plan_for(Some(station.id.clone()))
-			.ok_or_else(|| CoreError::Output("Recording is unavailable".into()))?;
+			.ok_or_else(|| CoreError::Output(patois::t("Recording is unavailable")))?;
 		let rec = Recorder::start(
 			&dir,
 			&station.name,
@@ -1621,7 +1621,7 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		if self.bg_record.is_none() {
 			// The stream could not open: leave nothing half-started.
 			let _ = self.stop_recording();
-			return Err(CoreError::Output("Recording is unavailable".into()));
+			return Err(CoreError::Output(patois::t("Recording is unavailable")));
 		}
 		Ok(path)
 	}
@@ -1633,14 +1633,14 @@ impl<F: StreamFactory, S: Sink> Tuner<F, S> {
 		let station = self
 			.playing
 			.clone()
-			.ok_or_else(|| CoreError::Output("Nothing is playing".into()))?;
+			.ok_or_else(|| CoreError::Output(patois::t("Nothing is playing")))?;
 		let slot = self
 			.record_slot
 			.clone()
-			.ok_or_else(|| CoreError::Output("Recording is unavailable".into()))?;
+			.ok_or_else(|| CoreError::Output(patois::t("Recording is unavailable")))?;
 		let (dir, ext, settings) = self
 			.recording_plan()
-			.ok_or_else(|| CoreError::Output("Recording is unavailable".into()))?;
+			.ok_or_else(|| CoreError::Output(patois::t("Recording is unavailable")))?;
 		let song = self.open
 			.iter()
 			.find(|open| open.station.id == station.id)

@@ -125,14 +125,14 @@ pub enum Opened {
 
 pub(crate) fn http_err(e: reqwest::Error) -> CoreError {
 	if e.is_redirect() {
-		CoreError::Http("Too many redirects".into())
+		CoreError::Http(patois::t("Too many redirects"))
 	} else {
-		CoreError::Http("Unreachable".into())
+		CoreError::Http(patois::t("Unreachable"))
 	}
 }
 
 pub(crate) fn not_a_stream() -> CoreError {
-	CoreError::Playlist("Not a stream".into())
+	CoreError::Playlist(patois::t("Not a stream"))
 }
 
 /// Strips what a copy from a web page and chat can put in front of an
@@ -433,7 +433,7 @@ pub async fn station_name(client: &reqwest::Client, url: &str) -> Result<String>
 	};
 	tokio::time::timeout(deadline, name_at(client, url.to_owned(), 0))
 		.await
-		.unwrap_or_else(|_| Err(CoreError::Http("No data".into())))
+		.unwrap_or_else(|_| Err(CoreError::Http(patois::t("No data"))))
 }
 
 fn name_at<'a>(
@@ -744,7 +744,7 @@ pub async fn get_json<T: serde::de::DeserializeOwned>(
 	url: &str,
 ) -> Result<T> {
 	let body = get_bytes(client, url).await?;
-	serde_json::from_slice(&body).map_err(|_| CoreError::Http("Bad reply".into()))
+	serde_json::from_slice(&body).map_err(|_| CoreError::Http(patois::t("Bad reply")))
 }
 
 #[cfg(test)]

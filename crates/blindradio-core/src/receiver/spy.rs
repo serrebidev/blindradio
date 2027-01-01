@@ -227,11 +227,11 @@ struct Link {
 
 impl Link {
 	async fn open(url: &Url) -> Result<Link> {
-		let host = url.host_str().ok_or_else(|| failed("Unreachable"))?;
+		let host = url.host_str().ok_or_else(|| failed(patois::t("Unreachable")))?;
 		let host = host.trim_matches(['[', ']']);
 		let socket = timeout(CONNECT, TcpStream::connect((host, url.port().unwrap_or(5555)))).await
-			.map_err(|_| failed("No data"))?
-			.map_err(|_| failed("Unreachable"))?;
+			.map_err(|_| failed(patois::t("No data")))?
+			.map_err(|_| failed(patois::t("Unreachable")))?;
 		let mut link = Link { socket, unread: Vec::new() };
 		link.say(&command(HELLO, &[&VERSION.to_le_bytes()[..], b"BlindRadio"].concat())).await?;
 		Ok(link)
@@ -241,7 +241,7 @@ impl Link {
 		timeout(CONNECT, self.socket.write_all(bytes)).await
 			.ok()
 			.and_then(|sent| sent.ok())
-			.ok_or_else(|| failed("No data"))
+			.ok_or_else(|| failed(patois::t("No data")))
 	}
 
 	/// The next message: its type, the gain in dB the server added, and its body. Dropped
@@ -251,7 +251,7 @@ impl Link {
 			if let Some(head) = words::<5>(&self.unread) {
 				let size = head[4] as usize;
 				if size > MAX_BODY {
-					return Err(failed("Bad reply"));
+					return Err(failed(patois::t("Bad reply")));
 				}
 				if self.unread.len() >= HEADER + size {
 					let rest = self.unread.split_off(HEADER + size);
@@ -260,7 +260,7 @@ impl Link {
 				}
 			}
 			match self.socket.read_buf(&mut self.unread).await {
-				Ok(0) | Err(_) => return Err(failed("No data")),
+				Ok(0) | Err(_) => return Err(failed(patois::t("No data"))),
 				Ok(_) => {}
 			}
 		}
@@ -270,7 +270,7 @@ impl Link {
 		let mut device = None;
 		loop {
 			match self.next().await? {
-				(0, _, body) => device = Some(Device::read(&body).ok_or_else(|| failed("Bad reply"))?),
+				(0, _, body) => device = Some(Device::read(&body).ok_or_else(|| failed(patois::t("Bad reply")))?),
 				(1, _, body) => if let Some(device) = device {
 					return Ok((device, Reach::read(&body)));
 				},
@@ -293,8 +293,8 @@ pub(super) async fn run(
 	titles: &Sender<Option<String>>,
 ) -> Result<()> {
 	let mut link = Link::open(&page.base).await?;
-	let (device, reach) = timeout(CONNECT, link.greeted()).await.map_err(|_| failed("No data"))??;
-	let mut reach = reach.ok_or_else(|| failed("Receiver in use on another band"))?;
+	let (device, reach) = timeout(CONNECT, link.greeted()).await.map_err(|_| failed(patois::t("No data")))??;
+	let mut reach = reach.ok_or_else(|| failed(patois::t("Receiver in use on another band")))?;
 	// Where the radio already is, unless this listener left it elsewhere.
 	let hz = page.first_tuning(station_url).map(|t| t.hz)
 		.into_iter().chain([reach.hz, START_HZ])
@@ -334,7 +334,7 @@ pub(super) async fn run(
 				let samples: Vec<f32> = match kind {
 					1 => {
 						// Whoever controls it can take the band away.
-						reach = Reach::read(&body).ok_or_else(|| failed("Receiver in use on another band"))?;
+						reach = Reach::read(&body).ok_or_else(|| failed(patois::t("Receiver in use on another band")))?;
 						if !reach.covers(tuning.hz) {
 							tuning.hz = tuning.hz.clamp(reach.low, reach.high);
 							link.say(&set(IQ_FREQUENCY, tuning.hz as u32)).await?;
@@ -374,7 +374,7 @@ pub(super) async fn run(
 			}
 			_ = check.tick() => {
 				if heard.elapsed() > STALL {
-					return Err(failed("No data"));
+					return Err(failed(patois::t("No data")));
 				}
 			}
 		}

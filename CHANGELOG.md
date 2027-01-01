@@ -5,6 +5,13 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.50
+
+- Polish now works on Windows and Linux. In 0.3.49 only the Mac app had it: the Windows and Linux files were built without the translation.
+- Everything BlindRadio itself says or shows is now translated: folders in Browse, sort choices, equalizer presets, receiver modes, sleep timer, song history, repeat choices, frequency results, import counts and error messages. Names that come from a directory or a station stay as they are there.
+- Translators: sentences such as "Added 12 to Jazz" are whole sentences now, not put together from pieces.
+- Clearer messages when a recording cannot be encoded or there is no audio device.
+
 ## 0.3.49
 
 - New: Polish translation. Choose Polski in Settings, General, Language; System Default picks it on a Polish system. Some text, such as directory folders and preset names, is still in English.

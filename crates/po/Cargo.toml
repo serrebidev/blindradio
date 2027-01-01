@@ -1,0 +1,13 @@
+[package]
+name = "blindradio-po"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+# Build scripts only, here and in BlindRadio-Android.
+[dependencies]
+patois-build = "0.1"
+
+[dev-dependencies]
+patois = "0.3"
+tempfile = "*"

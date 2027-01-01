@@ -41,3 +41,12 @@ pub fn set_language(code: &str) -> bool {
 		None => false,
 	}
 }
+
+#[cfg(test)]
+mod tests {
+	/// 0.3.49 went out without it on Windows and Linux.
+	#[test]
+	fn polish_is_in_the_app() {
+		assert!(patois::available_locales(env!("CARGO_PKG_NAME")).contains(&"pl"));
+	}
+}

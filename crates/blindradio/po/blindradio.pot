@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: blindradio 0.3.48\n"
+"Project-Id-Version: blindradio 0.3.49\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 09:26-0700\n"
+"POT-Creation-Date: 2027-01-01 11:31-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,6 +31,9 @@ msgid "Grouped playlist view"
 msgstr ""
 
 msgid "Toggle Flat Playlist &View"
+msgstr ""
+
+msgid "status bar"
 msgstr ""
 
 msgid "Failed: "
@@ -792,7 +795,7 @@ msgstr ""
 msgid "Custom Stations cannot be changed"
 msgstr ""
 
-msgid " to "
+msgid "Added {count} to {list}"
 msgstr ""
 
 msgid ".m3u"
@@ -1379,13 +1382,10 @@ msgstr ""
 msgid "Cut "
 msgstr ""
 
-msgid "Pasted "
+msgid "Pasted {name} into {list}"
 msgstr ""
 
-msgid " into "
-msgstr ""
-
-msgid " as a list"
+msgid "Pasted {name} as a list"
 msgstr ""
 
 msgid "&Copy Folder"
@@ -1409,7 +1409,7 @@ msgstr ""
 msgid "Stations shown"
 msgstr ""
 
-msgid " is already in "
+msgid "{name} is already in {list}"
 msgstr ""
 
 msgid "Nothing to paste"
@@ -1710,6 +1710,516 @@ msgid "{n} min"
 msgstr ""
 
 msgid "{n} min, silent"
+msgstr ""
+
+msgid "No data"
+msgstr ""
+
+msgid "mono"
+msgstr ""
+
+msgid "stereo"
+msgstr ""
+
+msgid "{n} channels"
+msgstr ""
+
+msgid "Unsupported format"
+msgstr ""
+
+msgid "No audio track"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Bass Boost"
+msgstr ""
+
+msgid "Treble Boost"
+msgstr ""
+
+msgid "Bass and Treble"
+msgstr ""
+
+msgid "Loudness"
+msgstr ""
+
+msgid "Classical"
+msgstr ""
+
+msgid "Club"
+msgstr ""
+
+msgid "Dance"
+msgstr ""
+
+msgid "Full Bass"
+msgstr ""
+
+msgid "Full Bass and Treble"
+msgstr ""
+
+msgid "Full Treble"
+msgstr ""
+
+msgid "Large Hall"
+msgstr ""
+
+msgid "Party"
+msgstr ""
+
+msgid "Pop"
+msgstr ""
+
+msgid "Reggae"
+msgstr ""
+
+msgid "Rock"
+msgstr ""
+
+msgid "Ska"
+msgstr ""
+
+msgid "Soft"
+msgstr ""
+
+msgid "Soft Rock"
+msgstr ""
+
+msgid "Techno"
+msgstr ""
+
+msgid "Voice"
+msgstr ""
+
+msgid "Warm"
+msgstr ""
+
+msgid "Clarity"
+msgstr ""
+
+msgid "Laptop Speakers and Headphones"
+msgstr ""
+
+msgid "Custom"
+msgstr ""
+
+msgid "{preset}; Preamp {db} dB, {state}"
+msgstr ""
+
+msgid "Station history"
+msgstr ""
+
+msgid "Heard since you tuned in"
+msgstr ""
+
+msgid "No song information"
+msgstr ""
+
+msgid "Just now"
+msgstr ""
+
+msgid "{n} h"
+msgstr ""
+
+msgid "{n} h {m} min"
+msgstr ""
+
+msgid "{n} d"
+msgstr ""
+
+msgid "{n} d {m} h"
+msgstr ""
+
+msgid "Added {added}. Had {had}. Skipped {skipped}."
+msgstr ""
+
+msgid "Not a playlist"
+msgstr ""
+
+msgid "No playlists"
+msgstr ""
+
+msgid "Imported"
+msgstr ""
+
+msgid "Playlist"
+msgstr ""
+
+msgid "Custom Stations"
+msgstr ""
+
+msgid "Downloading live stream support"
+msgstr ""
+
+msgid "Not live"
+msgstr ""
+
+msgid "Cannot run yt-dlp"
+msgstr ""
+
+msgid "Bad reply"
+msgstr ""
+
+msgid "Live stream"
+msgstr ""
+
+msgid "YouTube requires sign-in. Open this stream in your browser."
+msgstr ""
+
+msgid "No checksum"
+msgstr ""
+
+msgid "Download failed"
+msgstr ""
+
+msgid "Bad download"
+msgstr ""
+
+msgid "Not playable"
+msgstr ""
+
+msgid "Too many redirects"
+msgstr ""
+
+msgid "Unreachable"
+msgstr ""
+
+msgid "Not a stream"
+msgstr ""
+
+msgid "No audio device"
+msgstr ""
+
+msgid "Not a web address"
+msgstr ""
+
+msgid "Detection failed"
+msgstr ""
+
+msgid "Timed out"
+msgstr ""
+
+msgid "Message not sent"
+msgstr ""
+
+msgid "Enter your name first"
+msgstr ""
+
+msgid "Enter a message first"
+msgstr ""
+
+msgid "Message too long"
+msgstr ""
+
+msgid "Chat not connected"
+msgstr ""
+
+msgid "Still sending the last message"
+msgstr ""
+
+msgid "Receiver in use on another band"
+msgstr ""
+
+msgid "Receiver full"
+msgstr ""
+
+msgid "Receiver unavailable"
+msgstr ""
+
+msgid "Receiver ended the session"
+msgstr ""
+
+msgid "AM narrow"
+msgstr ""
+
+msgid "AM wide"
+msgstr ""
+
+msgid "Synchronous AM"
+msgstr ""
+
+msgid "Synchronous AM, lower sideband"
+msgstr ""
+
+msgid "Synchronous AM, upper sideband"
+msgstr ""
+
+msgid "Synchronous AM, sidebands in stereo"
+msgstr ""
+
+msgid "C-QUAM AM stereo"
+msgstr ""
+
+msgid "LSB narrow"
+msgstr ""
+
+msgid "USB narrow"
+msgstr ""
+
+msgid "CW narrow"
+msgstr ""
+
+msgid "Narrowband FM"
+msgstr ""
+
+msgid "Narrowband FM, narrow"
+msgstr ""
+
+msgid "Wide FM"
+msgstr ""
+
+msgid "Wide FM, stereo"
+msgstr ""
+
+msgid "Digital radio (DAB)"
+msgstr ""
+
+msgid "CW, lower sideband"
+msgstr ""
+
+msgid "Morse code"
+msgstr ""
+
+msgid "RTTY 170 Hz, 45 baud"
+msgstr ""
+
+msgid "RTTY 450 Hz, 50 baud"
+msgstr ""
+
+msgid "RTTY 85 Hz, 50 baud"
+msgstr ""
+
+msgid "Receiver offline"
+msgstr ""
+
+msgid "Receiver open only on its website"
+msgstr ""
+
+msgid "kiwisdr.com refuses connections for now, try again in a few minutes"
+msgstr ""
+
+msgid "Receiver needs a password"
+msgstr ""
+
+msgid "Recognition failed"
+msgstr ""
+
+msgid "MP3 encoder failed"
+msgstr ""
+
+msgid "Recording file closed"
+msgstr ""
+
+msgid "FLAC encoder failed"
+msgstr ""
+
+msgid "Once"
+msgstr ""
+
+msgid "Daily"
+msgstr ""
+
+msgid "Weekly"
+msgstr ""
+
+msgid "Token invalid."
+msgstr ""
+
+msgid "Refused"
+msgstr ""
+
+msgid "No session"
+msgstr ""
+
+msgid "Sleep {n} h"
+msgstr ""
+
+msgid "Sleep {n} min"
+msgstr ""
+
+msgid "Sleep off"
+msgstr ""
+
+msgid "to {place}"
+msgstr ""
+
+msgid "from {place}"
+msgstr ""
+
+msgid "all day"
+msgstr ""
+
+msgid "{start} to {end} UTC"
+msgstr ""
+
+msgid "Directory too large"
+msgstr ""
+
+msgid "Invalid directory"
+msgstr ""
+
+msgid "All Stations"
+msgstr ""
+
+msgid "By Genre"
+msgstr ""
+
+msgid "Genres"
+msgstr ""
+
+msgid "By City"
+msgstr ""
+
+msgid "Featured Stations"
+msgstr ""
+
+msgid "By Country"
+msgstr ""
+
+msgid "Votes"
+msgstr ""
+
+msgid "Clicks"
+msgstr ""
+
+msgid "Click trend"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Favicon"
+msgstr ""
+
+msgid "Last check OK"
+msgstr ""
+
+msgid "Last check time"
+msgstr ""
+
+msgid "Last clicked"
+msgstr ""
+
+msgid "Last changed"
+msgstr ""
+
+msgid "Random"
+msgstr ""
+
+msgid "Directories"
+msgstr ""
+
+msgid "Networks"
+msgstr ""
+
+msgid "Radio Receivers"
+msgstr ""
+
+msgid "Africa"
+msgstr ""
+
+msgid "Asia"
+msgstr ""
+
+msgid "Europe"
+msgstr ""
+
+msgid "North America"
+msgstr ""
+
+msgid "Oceania"
+msgstr ""
+
+msgid "South America"
+msgstr ""
+
+msgid "By Language"
+msgstr ""
+
+msgid "By State"
+msgstr ""
+
+msgid "Top Stations"
+msgstr ""
+
+msgid "All stations"
+msgstr ""
+
+msgid "By Topic"
+msgstr ""
+
+msgid "Local Stations"
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "FM Radio"
+msgstr ""
+
+msgid "AM and Shortwave"
+msgstr ""
+
+msgid "Digital Radio (DAB)"
+msgstr ""
+
+msgid "Aircraft, Marine and Two-Way (VHF and UHF)"
+msgstr ""
+
+msgid "Radio receiver"
+msgstr ""
+
+msgid "FM Radio You Can Tune"
+msgstr ""
+
+msgid "Invalid directory response"
+msgstr ""
+
+msgid "Invalid directory URL"
+msgstr ""
+
+msgid "Invalid genre"
+msgstr ""
+
+msgid "Not Supported"
+msgstr ""
+
+msgid "Local Radio"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Talk"
+msgstr ""
+
+msgid "Sports"
+msgstr ""
+
+msgid "By Location"
+msgstr ""
+
+msgid "Ended"
+msgstr ""
+
+msgid "Lost"
+msgstr ""
+
+msgid "Already recording"
+msgstr ""
+
+msgid "Recording is unavailable"
+msgstr ""
+
+msgid "Nothing is playing"
 msgstr ""
 
 msgid "Current version is not a valid semver."
@@ -2032,9 +2542,6 @@ msgstr ""
 
 #. TRANSLATORS: Title of the confirmation dialog for resetting keyboard shortcuts to their defaults.
 msgid "Reset Shortcuts"
-msgstr ""
-
-msgid "None"
 msgstr ""
 
 #. TRANSLATORS: A shortcut in the Customize Keyboard Shortcuts list whose key is not on the keyboard layout in use, so it cannot be pressed. The {} placeholder is replaced with the shortcut, for example "Ctrl+;".

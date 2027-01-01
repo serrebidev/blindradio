@@ -28,10 +28,10 @@ pub struct ImportReport {
 
 impl ImportReport {
 	pub fn message(&self) -> String {
-		format!(
-			"Added {}. Had {}. Skipped {}.",
-			self.added, self.had, self.skipped
-		)
+		patois::t("Added {added}. Had {had}. Skipped {skipped}.")
+			.replace("{added}", &self.added.to_string())
+			.replace("{had}", &self.had.to_string())
+			.replace("{skipped}", &self.skipped.to_string())
 	}
 }
 
@@ -60,7 +60,7 @@ pub fn import_playlist(
 		Some("m3u" | "m3u8" | "m3u_plus") => PlaylistKind::M3u,
 		_ => match sniff(&body) {
 			Some(PlaylistKind::Hls) | None => {
-				return Err(CoreError::Playlist("Not a playlist".into()));
+				return Err(CoreError::Playlist(patois::t("Not a playlist")));
 			}
 			Some(k) => k,
 		},
@@ -196,14 +196,13 @@ pub fn import_playlist_dir(
 ) -> Result<ImportReport> {
 	let files = read_playlist_dir(dir)?;
 	if files.is_empty() {
-		return Err(CoreError::Playlist("No playlists".into()));
+		return Err(CoreError::Playlist(patois::t("No playlists")));
 	}
 	let name = dir
 		.file_name()
 		.and_then(|n| n.to_str())
 		.filter(|n| !n.is_empty())
-		.unwrap_or("Imported")
-		.to_string();
+		.map_or_else(|| patois::t("Imported"), str::to_owned);
 	let target = match as_collection {
 		true => ImportTarget::Collection(name),
 		false => ImportTarget::CustomFolder(name),
@@ -408,7 +407,7 @@ fn safe_file_name(name: &str) -> String {
 		.collect();
 	let safe = safe.trim().trim_end_matches('.');
 	match safe.is_empty() {
-		true => "Playlist".to_string(),
+		true => patois::t("Playlist"),
 		false => safe.to_string(),
 	}
 }

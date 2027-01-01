@@ -21,6 +21,8 @@ Screen-reader-first internet radio. Rust. Windows, macOS arm64, Linux.
 - Unmaintained dep = replace now, never accept. Research first: web, GitHub by stars and by recent, best maintained wins.
 - Deps never pinned: `version = "*"`, newest. `cargo update` before release. `cargo audit` clean except accepted below.
 - No FFmpeg, no shipped codec DLLs. Decoders pure Rust, compiled in. FFmpeg only makes test fixtures.
+- Every text a user can see or hear = `patois::t("...")`, whole sentence, `{name}` for values, in core too. Fixed table in core: `crate::t("...")` marks it, `patois::t` where shown. Then `cargo run -p blindradio --example gen_pot`, `msgmerge` into `po/pl.po`, translate. Android: same in its `native/`, its `po/` holds core texts too.
+- `crates/po` compiles `po/*.po` in the build script, pure Rust. Never `patois_build::compile_translations`: needs `msgfmt`, runners have none, only warns (0.3.49 shipped English).
 - Strings terse. Error Display = inner text only. UI adds prefix.
 - Hard tabs, edition 2024. Never `cargo fmt --all`: repo not fmt-clean, churns ~30 files. Format touched lines only.
 - Audio by ear: no pause between stations, hiss fills gap (`MixerCmd::Tune`). Ring never drops audio. Start cushion stays 1 s (`ring::CUSHION_MS`). Never trade gaps for latency.

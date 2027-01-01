@@ -79,7 +79,9 @@ const FM_CLEAR: i32 = 20;
 /// Where a KiwiSDR starts when nothing was tuned before: a time signal, heard almost everywhere.
 const KIWI_START_HZ: u64 = 5_000_000;
 /// The owner's time limit or a full receiver: connecting again would only push in.
-pub(crate) const OVER: &str = "Receiver ended the session";
+pub(crate) fn over() -> String {
+	patois::t("Receiver ended the session")
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
@@ -94,7 +96,7 @@ pub enum Kind {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Mode {
 	pub id: &'static str,
-	pub label: &'static str,
+	label: &'static str,
 	low: i64,
 	high: i64,
 }
@@ -105,21 +107,21 @@ const fn mode(id: &'static str, label: &'static str, low: i64, high: i64) -> Mod
 
 static KIWI_MODES: [Mode; 16] = [
 	mode("am", "AM", -4900, 4900),
-	mode("amn", "AM narrow", -2500, 2500),
-	mode("amw", "AM wide", -6000, 6000),
-	mode("sam", "Synchronous AM", -4900, 4900),
-	mode("sal", "Synchronous AM, lower sideband", -4900, 0),
-	mode("sau", "Synchronous AM, upper sideband", 0, 4900),
-	mode("sas", "Synchronous AM, sidebands in stereo", -4900, 4900),
-	mode("qam", "C-QUAM AM stereo", -4900, 4900),
+	mode("amn", crate::t("AM narrow"), -2500, 2500),
+	mode("amw", crate::t("AM wide"), -6000, 6000),
+	mode("sam", crate::t("Synchronous AM"), -4900, 4900),
+	mode("sal", crate::t("Synchronous AM, lower sideband"), -4900, 0),
+	mode("sau", crate::t("Synchronous AM, upper sideband"), 0, 4900),
+	mode("sas", crate::t("Synchronous AM, sidebands in stereo"), -4900, 4900),
+	mode("qam", crate::t("C-QUAM AM stereo"), -4900, 4900),
 	mode("lsb", "LSB", -2700, -300),
-	mode("lsn", "LSB narrow", -2400, -300),
+	mode("lsn", crate::t("LSB narrow"), -2400, -300),
 	mode("usb", "USB", 300, 2700),
-	mode("usn", "USB narrow", 300, 2400),
+	mode("usn", crate::t("USB narrow"), 300, 2400),
 	mode("cw", "CW", 300, 700),
-	mode("cwn", "CW narrow", 470, 530),
-	mode("nbfm", "Narrowband FM", -6000, 6000),
-	mode("nnfm", "Narrowband FM, narrow", -3000, 3000),
+	mode("cwn", crate::t("CW narrow"), 470, 530),
+	mode("nbfm", crate::t("Narrowband FM"), -6000, 6000),
+	mode("nnfm", crate::t("Narrowband FM, narrow"), -3000, 3000),
 ];
 
 /// The first six are on every server.
@@ -128,25 +130,29 @@ static WEBRX_MODES: [Mode; 9] = [
 	mode("lsb", "LSB", -2700, -300),
 	mode("usb", "USB", 300, 2700),
 	mode("cw", "CW", 350, 950),
-	mode("nfm", "Narrowband FM", -4000, 4000),
-	mode("wfm", "Wide FM", -75_000, 75_000),
-	mode("sam", "Synchronous AM", -4000, 4000),
-	mode("bcfm", "Wide FM, stereo", -90_000, 90_000),
-	mode("dab", "Digital radio (DAB)", -1_024_000, 1_024_000),
+	mode("nfm", crate::t("Narrowband FM"), -4000, 4000),
+	mode("wfm", crate::t("Wide FM"), -75_000, 75_000),
+	mode("sam", crate::t("Synchronous AM"), -4000, 4000),
+	mode("bcfm", crate::t("Wide FM, stereo"), -90_000, 90_000),
+	mode("dab", crate::t("Digital radio (DAB)"), -1_024_000, 1_024_000),
 ];
 
 static UBER_MODES: [Mode; 8] = [
 	mode("am", "AM", -5000, 5000),
-	mode("sam", "Synchronous AM", -5000, 5000),
+	mode("sam", crate::t("Synchronous AM"), -5000, 5000),
 	mode("lsb", "LSB", -2700, -50),
 	mode("usb", "USB", 50, 2700),
 	mode("cwu", "CW", -200, 200),
-	mode("cwl", "CW, lower sideband", -200, 200),
-	mode("nfm", "Narrowband FM", -5000, 5000),
+	mode("cwl", crate::t("CW, lower sideband"), -200, 200),
+	mode("nfm", crate::t("Narrowband FM"), -5000, 5000),
 	mode("fm", "FM", -8000, 8000),
 ];
 
 impl Mode {
+	pub fn label(&self) -> String {
+		patois::t(self.label)
+	}
+
 	/// It takes its whole channel: there is no filter to set.
 	fn whole(&self) -> bool {
 		matches!(self.id, "bcfm" | "dab")
@@ -319,18 +325,24 @@ impl Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Decoder {
 	pub id: &'static str,
-	pub label: &'static str,
+	label: &'static str,
 	/// The sidebands this receiver runs it on.
 	usb: bool,
 	lsb: bool,
 }
 
+impl Decoder {
+	pub fn label(&self) -> String {
+		patois::t(self.label)
+	}
+}
+
 /// The decoders whose answer is plain text; a receiver offers others that answer with tables.
 const DECODERS: [(&str, &str); 6] = [
-	("cwdecoder", "Morse code"),
-	("rtty170", "RTTY 170 Hz, 45 baud"),
-	("rtty450", "RTTY 450 Hz, 50 baud"),
-	("rtty85", "RTTY 85 Hz, 50 baud"),
+	("cwdecoder", crate::t("Morse code")),
+	("rtty170", crate::t("RTTY 170 Hz, 45 baud")),
+	("rtty450", crate::t("RTTY 450 Hz, 50 baud")),
+	("rtty85", crate::t("RTTY 85 Hz, 50 baud")),
 	("bpsk31", "BPSK31"),
 	("bpsk63", "BPSK63"),
 ];
@@ -651,7 +663,7 @@ impl State {
 	pub fn describe(&self) -> String {
 		let mut text = format!("{} {}", self.number(self.hz), self.unit());
 		if let Some(mode) = self.mode {
-			text = format!("{text} {}", mode.label);
+			text = format!("{text} {}", mode.label());
 		}
 		text
 	}
@@ -1457,7 +1469,7 @@ impl Page {
 	}
 }
 
-fn failed(text: &str) -> CoreError {
+fn failed(text: impl Into<String>) -> CoreError {
 	CoreError::Http(text.into())
 }
 
@@ -1465,7 +1477,7 @@ pub(crate) type Socket = WebSocketStream<reqwest::Upgraded>;
 
 /// A WebSocket over the shared client, so certificates and redirects behave as for any stream.
 async fn socket(client: &Client, base: &Url, path: &str) -> Result<Socket> {
-	let url = base.join(path).map_err(|_| failed("Unreachable"))?;
+	let url = base.join(path).map_err(|_| failed(patois::t("Unreachable")))?;
 	upgrade(
 		client.get(url.clone())
 			.header("User-Agent", crate::net::user_agent_for(url.as_str()))
@@ -1483,12 +1495,12 @@ pub(crate) async fn upgrade(request: reqwest::RequestBuilder) -> Result<Socket> 
 		.header("Sec-WebSocket-Key", &key)
 		.send();
 	let response = timeout(CONNECT, request).await
-		.map_err(|_| failed("No data"))?
+		.map_err(|_| failed(patois::t("No data")))?
 		.map_err(crate::net::http_err)?;
 	let accepted = response.headers().get("sec-websocket-accept")
 		.is_some_and(|a| a.as_bytes() == derive_accept_key(key.as_bytes()).as_bytes());
 	if response.status().as_u16() != 101 || !accepted {
-		return Err(failed(&format!("HTTP {}", response.status().as_u16())));
+		return Err(failed(format!("HTTP {}", response.status().as_u16())));
 	}
 	let upgraded = response.upgrade().await.map_err(crate::net::http_err)?;
 	let limits = WebSocketConfig::default().max_message_size(Some(MAX_MESSAGE));
@@ -1499,7 +1511,7 @@ pub(crate) async fn say(socket: &mut Socket, text: impl Into<String>) -> Result<
 	timeout(CONNECT, socket.send(Message::text(text.into()))).await
 		.ok()
 		.and_then(|sent| sent.ok())
-		.ok_or_else(|| failed("No data"))
+		.ok_or_else(|| failed(patois::t("No data")))
 }
 
 /// The next message; an error once the receiver closed.
@@ -1507,9 +1519,9 @@ pub(crate) fn message(
 	read: Option<std::result::Result<Message, tokio_tungstenite::tungstenite::Error>>,
 ) -> Result<Message> {
 	match read {
-		Some(Ok(Message::Close(_))) | None => Err(failed("No data")),
+		Some(Ok(Message::Close(_))) | None => Err(failed(patois::t("No data"))),
 		Some(Ok(m)) => Ok(m),
-		Some(Err(_)) => Err(failed("Unreachable")),
+		Some(Err(_)) => Err(failed(patois::t("Unreachable"))),
 	}
 }
 
@@ -1575,7 +1587,7 @@ async fn fm_dx(
 		let mut heard = Instant::now();
 		loop {
 			let left = STALL.saturating_sub(heard.elapsed());
-			let read = timeout(left, audio.next()).await.map_err(|_| failed("No data"))?;
+			let read = timeout(left, audio.next()).await.map_err(|_| failed(patois::t("No data")))?;
 			if let Message::Binary(bytes) = message(read)?
 				&& !bytes.is_empty()
 			{
@@ -1872,21 +1884,21 @@ fn kiwi_status(text: &str) -> Result<KiwiStatus> {
 	};
 	let count = |key: &str| field(key).and_then(|v| v.parse::<u32>().ok());
 	if field("status") != Some("active") || field("offline") != Some("no") {
-		return Err(failed("Receiver offline"));
+		return Err(failed(patois::t("Receiver offline")));
 	}
 	// The owner's number of slots for programs other than its web page.
 	if count("ext_api").unwrap_or(0) == 0 {
-		return Err(failed("Receiver open only on its website"));
+		return Err(failed(patois::t("Receiver open only on its website")));
 	}
 	if let (Some(users), Some(max)) = (count("users"), count("users_max"))
 		&& users >= max
 	{
-		return Err(failed("Receiver full"));
+		return Err(failed(patois::t("Receiver full")));
 	}
 	let band = field("bands").and_then(|b| b.split_once('-'))
 		.and_then(|(low, high)| Some((low.parse::<u64>().ok()?, high.parse::<u64>().ok()?)))
 		.filter(|(low, high)| low < high)
-		.ok_or_else(|| failed("Bad reply"))?;
+		.ok_or_else(|| failed(patois::t("Bad reply")))?;
 	let offset = field("freq_offset").and_then(|o| o.parse::<f64>().ok()).unwrap_or(0.0);
 	Ok(KiwiStatus {
 		low_hz: band.0.max(1000),
@@ -1929,7 +1941,7 @@ fn kiwi_sound(message: &[u8]) -> Option<(Vec<u8>, i32)> {
 
 /// The receiver's `/status`, and where it answers: a proxy can send us on to it.
 async fn kiwi_ask(client: &Client, base: &Url) -> Result<(String, Url)> {
-	let status = kiwi_direct(base).join("status").map_err(|_| failed("Unreachable"))?;
+	let status = kiwi_direct(base).join("status").map_err(|_| failed(patois::t("Unreachable")))?;
 	let response = client.get(status.clone())
 		.header("User-Agent", crate::net::user_agent_for(status.as_str()))
 		// It hangs up after each answer without saying so; the audio must not go out on that line.
@@ -1938,14 +1950,14 @@ async fn kiwi_ask(client: &Client, base: &Url) -> Result<(String, Url)> {
 		.send().await
 		.and_then(reqwest::Response::error_for_status)
 		.map_err(|e| if e.is_connect() && !e.is_timeout() && kiwi_proxied(base) {
-			failed("kiwisdr.com refuses connections for now, try again in a few minutes")
+			failed(patois::t("kiwisdr.com refuses connections for now, try again in a few minutes"))
 		} else {
 			crate::net::http_err(e)
 		})?;
-	let at = response.url().join("./").map_err(|_| failed("Unreachable"))?;
+	let at = response.url().join("./").map_err(|_| failed(patois::t("Unreachable")))?;
 	let text = response.text().await.map_err(crate::net::http_err)?;
 	if !text.lines().any(|l| l.starts_with("status=")) {
-		return Err(failed("Bad reply"));
+		return Err(failed(patois::t("Bad reply")));
 	}
 	Ok((text, at))
 }
@@ -1999,9 +2011,9 @@ async fn kiwi(
 					for (key, value) in String::from_utf8_lossy(text).split(' ').filter_map(|f| f.split_once('=')) {
 						match key {
 							"badp" if value == "0" => let_in = true,
-							"badp" => return Err(failed("Receiver needs a password")),
-							"too_busy" => return Err(failed("Receiver full")),
-							"down" | "redirect" | "inactivity_timeout" | "kiwi_tlimit" => return Err(failed(OVER)),
+							"badp" => return Err(failed(patois::t("Receiver needs a password"))),
+							"too_busy" => return Err(failed(patois::t("Receiver full"))),
+							"down" | "redirect" | "inactivity_timeout" | "kiwi_tlimit" => return Err(failed(over())),
 							"audio_rate" => rate = value.parse::<u32>().ok().filter(|r| (8000..=48_000).contains(r)),
 							"load_cfg" => if let Some(config) = kiwi_config(value) {
 								let mut state = session.0.lock();
@@ -2043,7 +2055,7 @@ async fn kiwi(
 			}
 			_ = keepalive.tick() => {
 				if heard.elapsed() > STALL {
-					return Err(failed("No data"));
+					return Err(failed(patois::t("No data")));
 				}
 				if playing {
 					say(&mut ws, "SET keepalive").await?;
@@ -2429,10 +2441,10 @@ async fn open_web_rx(
 							}
 						},
 						Some("backoff") if said["reason"].as_str().is_some_and(|r| r.contains("clients")) => {
-							return Err(failed("Receiver full"));
+							return Err(failed(patois::t("Receiver full")));
 						}
 						Some("backoff" | "sdr_error" | "demodulator_error") => {
-							return Err(failed("Receiver unavailable"));
+							return Err(failed(patois::t("Receiver unavailable")));
 						}
 						Some("smeter") => {
 							let level = number(value).filter(|l| *l > 0.0);
@@ -2563,7 +2575,7 @@ async fn open_web_rx(
 			_ = check.tick() => {
 				session.chat_check();
 				if heard.elapsed() > STALL {
-					return Err(failed("No data"));
+					return Err(failed(patois::t("No data")));
 				}
 			}
 		}
