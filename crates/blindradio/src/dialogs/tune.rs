@@ -20,8 +20,8 @@ const SETTLES: Duration = Duration::from_millis(2500);
 /// take listeners that hurry for robots.
 const SEEK_LISTENS: Duration = Duration::from_millis(900);
 const SHORTWAVE_END: u64 = 30_000_000;
-const SIZE: (i32, i32) = (480, 520);
-const FULL_SIZE: (i32, i32) = (480, 860);
+const SIZE: (i32, i32) = (640, 520);
+const FULL_SIZE: (i32, i32) = (640, 860);
 
 fn step_label(hz: u64) -> String {
 	format!("{} kHz", hz as f64 / 1000.0)
@@ -48,6 +48,17 @@ fn band_label(state: &State) -> String {
 
 /// Shows or hides one control behind More Controls.
 type ShowFn = Box<dyn Fn(bool)>;
+
+/// A seek for the next station under way.
+struct Seeking {
+	search: Seek,
+	up: bool,
+	/// The frequency being measured, and since when.
+	asked: u64,
+	since: Instant,
+	/// The receiver was there a tick ago.
+	there: bool,
+}
 
 fn select(choice: Choice, at: Option<usize>) {
 	if let Some(at) = at {
@@ -299,12 +310,13 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		decoded
 	});
 	let buttons = BoxSizer::builder(Orientation::Horizontal).build();
-	if state.link().is_some() {
-		let add = Button::builder(&dialog).with_label(&s::add_tuned()).build();
-		buttons.add(&add, 0, SizerFlag::All, 5);
-		let (a, st) = (app.clone(), station.clone());
-		add.on_click(move |_| add_tuned(&mut a.borrow_mut(), &st));
-	}
+	let add = state.link().map(|_| {
+		[s::add_tuned(), s::add_tuned_main()].map(|name| {
+			let add = Button::builder(&dialog).with_label(&name).build();
+			buttons.add(&add, 0, SizerFlag::All, 5);
+			add
+		})
+	});
 	let close = Button::builder(&dialog)
 		.with_id(ID_CANCEL)
 		.with_label(&s::close())
@@ -377,9 +389,28 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			}
 		})
 	};
-	let seek: Rc<RefCell<Option<(Seek, u64, Instant)>>> = Rc::default();
+	let seek: Rc<RefCell<Option<Seeking>>> = Rc::default();
+	if let Some([favorite, main]) = add {
+		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), seek.clone());
+		favorite.on_click(move |_| {
+			stop.borrow_mut().take();
+			let mut app = a.borrow_mut();
+			if let Some(tuned) = tuned(&mut app, &st, t.get().0) {
+				app.add_favorite_to(&[], &tuned);
+				app.refresh_dial();
+			}
+		});
+		let (a, st, t, stop) = (app.clone(), station.clone(), target.clone(), seek.clone());
+		main.on_click(move |_| {
+			stop.borrow_mut().take();
+			let mut app = a.borrow_mut();
+			if let Some(tuned) = tuned(&mut app, &st, t.get().0) {
+				app.add_to_main_list(&tuned);
+			}
+		});
+	}
 	for (button, up) in [(seek_down, false), (seek_up, true)] {
-		let (a, seek, url) = (app.clone(), seek.clone(), url.clone());
+		let (a, seek, url, t) = (app.clone(), seek.clone(), url.clone(), target.clone());
 		button.on_click(move |_| {
 			if seek.borrow_mut().take().is_some() {
 				return a.borrow_mut().say(&s::seek_stopped());
@@ -387,7 +418,9 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			let Some(now) = receiver::state(&url) else {
 				return a.borrow_mut().say(&s::receiver_gone());
 			};
-			*seek.borrow_mut() = Some((Seek::new(up), now.hz, Instant::now()));
+			// Still on its way from the last step.
+			let asked = if now.waiting { t.get().0 } else { now.hz };
+			*seek.borrow_mut() = Some(Seeking { search: Seek::new(up), up, asked, since: Instant::now(), there: false });
 			a.borrow_mut().say(&s::seeking());
 		});
 	}
@@ -744,7 +777,7 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		}
 		refused = now.refused;
 		let mut seeking = seek.borrow_mut();
-		let Some((search, asked, since)) = seeking.as_mut() else {
+		let Some(Seeking { search, up, asked, since, there }) = seeking.as_mut() else {
 			return;
 		};
 		if now.refused || !now.can_seek() || since.elapsed() > SETTLES * 2 {
@@ -754,7 +787,8 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 		// Now one tick more, now one less: a steady beat is what robots keep.
 		let odd = SystemTime::now().duration_since(UNIX_EPOCH).is_ok_and(|t| t.subsec_micros() % 2 == 1);
 		let listens = if odd { SEEK_LISTENS + Duration::from_millis(500) } else { SEEK_LISTENS };
-		if now.waiting || now.hz != *asked || since.elapsed() < listens {
+		// Its first answer from there still has the signal of the frequency before.
+		if now.waiting || now.hz != *asked || !std::mem::replace(there, true) || since.elapsed() < listens {
 			return;
 		}
 		let (hz, end) = match search.next(&now) {
@@ -762,16 +796,18 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 			Sought::Found(hz) => (hz, Some(true)),
 			Sought::Nothing(hz) => (hz, Some(false)),
 		};
-		(*asked, *since) = (hz, Instant::now());
+		(*asked, *since, *there) = (hz, Instant::now(), false);
+		let ended = now.step(now.hz, None, *up) == now.hz;
 		if end.is_some() {
 			*seeking = None;
 		}
 		drop(seeking);
-		if hz != now.hz {
+		// On the station already it is not tuned again, only said.
+		if hz != now.hz || end == Some(true) {
 			go(hz, end == Some(true));
 		}
 		if end == Some(false) {
-			a.borrow_mut().say(&s::seek_nothing());
+			a.borrow_mut().say(&if ended { s::seek_end() } else { s::seek_nothing() });
 		}
 	});
 	timer.start(REFRESH_MS, false);
@@ -784,16 +820,16 @@ pub fn show(app: &Rc<RefCell<App>>) -> Option<Action> {
 	next
 }
 
-/// The receiver on the frequency it is on now, as its own station.
-fn add_tuned(app: &mut App, station: &Station) {
-	let Some((state, url)) = receiver::state(&station.url).and_then(|r| r.link().map(|l| (r, l))) else {
-		return app.say(&s::receiver_gone());
-	};
-	let tuned = state.saved(station, url);
-	if app.library.is_favorite_station(&tuned) {
-		return app.say(&format!("{}{}{}", tuned.name, s::is_already_in(), s::favorites_list()));
+/// The receiver on the frequency it is on, or was just sent to (`asked`), as its own station.
+fn tuned(app: &mut App, station: &Station, asked: u64) -> Option<Station> {
+	let saved = receiver::state(&station.url).and_then(|mut state| {
+		if state.waiting {
+			state.hz = asked;
+		}
+		state.link().map(|link| state.saved(station, link))
+	});
+	if saved.is_none() {
+		app.say(&s::receiver_gone());
 	}
-	app.library.toggle_favorite(&tuned);
-	app.save_library();
-	app.say(&s::added_to_favorites());
+	saved
 }

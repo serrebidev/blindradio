@@ -35,6 +35,8 @@ struct Told {
 	mono: bool,
 	/// Control connections open now.
 	users: u32,
+	/// Other people on it.
+	others: u32,
 	/// How often its page was read.
 	pages: u32,
 }
@@ -55,7 +57,7 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 			.find(|(k, _)| k.eq_ignore_ascii_case("content-length")).and_then(|(_, v)| v.trim().parse().ok());
 		// Closing on a body nobody read would lose the answer.
 		sock.read_exact(&mut vec![0; body.unwrap_or(0)]).await.ok()?;
-		let (khz, mono, users) = { let told = told.lock().unwrap(); (told.khz, u8::from(told.mono), told.users + 2) };
+		let (khz, mono, users) = { let told = told.lock().unwrap(); (told.khz, u8::from(told.mono), told.users + told.others) };
 		let (kind, body) = match path.as_str() {
 			"/api" => ("application/json", format!(r#"{{"freq":"{:.3}","sig":"48.4","ps":" KISS ","rt0":"","rt1":"","stForced":"{mono}","users":{users}}}"#, f64::from(khz) / 1000.0)),
 			"/status.json" => ("application/json", BANDS.into()),
@@ -165,7 +167,10 @@ async fn answer(mut sock: TcpStream, page: &'static str, told: Shared) -> Option
 
 fn serve(page: &'static str) -> (String, Shared) {
 	let told = Shared::default();
-	told.lock().unwrap().khz = 94_300;
+	{
+		let mut told = told.lock().unwrap();
+		(told.khz, told.others) = (94_300, 2);
+	}
 	let (tx, rx) = std::sync::mpsc::channel();
 	let shared = told.clone();
 	std::thread::spawn(move || {
@@ -239,6 +244,29 @@ fn fm_dx_plays_and_tunes_only_when_asked() {
 	until("mono", || state_is(&url, |s| s.mono == Some(true) && !s.refused));
 	drop(stream);
 	until("the session to end", || receiver::state(&url).is_none());
+}
+
+#[test]
+fn a_saved_fm_dx_frequency_moves_nobody_else() {
+	let (base, told) = serve(FM);
+	let url = format!("{base}#freq=98500000");
+	let engine = engine();
+	let stream = play(&engine, &url);
+	until("the frequency", || state_is(&url, |s| s.hz == 94_300_000 && s.tunable));
+	std::thread::sleep(Duration::from_millis(1000));
+	assert!(!told.lock().unwrap().commands.iter().any(|c| c.starts_with('T')), "others are listening");
+	drop(stream);
+	until("the session to end", || receiver::state(&url).is_none());
+	until("the server to notice", || told.lock().unwrap().users == 0);
+
+	told.lock().unwrap().others = 0;
+	// Another connection of our own, on the page itself, is not somebody else.
+	let first = play(&engine, &base);
+	until("our first connection", || state_is(&base, |s| s.tunable) && told.lock().unwrap().users == 1);
+	let stream = play(&engine, &url);
+	until("the saved frequency", || state_is(&url, |s| s.hz == 98_500_000 && s.tunable && !s.refused));
+	assert_eq!(receiver::state(&url).unwrap().link().unwrap(), url);
+	drop((first, stream));
 }
 
 #[test]
@@ -359,7 +387,7 @@ fn a_spy_server_plays_and_tunes() {
 	until("the frequency", || state_is(&url, |s| s.hz == 98_000_000 && s.signal.is_some()));
 	assert!(receiver::tune(&url, 101_100_000, None));
 	until("the command", || told.lock().unwrap().contains(&[101, 101_100_000]));
-	assert_eq!(receiver::state(&url).unwrap().stereo, Some(false), "no pilot");
+	until("no pilot", || state_is(&url, |s| s.stereo == Some(false)));
 }
 
 /// Writes as `name` and waits for the answer: what is spoken.

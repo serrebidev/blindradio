@@ -5,6 +5,14 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.47
+
+- Tune Receiver: Seek Down and Tune and Seek Up and Tune stop on the next station and say its frequency. Before, a seek often went past stations. It now stops as soon as the receiver hears stereo or reads RDS, and also finds stations that stand close together. At the end of the band it says so.
+- Tune Receiver: Add Frequency to Favorites now works for FM-DX and SpyServer receivers too.
+- New: Add Frequency to Main Channel List in Tune Receiver puts the receiver, on the frequency it is on, in the list of the main window.
+- A saved FM-DX receiver goes to its frequency when nobody else is listening. With others on it, it stays where they have it.
+- Tune Receiver shows the signal, stereo and station of an FM-DX receiver as they change, not every three seconds.
+
 ## 0.3.46
 
 - Tune Receiver opens over Browse, Search and the other lists. Escape goes back there, on the same station, and Search still has its results. Before, you were in the main window and the search was gone. The Equalizer, Song History, Settings, Add Custom Station and Detect Audio Stream on Page now do the same.

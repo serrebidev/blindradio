@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: blindradio 0.3.28\n"
+"Project-Id-Version: blindradio 0.3.46\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 08:13-0700\n"
+"POT-Creation-Date: 2026-12-31 22:44-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -551,6 +551,9 @@ msgstr ""
 msgid "Could not open the browser"
 msgstr ""
 
+msgid "Your system's software manager updates this copy"
+msgstr ""
+
 msgid "Check for &Updates"
 msgstr ""
 
@@ -864,9 +867,6 @@ msgstr ""
 msgid "Alarm"
 msgstr ""
 
-msgid "Alarm: "
-msgstr ""
-
 msgid "Recording problem: "
 msgstr ""
 
@@ -874,6 +874,9 @@ msgid "Song recognition failed: "
 msgstr ""
 
 msgid "Clear the filter to delete stations here"
+msgstr ""
+
+msgid "Alarm: "
 msgstr ""
 
 msgid "Start (YYYY-MM-DD HH:MM, local)"
@@ -963,6 +966,21 @@ msgstr ""
 msgid "Check for &Updates automatically"
 msgstr ""
 
+msgid "Play a soun&d when a search is done"
+msgstr ""
+
+msgid "Sync &favorites through this shared folder"
+msgstr ""
+
+msgid "&Browse for Shared Folder…"
+msgstr ""
+
+msgid "Shared Folder for Favorites"
+msgstr ""
+
+msgid "Favorites not synced: "
+msgstr ""
+
 msgid "&Report plays to Radio Browser"
 msgstr ""
 
@@ -1038,8 +1056,22 @@ msgstr ""
 msgid "This receiver does not let listeners tune"
 msgstr ""
 
-msgid ""
-"&Frequency in {unit}, changes it for everyone, other listeners: {count}, Up and Down step"
+msgid "Receiver not connected"
+msgstr ""
+
+msgid "The receiver did not take the change"
+msgstr ""
+
+msgid "Frequency"
+msgstr ""
+
+msgid "&Frequency in {unit}, Up and Down step"
+msgstr ""
+
+msgid "&Frequency in {unit}, changes it for everyone listening, Up and Down step"
+msgstr ""
+
+msgid "&Frequency in {unit}, changes it for everyone, other listeners: {count}, Up and Down step"
 msgstr ""
 
 msgid "&Band, then Tune"
@@ -1063,10 +1095,10 @@ msgstr ""
 msgid "&Program"
 msgstr ""
 
-msgid "See&k Down"
+msgid "See&k Down and Tune"
 msgstr ""
 
-msgid "Seek &Up"
+msgid "Seek &Up and Tune"
 msgstr ""
 
 msgid "Seeking"
@@ -1076,6 +1108,9 @@ msgid "Seek stopped"
 msgstr ""
 
 msgid "No station found, seek again to go on"
+msgstr ""
+
+msgid "No station found up to the end of the band"
 msgstr ""
 
 msgid "More Contro&ls"
@@ -1099,25 +1134,16 @@ msgstr ""
 msgid "Transmitter distance"
 msgstr ""
 
+msgid "Stereo"
+msgstr ""
+
+msgid "Mono"
+msgstr ""
+
 msgid "Receiver moved to {frequency}"
 msgstr ""
 
 msgid "Other listeners"
-msgstr ""
-
-msgid "Receiver not connected"
-msgstr ""
-
-msgid "The receiver did not take the change"
-msgstr ""
-
-msgid "Frequency"
-msgstr ""
-
-msgid "&Frequency in {unit}, Up and Down step"
-msgstr ""
-
-msgid "&Frequency in {unit}, changes it for everyone listening, Up and Down step"
 msgstr ""
 
 msgid "Enter a frequency within {range}"
@@ -1132,7 +1158,115 @@ msgstr ""
 msgid "&Mode"
 msgstr ""
 
+msgid "Filter &Width in kHz, or Automatic"
+msgstr ""
+
+msgid "Filter {width}"
+msgstr ""
+
+msgid "Enter a filter width from 0.05 kHz, or Automatic"
+msgstr ""
+
+msgid "Low Cut in H&z from the frequency"
+msgstr ""
+
+msgid "&High Cut in Hz from the frequency"
+msgstr ""
+
+msgid "Filter {low} to {high} Hz"
+msgstr ""
+
+msgid "Enter a low cut and a higher high cut, in Hz"
+msgstr ""
+
+msgid "Frequenc&y Directory…"
+msgstr ""
+
+msgid "Frequency Directory, from EiBi"
+msgstr ""
+
+msgid "&Search for a station, country, language or kHz, then Enter"
+msgstr ""
+
+msgid "Only What Is On &Now"
+msgstr ""
+
+msgid "&Results"
+msgstr ""
+
+msgid "{count} found"
+msgstr ""
+
+msgid "First {shown} of {count} found"
+msgstr ""
+
+msgid "Loading schedules"
+msgstr ""
+
+msgid "Schedules not loaded: "
+msgstr ""
+
+msgid "S&quelch, silent below"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Text Decode&r"
+msgstr ""
+
+msgid "To&ne to Decode in Hz"
+msgstr ""
+
+msgid "Enter a tone from {range} Hz"
+msgstr ""
+
+msgid "Decoded Te&xt"
+msgstr ""
+
+msgid "Force Mon&o for everyone listening"
+msgstr ""
+
+msgid "Rece&iver Chat…"
+msgstr ""
+
+msgid "Receiver Chat"
+msgstr ""
+
+msgid "Message &List"
+msgstr ""
+
+msgid "Your &Name"
+msgstr ""
+
+msgid "&Message, everyone on this receiver can read it"
+msgstr ""
+
+msgid "&Send"
+msgstr ""
+
+msgid "Message sent"
+msgstr ""
+
+msgid "&Ask to Tune…"
+msgstr ""
+
+msgid "Ask to Tune"
+msgstr ""
+
+msgid "Frequency in {unit}"
+msgstr ""
+
+msgid "Could someone tune to {frequency}, please?"
+msgstr ""
+
+msgid "Enter a frequency"
+msgstr ""
+
 msgid "&Tune"
+msgstr ""
+
+msgid "&Details"
 msgstr ""
 
 msgid "Range"
@@ -1142,6 +1276,9 @@ msgid "Signal"
 msgstr ""
 
 msgid "&Add Frequency to Favorites"
+msgstr ""
+
+msgid "Add Frequency to Main &Channel List"
 msgstr ""
 
 msgid "C&lear Recent Searches"
@@ -1159,16 +1296,10 @@ msgstr ""
 msgid "Station &Info…"
 msgstr ""
 
-msgid "Your system's software manager updates this copy"
-msgstr ""
-
 msgid "Pla&ying Station Info…"
 msgstr ""
 
 msgid "Station Info"
-msgstr ""
-
-msgid "&Details"
 msgstr ""
 
 msgid "Location"
@@ -1402,9 +1533,6 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-msgid "Off"
-msgstr ""
-
 msgid "Buffer &Minutes (blank is global)"
 msgstr ""
 
@@ -1421,12 +1549,6 @@ msgid "Equalizer Pre&set"
 msgstr ""
 
 msgid "Audio &Channels"
-msgstr ""
-
-msgid "Stereo"
-msgstr ""
-
-msgid "Mono"
 msgstr ""
 
 msgid "Left Channel Only"
@@ -1787,6 +1909,10 @@ msgstr ""
 msgid "&Alt"
 msgstr ""
 
+#. TRANSLATORS: Checkbox in the Set Shortcut dialog that includes the physical Control key in the shortcut, on macOS.
+msgid "Co&ntrol"
+msgstr ""
+
 #. TRANSLATORS: Checkbox in the Set Shortcut dialog that includes the Shift modifier in the shortcut.
 msgid "&Shift"
 msgstr ""
@@ -1881,121 +2007,4 @@ msgid "Show or hide the window"
 msgstr ""
 
 msgid "Close the app"
-msgstr ""
-
-msgid "Play a soun&d when a search is done"
-msgstr ""
-
-msgid "Sync &favorites through this shared folder"
-msgstr ""
-
-msgid "&Browse for Shared Folder…"
-msgstr ""
-
-msgid "Shared Folder for Favorites"
-msgstr ""
-
-msgid "Favorites not synced: "
-msgstr ""
-
-msgid "Filter &Width in kHz, or Automatic"
-msgstr ""
-
-msgid "Filter {width}"
-msgstr ""
-
-msgid "Enter a filter width from 0.05 kHz, or Automatic"
-msgstr ""
-
-msgid "Low Cut in H&z from the frequency"
-msgstr ""
-
-msgid "&High Cut in Hz from the frequency"
-msgstr ""
-
-msgid "Filter {low} to {high} Hz"
-msgstr ""
-
-msgid "Enter a low cut and a higher high cut, in Hz"
-msgstr ""
-
-msgid "Frequenc&y Directory…"
-msgstr ""
-
-msgid "Frequency Directory, from EiBi"
-msgstr ""
-
-msgid "&Search for a station, country, language or kHz, then Enter"
-msgstr ""
-
-msgid "Only What Is On &Now"
-msgstr ""
-
-msgid "&Results"
-msgstr ""
-
-msgid "{count} found"
-msgstr ""
-
-msgid "First {shown} of {count} found"
-msgstr ""
-
-msgid "Loading schedules"
-msgstr ""
-
-msgid "Schedules not loaded: "
-msgstr ""
-
-msgid "S&quelch, silent below"
-msgstr ""
-
-msgid "Text Decode&r"
-msgstr ""
-
-msgid "To&ne to Decode in Hz"
-msgstr ""
-
-msgid "Enter a tone from {range} Hz"
-msgstr ""
-
-msgid "Decoded Te&xt"
-msgstr ""
-
-msgid "Force Mon&o for everyone listening"
-msgstr ""
-
-msgid "Rece&iver Chat…"
-msgstr ""
-
-msgid "Receiver Chat"
-msgstr ""
-
-msgid "Message &List"
-msgstr ""
-
-msgid "Your &Name"
-msgstr ""
-
-msgid "&Message, everyone on this receiver can read it"
-msgstr ""
-
-msgid "&Send"
-msgstr ""
-
-msgid "Message sent"
-msgstr ""
-
-msgid "&Ask to Tune…"
-msgstr ""
-
-msgid "Ask to Tune"
-msgstr ""
-
-msgid "Frequency in {unit}"
-msgstr ""
-
-msgid "Could someone tune to {frequency}, please?"
-msgstr ""
-
-msgid "Enter a frequency"
 msgstr ""

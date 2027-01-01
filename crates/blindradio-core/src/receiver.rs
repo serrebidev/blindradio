@@ -65,6 +65,11 @@ pub(crate) const AMERICAN: &str = "region=2";
 const SEEK_STEPS: u32 = 20;
 /// How much stronger than the emptiest frequency met a station is.
 const SEEK_RISE: i32 = 10;
+/// How much weaker the next frequency is when a station was the top. Beside a strong one, several
+/// are about the same.
+const SEEK_FALL: i32 = 6;
+/// Below this many dBf an FM-DX receiver plays mostly hiss, whatever it makes of the RDS.
+const FM_CLEAR: i32 = 20;
 /// Where a KiwiSDR starts when nothing was tuned before: a time signal, heard almost everywhere.
 const KIWI_START_HZ: u64 = 5_000_000;
 /// The owner's time limit or a full receiver: connecting again would only push in.
@@ -764,9 +769,15 @@ impl State {
 	}
 
 	/// The address that opens this receiver on this frequency, in the form its own site uses.
-	/// `None` for FM-DX and SpyServer: opening a saved station must not retune a radio others are hearing.
+	/// FM-DX and SpyServer have no such form, so theirs is ours. An FM-DX receiver goes there only
+	/// when nobody else is on it: see `alone`.
 	pub fn link(&self) -> Option<String> {
-		let (hz, mode) = (self.hz, self.mode?.id);
+		let hz = self.hz;
+		if self.kind.is_shared() {
+			let region = if self.kind == Kind::SpyServer && self.region == 2 { format!("{AMERICAN},") } else { String::new() };
+			return (hz > 0).then(|| format!("{}#{region}freq={hz}", self.page));
+		}
+		let mode = self.mode?.id;
 		match self.kind {
 			Kind::FmDx | Kind::SpyServer => None,
 			Kind::Kiwi => Some(format!("{}?f={}{mode}", self.page, trimmed(hz, 1000))),
@@ -803,7 +814,7 @@ impl State {
 	pub fn saved(&self, station: &Station, link: String) -> Station {
 		// Saved again from a saved one: its old frequency goes.
 		let name = station.name.rsplit_once(" - ")
-			.filter(|(_, end)| end.contains(" kHz ") || end.contains(" MHz "))
+			.filter(|(_, end)| end.starts_with(|c: char| c.is_ascii_digit()) && (end.contains(" kHz") || end.contains(" MHz")))
 			.map_or(station.name.as_str(), |(name, _)| name);
 		Station {
 			id: format!("receiver:{link}"),
@@ -826,11 +837,16 @@ pub enum Sought {
 }
 
 /// Looks for the next FM station, one step at a time. The caller tunes and measures.
+///
+/// Stereo or RDS tells a station at once. On strength alone it takes one step more, to see whether
+/// that was the top.
 #[derive(Debug)]
 pub struct Seek {
 	up: bool,
 	/// The strength it started at, until that station is behind.
 	leaving: Option<i32>,
+	/// The strength and RDS code it started at.
+	from: (i32, Option<String>),
 	floor: i32,
 	best: Option<(u64, i32)>,
 	steps: u32,
@@ -838,24 +854,39 @@ pub struct Seek {
 
 impl Seek {
 	pub fn new(up: bool) -> Seek {
-		Seek { up, leaving: None, floor: i32::MAX, best: None, steps: 0 }
+		Seek { up, leaving: None, from: (0, None), floor: 0, best: None, steps: 0 }
 	}
 
 	/// `state` as measured on the frequency asked for last.
 	pub fn next(&mut self, state: &State) -> Sought {
 		let (hz, signal) = (state.hz, state.signal.unwrap_or(i32::MIN / 2));
 		if self.steps == 0 {
-			self.leaving = Some(signal);
+			(self.leaving, self.floor) = (Some(signal), signal);
+			self.from = (signal, state.pi.clone());
 		} else {
 			self.floor = self.floor.min(signal);
-			if self.leaving.is_some_and(|from| signal <= from - SEEK_RISE || self.steps > 3) {
+			if self.leaving.is_some_and(|from| signal.abs_diff(from) >= SEEK_RISE as u32 || self.steps > 3) {
 				self.leaving = None;
 			}
-			match self.best {
-				// A strong station is heard beside its own frequency too: its top is the one before.
-				Some((top, strength)) if signal <= strength => return Sought::Found(top),
-				_ if self.leaving.is_none() && signal >= self.floor.saturating_add(SEEK_RISE) => self.best = Some((hz, signal)),
-				_ => {}
+			// A strong station is heard beside its own frequency too: its top is the one before.
+			if let Some((top, strength)) = self.best && signal <= strength - SEEK_FALL {
+				return Sought::Found(top);
+			}
+			// One step off, the station just left can still be read.
+			let same = self.steps == 1 && state.pi.is_some() && state.pi == self.from.1 && signal <= self.from.0;
+			let named = !same && (state.pi.is_some() || state.stereo == Some(true));
+			// An FM-DX tuner knows neither beside a station. Software radios do, 100 kHz off.
+			let exact = state.kind == Kind::FmDx || state.usual_step() >= 200_000;
+			if state.kind != Kind::FmDx || signal >= FM_CLEAR {
+				if named && exact {
+					return Sought::Found(hz);
+				}
+				if self.leaving.is_none()
+					&& self.best.is_none_or(|(_, strength)| signal > strength)
+					&& (named || signal >= self.floor.saturating_add(SEEK_RISE))
+				{
+					self.best = Some((hz, signal));
+				}
 			}
 		}
 		let on = state.step(hz, None, self.up);
@@ -940,7 +971,11 @@ pub fn change(station_url: &str, change: Change) -> bool {
 /// Whether this address is a receiver's, connected or not. Opening one holds a listening slot on
 /// somebody's radio, so only a play does it.
 pub fn is_known(station_url: &str) -> bool {
-	Url::parse(station_url).is_ok_and(|u| u.port() == Some(8073) || kiwi_proxied(&u))
+	Url::parse(station_url).is_ok_and(|u| {
+		u.port() == Some(8073) || kiwi_proxied(&u) || u.scheme() == "sdr"
+			// Saved on a frequency: warming it would tune it.
+			|| u.fragment().is_some_and(|f| f.starts_with("freq="))
+	})
 		|| KNOWN.lock().contains_key(station_url)
 }
 
@@ -1034,7 +1069,7 @@ impl Registered {
 			state.text.clear();
 		}
 		if state.hz != to.hz {
-			(state.station, state.pi) = (None, None);
+			(state.station, state.pi, state.stereo) = (None, None, None);
 		}
 		(state.hz, state.mode) = (to.hz, to.mode);
 		(state.width, state.edges, state.squelch) = (to.width, to.edges, to.squelch);
@@ -1107,10 +1142,9 @@ fn uber_base(at: &Url) -> Url {
 }
 
 /// The frequency in a receiver's own link: `?f=4625.00usbz10`, `#freq=7055000,mod=lsb`,
-/// `?freq=7055000&mode=lsb`.
+/// `?freq=7055000&mode=lsb`. Ours for the others: `#freq=98500000`, `#region=2,freq=98500000`.
 fn link_tuning(kind: Kind, url: &Url) -> Option<Tuning> {
 	match kind {
-		Kind::FmDx | Kind::SpyServer => None,
 		Kind::Kiwi => {
 			let value = url.query_pairs().find(|(k, _)| k == "f")?.1.into_owned();
 			let end = value.find(|c: char| !(c.is_ascii_digit() || c == '.')).unwrap_or(value.len());
@@ -1121,7 +1155,7 @@ fn link_tuning(kind: Kind, url: &Url) -> Option<Tuning> {
 				.max_by_key(|m| m.id.len());
 			Some(Tuning::new(hz, mode.or(kind.mode("am"))))
 		}
-		Kind::OpenWebRx => {
+		Kind::OpenWebRx | Kind::FmDx | Kind::SpyServer => {
 			let fields: HashMap<&str, &str> = url.fragment()?.split(',')
 				.filter_map(|f| f.split_once('='))
 				.collect();
@@ -1211,7 +1245,7 @@ pub(crate) fn detect(asked: &str, at: &Url, html: &str) -> Option<Page> {
 /// `sdr://host:port`, the address SpyServers are handed around by. There is no page to read.
 pub(crate) fn spy_server(address: &str) -> Option<Page> {
 	let url = Url::parse(address).ok().filter(|u| u.scheme() == "sdr" && u.host_str().is_some())?;
-	Some(Page::bare(Kind::SpyServer, url))
+	Some(Page { tuning: link_tuning(Kind::SpyServer, &url), ..Page::bare(Kind::SpyServer, url) })
 }
 
 /// Whether the FM-DX page at this address lets guests tune.
@@ -1416,7 +1450,7 @@ async fn fm_dx(
 	};
 	tokio::select! {
 		ended = listen => ended,
-		() = fm_dx_state(client, page, &session, commands, titles) => Ok(()),
+		() = fm_dx_state(client, page, station_url, &session, commands, titles) => Ok(()),
 		() = fm_dx_place(client, page, &session) => Ok(()),
 		() = chat::follow(client, &page.base, &session, posts, None) => Ok(()),
 	}
@@ -1432,6 +1466,20 @@ async fn fm_dx_place(client: &Client, page: &Page, session: &Registered) {
 		(state.region, state.am_channel) = (2, 10_000);
 	}
 	std::future::pending().await
+}
+
+/// Whether nobody else is on this FM-DX receiver. Asked before its `text` opens, for that counts us
+/// too, though not at once. Our own other connections, such as the one being left, do not count.
+async fn alone(client: &Client, api: &Url, station_url: &str, session: &Registered) -> bool {
+	let Ok(now) = crate::net::get_json::<Value>(client, api.as_str()).await else {
+		return false;
+	};
+	let page = |url: &str| Url::parse(url).ok().map(|u| base_of(&u));
+	let here = page(station_url);
+	let ours = SESSIONS.lock().iter()
+		.filter(|s| !Arc::ptr_eq(&s.state, &session.0) && page(&s.station_url) == here)
+		.count();
+	number(&now["users"]).is_some_and(|n| n as usize <= ours)
 }
 
 /// The next thing an FM-DX receiver says about itself, if it is text.
@@ -1452,6 +1500,7 @@ async fn fm_dx_said(control: &mut Option<Socket>) -> Result<Option<Value>> {
 async fn fm_dx_state(
 	client: &Client,
 	page: &Page,
+	station_url: &str,
 	session: &Registered,
 	mut commands: mpsc::UnboundedReceiver<Change>,
 	titles: &Sender<Option<String>>,
@@ -1459,11 +1508,23 @@ async fn fm_dx_state(
 	let Ok(api) = page.base.join("api") else {
 		return std::future::pending().await;
 	};
+	// Saved on a frequency. It moves the radio for everybody on it, so only with nobody there.
+	let mut saved = page.first_tuning(station_url).map(|t| t.hz)
+		.filter(|hz| page.guests_tune && session.0.lock().covers(*hz));
+	if saved.is_some() && !alone(client, &api, station_url, session).await {
+		saved = None;
+	}
 	let mut control = socket(client, &page.base, "text").await.ok();
 	let mut latest = None;
 	let mut due = tokio::time::Instant::now();
 	// What was asked for last, and how many more answers may still show the old state.
 	let mut asked: Option<(Option<u64>, Option<bool>, u32)> = None;
+	if let (Some(hz), Some(socket)) = (saved, &mut control)
+		&& say(socket, format!("T{}", hz / 1000)).await.is_ok()
+	{
+		asked = Some((Some(hz), None, FM_CONFIRMS));
+		due += FM_CONFIRM;
+	}
 	let (mut before, mut said) = (String::new(), String::new());
 	loop {
 		tokio::select! {
@@ -1520,6 +1581,10 @@ async fn fm_dx_state(
 				if lost {
 					control = None;
 				}
+				// A lost connection comes back here, not to where it was saved.
+				if let Some(hz) = tune.filter(|_| page.tuning.is_some()) {
+					LAST.lock().insert(station_url.to_owned(), Tuning::new(hz, None));
+				}
 				asked = (!lost).then_some((tune, mono, FM_CONFIRMS));
 				let mut state = session.0.lock();
 				(state.refused, state.waiting) = (lost, !lost);
@@ -1529,7 +1594,16 @@ async fn fm_dx_state(
 			}
 			said = fm_dx_said(&mut control) => {
 				match said {
-					Ok(Some(now)) if !now["freq"].is_null() => latest = Some(now),
+					Ok(Some(now)) if !now["freq"].is_null() => {
+						// The first answer after tuning still has the old station's signal, and RDS
+						// comes later: a seek needs what follows.
+						let mut state = session.0.lock();
+						if asked.is_none() && fm_dx_hz(&now) == Some(state.hz) {
+							state.hear(&now);
+						}
+						drop(state);
+						latest = Some(now);
+					}
 					Ok(_) => {}
 					Err(_) => control = None,
 				}
@@ -1546,17 +1620,13 @@ async fn fm_dx_state(
 				Err(_) => continue,
 			},
 		};
-		let Some(hz) = number(&now["freq"]).and_then(|f| hz_of(&f.to_string(), 1_000_000)) else {
+		let Some(hz) = fm_dx_hz(&now) else {
 			continue;
 		};
 		let title = {
 			let mut state = session.0.lock();
 			state.hz = hz;
-			state.signal = number(&now["sig"]).map(|s| s.round() as i32);
-			state.station = sender(&now);
-			state.pi = rds(&now, "pi").filter(|pi| pi != "?");
-			state.distance = state.pi.is_some().then(|| number(&now["txInfo"]["dist"])).flatten().map(|km| km.round() as u32);
-			state.stereo = flag(&now["st"]);
+			state.hear(&now);
 			let is = |value: &Value, name: &str| number(value).is_some_and(|v| v.to_string() == name);
 			state.antenna = page.antennas.iter().position(|a| is(&now["ant"], &a.value));
 			state.width = page.widths.iter()
@@ -1588,6 +1658,21 @@ async fn fm_dx_state(
 			let _ = titles.send(Some(title.clone()));
 		}
 		before = title;
+	}
+}
+
+fn fm_dx_hz(now: &Value) -> Option<u64> {
+	hz_of(&number(&now["freq"])?.to_string(), 1_000_000)
+}
+
+impl State {
+	/// The station an FM-DX receiver is hearing.
+	fn hear(&mut self, now: &Value) {
+		self.signal = number(&now["sig"]).map(|s| s.round() as i32);
+		self.station = sender(now);
+		self.pi = rds(now, "pi").filter(|pi| pi != "?");
+		self.distance = self.pi.is_some().then(|| number(&now["txInfo"]["dist"])).flatten().map(|km| km.round() as u32);
+		self.stereo = flag(&now["st"]);
 	}
 }
 
@@ -2481,7 +2566,12 @@ mod tests {
 		let link = tuned.link().unwrap();
 		assert_eq!(link, "http://kiwi.example:8073/?f=4625.5usb");
 		assert_eq!(kiwi(&link), Some((4_625_500, "usb")));
-		assert_eq!(state(Kind::FmDx, 98_500_000, None, 64_000_000, 108_000_000).link(), None);
+		let fm = State { page: "http://fm.example/".into(), ..state(Kind::FmDx, 98_500_000, None, 64_000_000, 108_000_000) };
+		let link = fm.link().unwrap();
+		assert_eq!(link, "http://fm.example/#freq=98500000");
+		assert_eq!(link_tuning(Kind::FmDx, &url(&link)).unwrap().hz, 98_500_000);
+		assert!(is_known(&link), "never warmed: that would tune it");
+		let link = tuned.link().unwrap();
 
 		let hill = Station {
 			id: "kiwi:x".into(),
@@ -2494,6 +2584,8 @@ mod tests {
 		let once = tuned.saved(&hill, link.clone());
 		assert_eq!(once.name, "Hill - North - 4625.5 kHz USB");
 		assert_eq!(tuned.saved(&once, link).name, once.name);
+		let once = fm.saved(&hill, "x".into());
+		assert_eq!((once.name.as_str(), fm.saved(&once, "x".into()).name), ("Hill - North - 98.5 MHz", once.name.clone()));
 	}
 
 	#[test]
@@ -2661,6 +2753,54 @@ mod tests {
 		assert_eq!(seek(100_000, true), Sought::Nothing(102_000_000), "no sweep over the band");
 	}
 
+	/// Steps through what real receivers said, by kHz: signal, stereo, RDS code.
+	fn sought(kind: Kind, region: u64, from: u64, band: &[(u64, i32, bool, Option<&str>)]) -> (Sought, u32) {
+		let (mut seek, mut hz, mut steps) = (Seek::new(true), from * 1000, 0);
+		loop {
+			let (_, signal, stereo, pi) = *band.iter().find(|b| b.0 * 1000 == hz).unwrap();
+			let here = State {
+				signal: Some(signal),
+				stereo: Some(stereo),
+				pi: pi.map(str::to_owned),
+				region,
+				..state(kind, hz, None, FM_LOW, FM_HIGH)
+			};
+			match seek.next(&here) {
+				Sought::Try(next) => (hz, steps) = (next, steps + 1),
+				end => return (end, steps),
+			}
+		}
+	}
+
+	#[test]
+	fn seek_stops_on_a_station_without_going_past_it() {
+		let sofia = [
+			(97_600, 85, true, Some("8389")), (97_700, 32, false, None), (97_800, 22, false, None), (97_900, 19, false, None),
+			(98_000, 29, true, None), (98_100, 18, false, None), (98_200, 52, false, None), (98_300, 88, true, Some("8388")),
+			(98_400, 47, false, None),
+		];
+		assert_eq!(sought(Kind::FmDx, 0, 97_600, &sofia), (Sought::Found(98_000_000), 4));
+		assert_eq!(sought(Kind::FmDx, 0, 98_000, &sofia), (Sought::Found(98_300_000), 3));
+		// A full band, where nothing is 10 dB above the rest.
+		let ohio = [(101_100, 36, true, None), (101_300, 43, true, Some("773E")), (101_500, 39, true, None)];
+		assert_eq!(sought(Kind::FmDx, 2, 101_100, &ohio), (Sought::Found(101_300_000), 1));
+		// Mono and without RDS only strength tells, one step later.
+		let mono = [(99_900, 43, true, None), (100_100, 58, false, None), (100_300, 30, false, None)];
+		assert_eq!(sought(Kind::FmDx, 2, 99_900, &mono), (Sought::Found(100_100_000), 2));
+		// The station just left, read from beside it, and one too weak to hear.
+		let weak = [
+			(97_600, 85, true, Some("8389")), (97_700, 60, true, Some("8389")), (97_800, 8, false, None), (97_900, 12, true, Some("842A")),
+			(98_000, 6, false, None), (98_100, 40, true, Some("C31E")),
+		];
+		assert_eq!(sought(Kind::FmDx, 0, 97_600, &weak).0, Sought::Found(98_100_000));
+		// The splash of a strong station is no station.
+		let strong = [(92_000, 31, false, None), (92_100, 21, false, None), (92_200, 51, false, None), (92_300, 50, false, None), (92_400, 87, true, Some("837D"))];
+		assert_eq!(sought(Kind::FmDx, 0, 92_000, &strong).0, Sought::Found(92_400_000));
+		// A software radio hears stereo beside a station too.
+		let spy = [(97_600, -50, false, None), (97_700, -30, true, None), (97_800, -20, true, None), (97_900, -31, true, None)];
+		assert_eq!(sought(Kind::SpyServer, 0, 97_600, &spy).0, Sought::Found(97_800_000));
+	}
+
 	#[test]
 	fn an_fm_dx_page_lists_what_guests_can_change() {
 		let at = url("http://f.example/");
@@ -2681,7 +2821,11 @@ mod tests {
 		assert_eq!((page.kind, page.base.port()), (Kind::SpyServer, Some(5555)));
 		assert!(spy_server("http://radio.example:5555").is_none());
 		let shared = state(Kind::SpyServer, 98_500_000, None, FM_LOW, FM_HIGH);
-		assert_eq!((shared.unit(), shared.link()), ("MHz", None));
+		assert_eq!(shared.unit(), "MHz");
+		let american = State { region: 2, page: "sdr://radio.example:5555/".into(), ..shared };
+		let link = american.link().unwrap();
+		assert_eq!(link, "sdr://radio.example:5555/#region=2,freq=98500000");
+		assert_eq!(spy_server(&link).unwrap().tuning.unwrap().hz, 98_500_000);
 	}
 
 	#[test]

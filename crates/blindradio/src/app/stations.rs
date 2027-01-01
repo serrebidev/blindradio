@@ -359,6 +359,30 @@ impl App {
 		}
 	}
 
+	/// Into the list the main window shows, at its end.
+	pub fn add_to_main_list(&mut self, station: &Station) {
+		let main = self.settings.main_list.as_deref();
+		if main == Some(FAVORITES_LIST) {
+			self.add_favorite_to(&[], station);
+			return self.refresh_dial();
+		}
+		if let Some(id) = dial_collection(&self.library, main).map(|c| c.id.clone()).filter(|id| id != CUSTOM) {
+			return self.add_to_collection_folder(&id, &[], station);
+		}
+		// All of them at once is no list of its own. Custom Stations is in it, and takes only
+		// stations made as custom ones.
+		let custom = |lib: &Library| lib.collections.iter().find(|c| c.id == CUSTOM).cloned();
+		if let Some(c) = custom(&self.library).filter(|c| c.contains_station(station)) {
+			return self.say(&format!("{}{}{}", station.name, s::is_already_in(), c.name));
+		}
+		self.library.add_custom(&station.name, &station.url);
+		if let Some(c) = custom(&self.library) {
+			self.say(&format!("{}{}", s::added_to(), c.name));
+		}
+		self.save_library();
+		self.refresh_dial();
+	}
+
 	/// Browse and the station menu: file a station into one folder of a
 	/// collection (the root-only Add to Collection could not reach them).
 	pub fn add_to_collection_folder(&mut self, id: &str, path: &[usize], station: &Station) {

@@ -1168,10 +1168,10 @@ pub fn receiver_programme() -> String {
 	patois::t("&Program")
 }
 pub fn seek_down() -> String {
-	patois::t("See&k Down")
+	patois::t("See&k Down and Tune")
 }
 pub fn seek_up() -> String {
-	patois::t("Seek &Up")
+	patois::t("Seek &Up and Tune")
 }
 pub fn seeking() -> String {
 	patois::t("Seeking")
@@ -1181,6 +1181,9 @@ pub fn seek_stopped() -> String {
 }
 pub fn seek_nothing() -> String {
 	patois::t("No station found, seek again to go on")
+}
+pub fn seek_end() -> String {
+	patois::t("No station found up to the end of the band")
 }
 pub fn more_controls() -> String {
 	patois::t("More Contro&ls")
@@ -1350,6 +1353,9 @@ pub fn signal() -> String {
 }
 pub fn add_tuned() -> String {
 	patois::t("&Add Frequency to Favorites")
+}
+pub fn add_tuned_main() -> String {
+	patois::t("Add Frequency to Main &Channel List")
 }
 pub fn clear_recent_searches() -> String {
 	patois::t("C&lear Recent Searches")

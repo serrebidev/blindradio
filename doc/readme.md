@@ -219,9 +219,11 @@ list it opens over that window, and Escape goes back there:
 - Frequency: Up and Down move one step and tune at once. Or type a frequency and press Enter.
   It is in kHz on shortwave and in MHz on FM and above. You can also type the unit, such as 981 kHz.
   On FM-DX the name of this box says how many others are listening.
-- Seek Down and Seek Up (FM): go to the next station. Press again to stop. A seek covers at most 2 MHz
-  in most countries and goes slowly, because receivers block listeners who sweep the band. On FM-DX
-  and SpyServer everyone listening hears it.
+- Seek Down and Tune, Seek Up and Tune (FM): go to the next station, stop on it and say its frequency.
+  A station counts when the receiver hears it in stereo or reads its RDS, or when it is much stronger
+  than the band around it. Press again to stop sooner. A seek covers at most 2 MHz in most countries
+  (4 MHz in the Americas) and goes slowly, because receivers block listeners who sweep the band. On
+  FM-DX and SpyServer everyone listening hears it.
 - Step: how far Up and Down move. Automatic follows the band, such as 9 or 10 kHz on medium wave,
   100 kHz on FM, and the odd tenths, such as 98.5 and 98.7, on FM in the Americas.
 - Mode: AM, LSB, USB, CW and others. FM-DX and SpyServer have none. See Which mode to use, below.
@@ -246,8 +248,11 @@ list it opens over that window, and Escape goes back there:
   station. It changes the sound for all its listeners.
 - Details: the frequency, station, signal, stereo, other listeners, and the range its owner allows.
   On FM-DX also the station code and how far away the transmitter is.
-- Add Frequency to Favorites saves a KiwiSDR, UberSDR or OpenWebRX receiver on the frequency it is on.
-  Playing it later opens there.
+- Add Frequency to Favorites saves the receiver on the frequency it is on. Playing it later opens there.
+- Add Frequency to Main Channel List saves it the same way, at the end of the list the main window
+  shows. When that is all playlists at once, it goes to Custom Stations.
+- A saved FM-DX receiver goes to its frequency only when nobody else is listening, because that
+  changes it for everyone. Otherwise you hear what they have on, and can tune it yourself.
 
 Automatic steps on a KiwiSDR follow the channels its owner has set for each band.
 When you play another KiwiSDR or UberSDR, it starts on the frequency you were on.
