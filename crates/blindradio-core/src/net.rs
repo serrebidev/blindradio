@@ -1,11 +1,14 @@
 use crate::playlist::{PlaylistKind, parse_asx, parse_m3u, parse_pls, parse_xspf, sniff, xspf_location};
 use crate::{CoreError, Result, store};
+use futures_util::{StreamExt, stream};
+use reqwest::ResponseBuilderExt;
 use std::collections::HashMap;
 use std::future::Future;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use std::sync::LazyLock;
 use std::time::Duration;
+use tokio_tungstenite::tungstenite::http;
 
 const MAX_DEPTH: u8 = 3;
 const SNIFF_LIMIT: usize = 64 * 1024;
@@ -16,20 +19,26 @@ const SNIFF_DEADLINE: Duration = Duration::from_secs(3);
 /// Bytes read from an unlabeled body before judging it: enough for a playlist's first line
 /// or three TS packets.
 const HEAD_BYTES: usize = 1024;
+/// Longest head a SHOUTcast 1 server may send before its audio.
+const ICY_HEAD_LIMIT: usize = 16 * 1024;
 /// Head start each playlist entry gets before the next one is tried alongside it.
 const ENTRY_STAGGER: Duration = Duration::from_millis(500);
 
-static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(false, false).expect("http client"));
+static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(false, false, false).expect("http client"));
 /// Same client on the OS (Linux, Android: OpenSSL) TLS stack, for servers rustls refuses.
-static LEGACY: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(true, false).expect("http client"));
-static PUBLIC: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(false, true).expect("http client"));
-static PUBLIC_LEGACY: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(true, true).expect("http client"));
+static LEGACY: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(true, false, false).expect("http client"));
+static PUBLIC: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(false, true, false).expect("http client"));
+static PUBLIC_LEGACY: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(true, true, false).expect("http client"));
+/// For servers that answer `ICY 200 OK` (SHOUTcast 1). Only `fetch` uses these: they take any
+/// reply at all for a good one.
+static ICY: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(false, false, true).expect("http client"));
+static PUBLIC_ICY: LazyLock<reqwest::Client> = LazyLock::new(|| build_client(false, true, true).expect("http client"));
 
 /// Builds the shared client. The bundled Mozilla roots ride along with the system
 /// store: on a machine with no CA certificates installed at all, the platform
 /// verifier refuses to build ("No CA certificates were loaded from the system")
 /// and the app used to panic before any window opened.
-fn build_client(legacy: bool, public_only: bool) -> reqwest::Result<reqwest::Client> {
+fn build_client(legacy: bool, public_only: bool, icy: bool) -> reqwest::Result<reqwest::Client> {
 	let roots = || {
 		webpki_root_certs::TLS_SERVER_ROOT_CERTS
 			.iter()
@@ -50,6 +59,7 @@ fn build_client(legacy: bool, public_only: bool) -> reqwest::Result<reqwest::Cli
 		} else {
 			b.redirect(reqwest::redirect::Policy::limited(10))
 		};
+		let b = if icy { b.http09_responses() } else { b };
 		(if legacy { b.tls_backend_native() } else { b })
 			// Per-request headers from `user_agent_for` override this; it covers any stray request.
 			.user_agent(concat!("BlindRadio/", env!("CARGO_PKG_VERSION")))
@@ -152,8 +162,66 @@ fn http_twin(url: &str) -> Option<String> {
 		.map(|rest| format!("http://{rest}"))
 }
 
-/// One GET with the headers every stream open sends.
+/// Whether the server answered with something that does not read as HTTP.
+fn is_not_http(e: &reqwest::Error) -> bool {
+	std::iter::successors(std::error::Error::source(e), |e| e.source())
+		.any(|e| e.downcast_ref::<hyper::Error>().is_some_and(hyper::Error::is_parse))
+}
+
+/// Opens a stream address. A SHOUTcast 1 server answers `ICY 200 OK`, which is no HTTP version,
+/// so hyper refuses it: such a request is sent again in a way that can read it.
 async fn fetch(
+	client: &reqwest::Client,
+	url: &str,
+	public_only: bool,
+) -> std::result::Result<reqwest::Response, reqwest::Error> {
+	match get(client, url).await {
+		Err(e) if is_not_http(&e) => {
+			let client = if public_only { &*PUBLIC_ICY } else { &*ICY };
+			match get(client, url).await {
+				Ok(response) if response.version() == reqwest::Version::HTTP_09 => icy_response(response).await.ok_or(e),
+				_ => Err(e),
+			}
+		}
+		other => other,
+	}
+}
+
+/// The ordinary response a SHOUTcast 1 reply stands for. Its status line and headers arrive as
+/// the start of the body. `None` when the reply is not one.
+async fn icy_response(mut response: reqwest::Response) -> Option<reqwest::Response> {
+	let deadline = tokio::time::Instant::now() + SNIFF_DEADLINE;
+	let mut head = bytes::BytesMut::new();
+	let end = loop {
+		if let Some(at) = head.windows(4).position(|w| w == b"\r\n\r\n") {
+			break at + 4;
+		}
+		if !head.starts_with(&b"ICY "[..head.len().min(4)]) || head.len() > ICY_HEAD_LIMIT {
+			return None;
+		}
+		head.extend_from_slice(&tokio::time::timeout_at(deadline, response.chunk()).await.ok()?.ok()??);
+	};
+	let audio = head.split_off(end).freeze();
+	let mut lines = head[..].split(|&b| b == b'\n').map(<[u8]>::trim_ascii);
+	let status = lines.next()?.strip_prefix(b"ICY ")?.get(..3)?;
+	let mut builder = http::Response::builder().status(status).url(response.url().clone());
+	for line in lines {
+		let Some(at) = line.iter().position(|&b| b == b':') else {
+			continue;
+		};
+		if let (Ok(name), Ok(value)) = (
+			http::HeaderName::from_bytes(&line[..at]),
+			http::HeaderValue::from_bytes(line[at + 1..].trim_ascii()),
+		) {
+			builder = builder.header(name, value);
+		}
+	}
+	let body = stream::once(std::future::ready(Ok(audio))).chain(response.bytes_stream());
+	Some(builder.body(reqwest::Body::wrap_stream(body)).ok()?.into())
+}
+
+/// One GET with the headers every stream open sends.
+async fn get(
 	client: &reqwest::Client,
 	url: &str,
 ) -> std::result::Result<reqwest::Response, reqwest::Error> {
@@ -248,7 +316,7 @@ fn open_at<'a>(
 			return open_at(client, live.stream, depth + 1, public_only).await;
 		}
 		if reqwest::Url::parse(&url).is_ok_and(|u| crate::station_page::is_aparat_lookup(&u)) {
-			let response = fetch(client, &url).await.map_err(http_err)?;
+			let response = fetch(client, &url, public_only).await.map_err(http_err)?;
 			let status = response.status();
 			if !status.is_success() {
 				return Err(CoreError::Http(format!("Aparat Sport HTTP {}", status.as_u16())));
@@ -266,17 +334,17 @@ fn open_at<'a>(
 			return open_at(client, hls, depth + 1, public_only).await;
 		}
 		let url = crate::station_page::tune_url(&url).unwrap_or(url);
-		let mut response = match fetch(client, &url).await {
+		let mut response = match fetch(client, &url, public_only).await {
 			Ok(response) => response,
 			// Old Icecast boxes (Radio Koszalin's nadaje.com) offer only RSA key exchange, which
 			// rustls never speaks; VLC's GnuTLS and the OS stacks still do. Not on a timeout:
 			// a handshake that hangs (AZPM) would hang here too, and its HTTP twin plays.
 			Err(e) if e.is_connect() && !e.is_timeout() && url.starts_with("https://") => {
 				let legacy = if public_only { &*PUBLIC_LEGACY } else { &*LEGACY };
-				match fetch(legacy, &url).await {
+				match fetch(legacy, &url, public_only).await {
 					Ok(response) => response,
 					Err(_) => match http_twin(&url) {
-						Some(twin) => fetch(client, &twin).await.map_err(http_err)?,
+						Some(twin) => fetch(client, &twin, public_only).await.map_err(http_err)?,
 						None => return Err(http_err(e)),
 					},
 				}
@@ -286,7 +354,7 @@ fn open_at<'a>(
 				// listen on 443 but their TLS handshake never completes,
 				// while the same stream answers on plain HTTP. Players
 				// like DVBViewer and VLC fall back; so does this one.
-				(true, Some(twin)) => fetch(client, &twin).await.map_err(http_err)?,
+				(true, Some(twin)) => fetch(client, &twin, public_only).await.map_err(http_err)?,
 				_ => return Err(http_err(e)),
 			},
 		};
@@ -452,7 +520,7 @@ fn name_at<'a>(
 			return Ok(crate::live::lookup(client, &url).await?.name);
 		}
 		let url = crate::station_page::tune_url(&url).unwrap_or(url);
-		let mut response = fetch(client, &url).await.map_err(http_err)?;
+		let mut response = fetch(client, &url, false).await.map_err(http_err)?;
 		let status = response.status().as_u16();
 		if status >= 400 {
 			return Err(CoreError::Http(format!("HTTP {status}")));
@@ -782,8 +850,8 @@ mod tests {
 			std::env::set_var("SSL_CERT_FILE", "/nonexistent/ca.pem");
 			std::env::set_var("SSL_CERT_DIR", "/nonexistent");
 		}
-		let built = super::build_client(false, false);
-		let legacy = super::build_client(true, false);
+		let built = super::build_client(false, false, false);
+		let legacy = super::build_client(true, false, false);
 		unsafe {
 			std::env::remove_var("SSL_CERT_FILE");
 			std::env::remove_var("SSL_CERT_DIR");

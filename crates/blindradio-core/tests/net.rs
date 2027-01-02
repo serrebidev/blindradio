@@ -326,6 +326,64 @@ async fn open_maps_http_status_and_refused() {
 	assert_eq!(err.to_string(), "Unreachable");
 }
 
+/// A server that answers every connection with `parts`, a moment apart, and hangs up.
+async fn raw(parts: &'static [&'static [u8]]) -> String {
+	use tokio::io::{AsyncReadExt, AsyncWriteExt};
+	let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+	let url = format!("http://{}/", listener.local_addr().unwrap());
+	tokio::spawn(async move {
+		while let Ok((mut sock, _)) = listener.accept().await {
+			tokio::spawn(async move {
+				let _ = sock.read(&mut [0; 4096]).await;
+				for part in parts {
+					let _ = sock.write_all(part).await;
+					tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+				}
+			});
+		}
+	});
+	url
+}
+
+#[tokio::test]
+async fn open_plays_a_shoutcast_1_server() {
+	let url = raw(&[
+		b"IC",
+		b"Y 200 OK\r\nicy-notice1:<BR>SHOUTcast<BR>\r\nicy-name:Caf\xE9 FM\r\ncontent-type:audio/mpeg\r\nicy-metaint:8192\r",
+		b"\n\r\nAB",
+		b"CD",
+	])
+	.await;
+	// Through a playlist and a redirect too: both end at the same kind of server.
+	let s = serve(vec![redirect("/go", &url), text("/s.m3u", "audio/x-mpegurl", &format!("#EXTM3U\n{url}\n"))]);
+	for from in [url.clone(), s.url("/go"), s.url("/s.m3u")] {
+		let Opened::Audio { mut response, final_url, head } = open(&client(), &from).await.unwrap() else {
+			panic!("expected audio");
+		};
+		assert_eq!(final_url, url);
+		assert_eq!(response.headers()["icy-metaint"], "8192");
+		let mut audio = head.to_vec();
+		while let Some(chunk) = response.chunk().await.unwrap() {
+			audio.extend_from_slice(&chunk);
+		}
+		assert_eq!(audio, b"ABCD", "all of the audio, none of the headers");
+	}
+	assert_eq!(station_name(&client(), &url).await.unwrap(), "Caf\u{e9} FM");
+}
+
+#[tokio::test]
+async fn open_refuses_what_is_neither_http_nor_a_good_shoutcast_reply() {
+	let off = raw(&[b"ICY 401 Service Unavailable\r\nicy-notice1:<BR>SHOUTcast<BR>\r\n\r\n"]).await;
+	let ssh = raw(&[b"SSH-2.0-OpenSSH_9.9\r\n\r\n"]).await;
+	let cut = raw(&[b"ICY 200 OK\r\nicy-name:x\r\n"]).await;
+	for (url, says) in [(off, "HTTP 401"), (ssh, "Unreachable"), (cut, "Unreachable")] {
+		let err = open(&client(), &url).await.err().unwrap();
+		assert_eq!(err.to_string(), says);
+		let err = station_name(&client(), &url).await.err().unwrap();
+		assert_eq!(err.to_string(), says);
+	}
+}
+
 #[test]
 fn resolve_cache_round_trip() {
 	let dir = tempfile::tempdir().unwrap();
