@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::time::{Duration, Instant};
 
 use blindradio_core::settings::Settings;
-use live_region::Priority;
+use live_region::{LiveRegion, Priority};
 use wxdragon::prelude::*;
 
 /// What kind of message it is; decides whether it is spoken at all.
@@ -96,14 +96,12 @@ pub fn focus_returning() {
 
 pub struct Speech {
 	/// The live region the screen reader watches.
-	label: StaticText,
+	region: LiveRegion,
 }
 
 impl Speech {
 	pub fn new(frame: &Frame) -> Speech {
-		let label = StaticText::builder(frame).with_label("").build();
-		live_region::set_live_region(frame);
-		Speech { label }
+		Speech { region: LiveRegion::new(frame) }
 	}
 
 	pub fn say(&self, text: &str, priority: Priority) {
@@ -127,7 +125,7 @@ impl Speech {
 		// reader keeps the live region.
 		let interrupt = priority == Priority::High;
 		if !crate::nvda::speak(text, interrupt) && !crate::jaws::speak(text, interrupt) {
-			live_region::announce_with_priority(self.label, text, priority);
+			self.region.announce_with_priority(text, priority);
 		}
 	}
 }

@@ -23,7 +23,7 @@ tray = ["dep:windows"]
 [dependencies]
 async-task = { version = "4.7.1", optional = true }
 key-chord = { version = "0.2.2", optional = true }
-live-region = { version = "0.3.3", optional = true }
+live-region = { version = "*", optional = true }
 patois = "0.3.3"
 tokio = { version = "1.54.1", optional = true, default-features = false, features = ["rt-multi-thread", "sync", "time"] }
 wxdragon = { version = "0.9.25", default-features = false }

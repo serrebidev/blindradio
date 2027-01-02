@@ -12,7 +12,7 @@ rustPlatform.buildRustPackage {
   cargoLock = {
     lockFile = ./Cargo.lock;
     outputHashes = {
-      "live-region-0.3.4" = "sha256-NH2U2ZlmtZVwpdlXafm4mHWgbq0ULXsXYrtr/9LylrU=";
+      "live-region-0.4.0" = "sha256-mC3G3CUdfIvMmhegHwlTEJmtklFNDZOMg0ucoN6mbYA=";
       "ship-shape-0.6.0" = "sha256-sjPmjwSjkaC8BcK7QZQ9SxCkhZ255JApnCknsUXfsvI=";
       "shipfitter-0.2.5" = "sha256-5LtWCIrtbfOqKzBwZga0BivcanYtKD7DLIcoqIQqGWA=";
     };
