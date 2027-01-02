@@ -12,6 +12,9 @@ Open Anyway in System Settings > Privacy & Security after trying to open BlindRa
 Do this only if you trust the source and have checked the download. If macOS reports
 damage, stop and check the file. See [Apple's guide to security alerts](https://support.apple.com/en-us/102445).
 
+On macOS and Linux, opening BlindRadio again brings the running copy to the front.
+After a restart, you can reopen BlindRadio without removing old lock files or changing your settings.
+
 The Linux AppImage requires glibc 2.35 or newer (Ubuntu 22.04 or equivalent) and GTK 3.
 It includes TIFF, JPEG and their image codec libraries; separate codec packages are not needed.
 

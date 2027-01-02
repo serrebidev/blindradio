@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.52
+
+- Fixed a silent exit on macOS and Linux after a restart when another program reused BlindRadio’s old process ID (#33).
+
 ## 0.3.51
 
 - Added Sportschau live under Networks, German. Each Bundesliga division has a Konferenz stream and nine individual match streams.

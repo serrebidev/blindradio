@@ -1,23 +1,13 @@
-//! One copy at a time: a second launch raises the first and exits.
-
+use super::service;
 use std::sync::mpsc::{Receiver, channel};
 
 use wxdragon::prelude::*;
-
-/// The mutex and the IPC service both carry this, so it is per user.
-pub fn service() -> String {
-	let user = std::env::var("USERNAME")
-		.or_else(|_| std::env::var("USER"))
-		.unwrap_or_default();
-	format!("BlindRadio-{user}")
-}
 
 /// The first copy's claim on the name: dropping it lets another copy start.
 pub struct Guard {
 	_checker: SingleInstanceChecker,
 	_server: IPCServer,
-	/// A later copy asked to be shown.
-	pub raises: Receiver<()>,
+	raises: Receiver<()>,
 }
 
 /// Claims the name. A second copy pokes the first, then exits 0 with no window at all.
@@ -42,4 +32,10 @@ pub fn claim() -> Option<Guard> {
 		_server: server,
 		raises,
 	})
+}
+
+impl Guard {
+	pub fn raise_requested(&self) -> bool {
+		self.raises.try_recv().is_ok()
+	}
 }

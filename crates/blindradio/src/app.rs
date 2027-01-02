@@ -1044,7 +1044,7 @@ impl App {
 			self.hotkey(action);
 		}
 		if let Some(guard) = &self.instance
-			&& guard.raises.try_recv().is_ok()
+			&& guard.raise_requested()
 		{
 			self.toggle_window_to(true);
 		}

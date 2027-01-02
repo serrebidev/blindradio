@@ -324,6 +324,11 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
+      - name: Test single-instance startup on Apple Silicon
+        run: |
+          rustc --edition=2024 --test crates/blindradio/src/instance/mod.rs -o "$RUNNER_TEMP/instance-tests"
+          "$RUNNER_TEMP/instance-tests"
+
       # Host runners (macOS, Windows) start every job in a fresh,
       # randomly named work folder, so rust-cache never matched
       # there: its cache version hashes the absolute target path
