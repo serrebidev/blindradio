@@ -998,6 +998,13 @@ On a Mac, Ctrl in this table is the Control key and Alt is Option.
 | Ctrl+Alt+Shift+N | Announce what is playing |
 | Ctrl+Alt+Shift+Y | Hide or show the window |
 | Ctrl+Alt+Shift+E | Equalizer on or off |
+| Ctrl+Alt+Shift+R | Record |
+| Ctrl+Alt+Shift+B, F | Jump back, forward in the time-shift buffer |
+| Ctrl+Alt+Shift+L | Go live |
+
+On Windows, AltGr counts as Ctrl+Alt. A default hotkey that types a letter on one of your keyboard
+layouts is left unset, so you can type that letter: on a Polish keyboard these are S, N, E and L
+(Stop, Announce, Equalizer and Go Live). You can set others in File, Global Hotkeys.
 
 A chord another program already holds is named once at startup as `Hotkey taken: <chord>`.
 
