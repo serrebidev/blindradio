@@ -23,6 +23,8 @@ percent-encoding = "*"
 unicode-normalization = "*"
 uuid = { version = "*", features = ["v4"] }
 bytes = "*"
+# Only to tell a reply that is not HTTP from other failures (net.rs).
+hyper = { version = "*", default-features = false }
 futures-util = { version = "*", default-features = false, features = ["sink", "std"] }
 tokio-tungstenite = { version = "*", default-features = false, features = ["handshake"] }
 crossbeam-channel = "*"

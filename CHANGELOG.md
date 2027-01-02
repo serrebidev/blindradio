@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.51
+
+- Stations on old SHOUTcast servers play, among them Jedynka, Dwójka, Trójka, Czwórka and PR24 under Networks, Polish. Before, BlindRadio said "Unreachable" though the station was on air. When such a server has nothing on air, you hear "HTTP 401".
+
 ## 0.3.50
 
 - Polish now works on Windows and Linux. In 0.3.49 only the Mac app had it: the Windows and Linux files were built without the translation.

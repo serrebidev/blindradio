@@ -226,6 +226,7 @@ dependencies = [
  "flate2",
  "futures-util",
  "hound",
+ "hyper",
  "jiff",
  "m3u8-parser",
  "md5",
