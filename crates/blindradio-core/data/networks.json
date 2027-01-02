@@ -11750,6 +11750,140 @@
     ]
   },
   {
+    "name": "Sportschau live – 1. Fußballbundesliga",
+    "slug": "sportschau-liga1",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "konferenz",
+        "name": "Konferenz – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1konferenz.icecastssl.wdr.de/wdr/sportschau/liga1konferenz/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-1",
+        "name": "Spiel 1 – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1spiel1.icecastssl.wdr.de/wdr/sportschau/liga1spiel1/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-2",
+        "name": "Spiel 2 – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1spiel2.icecastssl.wdr.de/wdr/sportschau/liga1spiel2/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-3",
+        "name": "Spiel 3 – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1spiel3.icecastssl.wdr.de/wdr/sportschau/liga1spiel3/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-4",
+        "name": "Spiel 4 – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1spiel4.icecastssl.wdr.de/wdr/sportschau/liga1spiel4/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-5",
+        "name": "Spiel 5 – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1spiel5.icecastssl.wdr.de/wdr/sportschau/liga1spiel5/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-6",
+        "name": "Spiel 6 – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1spiel6.icecastssl.wdr.de/wdr/sportschau/liga1spiel6/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-7",
+        "name": "Spiel 7 – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1spiel7.icecastssl.wdr.de/wdr/sportschau/liga1spiel7/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-8",
+        "name": "Spiel 8 – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1spiel8.icecastssl.wdr.de/wdr/sportschau/liga1spiel8/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-9",
+        "name": "Spiel 9 – Sportschau live – 1. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga1spiel9.icecastssl.wdr.de/wdr/sportschau/liga1spiel9/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
+    "name": "Sportschau live – 2. Fußballbundesliga",
+    "slug": "sportschau-liga2",
+    "language": "de",
+    "stations": [
+      {
+        "slug": "konferenz",
+        "name": "Konferenz – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2konferenz.icecastssl.wdr.de/wdr/sportschau/liga2konferenz/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-1",
+        "name": "Spiel 1 – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2spiel1.icecastssl.wdr.de/wdr/sportschau/liga2spiel1/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-2",
+        "name": "Spiel 2 – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2spiel2.icecastssl.wdr.de/wdr/sportschau/liga2spiel2/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-3",
+        "name": "Spiel 3 – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2spiel3.icecastssl.wdr.de/wdr/sportschau/liga2spiel3/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-4",
+        "name": "Spiel 4 – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2spiel4.icecastssl.wdr.de/wdr/sportschau/liga2spiel4/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-5",
+        "name": "Spiel 5 – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2spiel5.icecastssl.wdr.de/wdr/sportschau/liga2spiel5/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-6",
+        "name": "Spiel 6 – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2spiel6.icecastssl.wdr.de/wdr/sportschau/liga2spiel6/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-7",
+        "name": "Spiel 7 – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2spiel7.icecastssl.wdr.de/wdr/sportschau/liga2spiel7/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-8",
+        "name": "Spiel 8 – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2spiel8.icecastssl.wdr.de/wdr/sportschau/liga2spiel8/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      },
+      {
+        "slug": "spiel-9",
+        "name": "Spiel 9 – Sportschau live – 2. Fußballbundesliga",
+        "url": "https://wdr-sportschau-liga2spiel9.icecastssl.wdr.de/wdr/sportschau/liga2spiel9/mp3/high?file=.mp3",
+        "info": "MP3 128k"
+      }
+    ]
+  },
+  {
     "name": "ORF",
     "slug": "orf",
     "language": "de",

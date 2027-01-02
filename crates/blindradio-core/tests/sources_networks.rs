@@ -149,6 +149,8 @@ fn networks_parse_and_order() {
 			"SR",
 			"SWR",
 			"WDR",
+			"Sportschau live – 1. Fußballbundesliga",
+			"Sportschau live – 2. Fußballbundesliga",
 			"ORF",
 			"SRF",
 			"RTS",
@@ -400,6 +402,8 @@ fn new_networks_are_complete() {
 		("sr", 3),
 		("swr", 11),
 		("wdr", 15),
+		("sportschau-liga1", 10),
+		("sportschau-liga2", 10),
 		("orf", 14),
 		("srf", 16),
 		("rts", 5),
@@ -536,6 +540,7 @@ fn networks_search_by_name() {
 			.iter()
 			.all(|s| s.name.to_lowercase().contains("radio 4"))
 	);
+	assert_eq!(search(&q("Sportschau")).len(), 20);
 	let soma = search(&q("groove salad"));
 	assert!(
 		soma.iter()

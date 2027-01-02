@@ -170,6 +170,9 @@ Networks is sorted by language: Chinese, Czech, Danish, Dutch, English, Estonian
 Italian holds RAI, Radio 105, Virgin Radio Italia, R101, Radio Monte Carlo, Radio Subasio, United Music, Radio Deejay, Radio Capital, m2o, RTL 102.5, RDS, RSI, Radio Italia, Radio 24, Radio Maria, Radio Vaticana Italia, Radio InBlu2000, ACI Radio, Radio Kiss Kiss, Radio Radicale, Radio Sportiva and LatteMiele. RSI is the Swiss broadcaster in Italian.
 German holds Deutschlandfunk, the ARD broadcasters (BR, hr, MDR, NDR, Radio Bremen, rbb, SR, SWR and WDR), ORF from Austria, SRF from
 Switzerland, and RADIO BOB!, Klassik Radio, sunshine live, 80s80s, 90s90s, bigFM, Hit Radio FFH, Absolut Radio, Antenne Bayern, Rock Antenne.
+Under German, open Sportschau live – 1. Fußballbundesliga or Sportschau live – 2. Fußballbundesliga.
+Choose Konferenz for coverage across matches or Spiel 1 through Spiel 9 for individual matches.
+You can also search for Sportschau to find all 20 streams.
 Dutch holds NPO, Qmusic, Radio 538, Radio 10, Sky Radio, Radio Veronica, SLAM!, KINK, 100% NL, Sublime, BNR Nieuwsradio, Groot Nieuws Radio, Grand Prix Radio, VRT and Joe. VRT and Joe are from Belgium.
 Danish is DR, Norwegian NRK, Finnish Yle, Portuguese RTP and Czech Český rozhlas, with their regional channels.
 Swedish is Sveriges Radio: its national channels and local P4 stations. English holds the English-language

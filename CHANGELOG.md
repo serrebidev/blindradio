@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.51
+
+- Added Sportschau live under Networks, German. Each Bundesliga division has a Konferenz stream and nine individual match streams.
+
 ## 0.3.50
 
 - Polish now works on Windows and Linux. In 0.3.49 only the Mac app had it: the Windows and Linux files were built without the translation.
