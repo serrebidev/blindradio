@@ -5,6 +5,10 @@ were part of the same fix stream, they are combined with a version range such
 as `0.2.2-0.2.3`. Each release's section below is its release note,
 taken from this file by the release workflow.
 
+## 0.3.51
+
+- Windows: global hotkeys no longer take letters typed with AltGr. On a Polish keyboard, a capital Ł went to live, Ś stopped the station, Ę switched the equalizer and Ń announced what was playing. A default hotkey that types a letter on one of your keyboard layouts is now left unset. Set another one in File, Global Hotkeys. Hotkeys you set yourself stay.
+
 ## 0.3.50
 
 - Polish now works on Windows and Linux. In 0.3.49 only the Mac app had it: the Windows and Linux files were built without the translation.

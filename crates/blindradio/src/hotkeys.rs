@@ -103,8 +103,14 @@ impl HotkeyAction {
 pub fn bound(settings: &Settings, action: HotkeyAction) -> Option<KeyChord> {
 	match settings.hotkeys.get(action.id()) {
 		Some(text) => KeyChord::parse(text),
-		None => default_chord(action, cfg!(target_os = "macos")),
+		None => default_here(action),
 	}
+}
+
+/// The default on this computer. None where its keys type a letter: AltGr is Ctrl+Alt to Windows,
+/// so on a Polish keyboard Go Live would take the capital Ł from every program.
+fn default_here(action: HotkeyAction) -> Option<KeyChord> {
+	default_chord(action, cfg!(target_os = "macos")).filter(|chord| !platform::types_text(chord))
 }
 
 /// The default as it is registered. On a `mac` these always were on Control, not on Command,
@@ -224,9 +230,37 @@ fn is_wayland() -> bool {
 #[cfg(windows)]
 mod platform {
 	use super::{HotkeyAction, KeyChord, Sender};
+	use windows::Win32::UI::Input::KeyboardAndMouse::{
+		GetKeyboardLayoutList, HKL, ToUnicodeEx, VK_CONTROL, VK_MENU, VK_SHIFT,
+	};
 	use wx_utils::global_hotkeys::GlobalHotkeys;
 
 	pub type Handle = GlobalHotkeys;
+
+	/// Whether a default chord types something on any keyboard layout the user has: layouts
+	/// change from window to window, a hotkey does not.
+	pub fn types_text(chord: &KeyChord) -> bool {
+		// Only the letters can: the other defaults are arrows and Page Up, Page Down.
+		let &[key @ b'A'..=b'Z'] = chord.key.as_bytes() else {
+			return false;
+		};
+		let mut layouts = vec![HKL::default(); unsafe { GetKeyboardLayoutList(None) }.max(0) as usize];
+		let got = unsafe { GetKeyboardLayoutList(Some(&mut layouts)) }.max(0) as usize;
+		layouts.iter().take(got).any(|&layout| types_on(layout, key))
+	}
+
+	/// Whether Ctrl+Alt+Shift and the letter `key` type something on `layout`.
+	pub(super) fn types_on(layout: HKL, key: u8) -> bool {
+		let mut held = [0; 256];
+		for modifier in [VK_CONTROL, VK_MENU, VK_SHIFT] {
+			held[usize::from(modifier.0)] = 0x80;
+		}
+		let mut text = [0; 8];
+		// Bit 2: leave the keyboard state alone, or a dead key would join the user's next letter.
+		let typed = unsafe { ToUnicodeEx(key.into(), 0, &held, &mut text, 1 << 2, Some(layout)) };
+		// Below zero is a dead key. A control character is no text.
+		typed < 0 || typed > 0 && text[0] >= 0x20
+	}
 
 	pub fn register(
 		bindings: Vec<(KeyChord, HotkeyAction)>,
@@ -246,6 +280,11 @@ mod platform {
 	use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 
 	pub type Handle = GlobalHotKeyManager;
+
+	/// AltGr is a key of its own here, not Ctrl+Alt.
+	pub fn types_text(_chord: &KeyChord) -> bool {
+		false
+	}
 
 	pub fn register(
 		bindings: Vec<(KeyChord, HotkeyAction)>,
@@ -329,7 +368,7 @@ impl wx_utils::shortcuts::ShortcutModel for Model {
 	fn chord(&self, _tab: usize, action: HotkeyAction) -> Option<KeyChord> {
 		match self.bindings.get(action.id()) {
 			Some(bound) => bound.clone(),
-			None => default_chord(action, cfg!(target_os = "macos")),
+			None => default_here(action),
 		}
 	}
 
@@ -381,7 +420,8 @@ mod tests {
 			(HotkeyAction::ToggleEq, "E"),
 		];
 		for (action, key) in expected {
-			let c = chord(&settings, action);
+			// Not `bound`: what it gives depends on the keyboard layouts of this computer.
+			let c = default_chord(action, false).unwrap();
 			assert!(c.key.eq_ignore_ascii_case(key), "{} {}", action.id(), c.key);
 			assert!(c.ctrl && c.alt && c.shift, "{} modifiers", action.id());
 			assert!(!c.win, "{} wins", action.id());
@@ -399,9 +439,9 @@ mod tests {
 		assert!(c.key.eq_ignore_ascii_case("F9") && c.ctrl && !c.alt && !c.shift);
 		// Another action keeps its default.
 		assert!(
-			chord(&settings, HotkeyAction::Stop)
+			chord(&settings, HotkeyAction::VolumeUp)
 				.key
-				.eq_ignore_ascii_case("S")
+				.eq_ignore_ascii_case("PageUp")
 		);
 		// Empty means cleared, which is not the default.
 		settings
@@ -410,10 +450,42 @@ mod tests {
 		assert_eq!(bound(&settings, HotkeyAction::PlayPause), None);
 		// Resetting drops the override.
 		settings.hotkeys.remove(HotkeyAction::PlayPause.id());
-		assert!(
-			chord(&settings, HotkeyAction::PlayPause)
-				.key
-				.eq_ignore_ascii_case("P")
+		assert_eq!(
+			bound(&settings, HotkeyAction::PlayPause),
+			default_here(HotkeyAction::PlayPause)
+		);
+	}
+
+	#[cfg(windows)]
+	#[test]
+	fn defaults_leave_altgr_letters_alone() {
+		use windows::Win32::UI::Input::KeyboardAndMouse::{
+			GetKeyboardLayoutList, HKL, KLF_NOTELLSHELL, LoadKeyboardLayoutW, UnloadKeyboardLayout,
+		};
+		use windows::core::w;
+		let mut had = [HKL::default(); 64];
+		let n = unsafe { GetKeyboardLayoutList(Some(&mut had)) } as usize;
+		let taken = |id| {
+			let layout = unsafe { LoadKeyboardLayoutW(id, KLF_NOTELLSHELL) }.unwrap();
+			let keys: String = (b'A'..=b'Z').filter(|&k| platform::types_on(layout, k)).map(char::from).collect();
+			if !had[..n].contains(&layout) {
+				let _ = unsafe { UnloadKeyboardLayout(layout) };
+			}
+			keys
+		};
+		assert_eq!(taken(w!("00000415")), "ACELNOSXZ", "Polish: Ą Ć Ę Ł Ń Ó Ś Ź Ż");
+		assert_eq!(taken(w!("00000409")), "", "US: AltGr types nothing");
+	}
+
+	#[test]
+	fn a_hotkey_the_user_set_stays_whatever_it_types() {
+		let mut settings = Settings::default();
+		settings
+			.hotkeys
+			.insert(HotkeyAction::GoLive.id().into(), "Ctrl+Alt+Shift+L".into());
+		assert_eq!(
+			bound(&settings, HotkeyAction::GoLive),
+			default_chord(HotkeyAction::GoLive, false)
 		);
 	}
 
